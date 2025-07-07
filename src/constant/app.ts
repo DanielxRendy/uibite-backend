@@ -1,0 +1,16 @@
+import sanitizedConfig from "../config";
+
+export const APP_POST = sanitizedConfig.PORT || "8080";
+export const APP_ENV = sanitizedConfig.NODE_ENV;
+export const APP_BACKEND_URL = sanitizedConfig.BACKEND_URL;
+export const MAX_FILE_UPLOAD = 4000000; // 4mb
+export const MAX_SIZE_REQ_BODY = "10mb";
+export const MAX_CHARACTHER_ARTIKEL_NAME = 100;
+export const MAX_FIELD_UPLOAD = 6000000; // 6mb
+
+export const MODULE_NAME = {
+  SCREEN: "Screen",
+  APP: "App",
+  USER: "User",
+  MODUL: "Modul",
+};

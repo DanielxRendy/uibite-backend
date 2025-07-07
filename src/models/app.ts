@@ -1,0 +1,97 @@
+import { model, Model, Schema, Types } from "mongoose";
+import { IApp } from "../interface/IApp";
+
+export type AppDocument = Document & IApp;
+
+// For model
+interface IAppModel extends Model<AppDocument> {}
+
+// Create a Schema corresponding to the document interface.
+const AppSchema: Schema<AppDocument> = new Schema({
+  category: {
+    type: String,
+    required: false,
+  },
+  subcategory: {
+    type: String,
+    required: false,
+  },
+  platform: {
+    type: String,
+    required: true,
+  },
+  iconUrl: {
+    type: String,
+    required: true,
+  },
+  screenshots: [
+    {
+      type: String,
+      required: false,
+    },
+  ],
+  screens: [
+    {
+      type: Types.ObjectId,
+      ref: "Screen",
+      default: null,
+    },
+  ],
+  description: {
+    type: String,
+    required: false,
+  },
+  downloads: {
+    type: String,
+    required: false,
+  },
+  rating: {
+    type: Number,
+    required: false,
+    default: 0,
+  },
+  tags: [
+    {
+      type: String,
+      required: false,
+      default: null,
+    },
+  ],
+  color: {
+    type: String,
+    required: false,
+  },
+  company: {
+    type: String,
+    required: false,
+    default: null,
+  },
+  featured: {
+    type: Boolean,
+    required: false,
+    default: false,
+  },
+  trending: {
+    type: Boolean,
+    required: false,
+    default: false,
+  },
+  createdAt: {
+    type: Date,
+    default: new Date(),
+  },
+  deletedAt: {
+    type: Date,
+    default: null,
+  },
+  updatedAt: {
+    type: Date,
+    default: null,
+  },
+  createdBy: { type: Types.ObjectId, ref: "User", default: null },
+  deletedBy: { type: Types.ObjectId, ref: "User", default: null },
+  updatedBy: { type: Types.ObjectId, ref: "User", default: null },
+});
+
+const App = model<AppDocument, IAppModel>("App", AppSchema);
+export default App;
