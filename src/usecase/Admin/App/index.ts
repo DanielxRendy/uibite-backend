@@ -19,7 +19,6 @@ export const Create = async (
     subcategory: string;
     platform: "iOS" | "Android" | "Both";
     iconUrl: string;
-    screenshots: string[];
     description: string;
     downloads: string;
     rating: number;
@@ -39,7 +38,6 @@ export const Create = async (
       subcategory,
       platform,
       iconUrl,
-      screenshots,
       description,
       downloads,
       rating,
@@ -61,14 +59,13 @@ export const Create = async (
       subcategory,
       platform,
       iconUrl,
-      screenshots,
       description,
       downloads,
       rating,
       tags,
       color,
       company,
-      screenshot: imagesSlideUrl,
+      screenshots: imagesSlideUrl,
       createdAt: new Date(),
       createdBy: userId,
     });
@@ -93,7 +90,6 @@ const Update = async (
     subcategory: string;
     platform: "iOS" | "Android" | "Both";
     iconUrl: string;
-    screenshots: string[];
     description: string;
     downloads: string;
     rating: number;
@@ -114,7 +110,6 @@ const Update = async (
       subcategory,
       platform,
       iconUrl,
-      screenshots,
       oldScreenshot,
       description,
       downloads,

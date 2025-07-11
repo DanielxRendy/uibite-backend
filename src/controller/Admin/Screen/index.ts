@@ -102,7 +102,7 @@ const GetList = async (req: Request, res: Response, next: NextFunction) => {
   try {
     const { app } = req.query;
 
-    await ScreenUsecase.GetList(res, next);
+    await ScreenUsecase.GetList({ appId: app as string }, res, next);
   } catch (e) {
     next(e);
   }

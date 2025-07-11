@@ -17,10 +17,10 @@ export const createUserSeeds = async () => {
     //   userType: "customerService",
     // };
     const userPayload: IUser | any = {
-      username: "rendyfs",
-      email: "rendyfs@gmail.com",
+      username: "rendy",
+      email: "rendy@gmail.com",
       password: "Password123@",
-      userType: "fieldSales",
+      userType: "administrator",
     };
     const hashPass: any = await hashingPassword(userPayload.password);
     userPayload.password = hashPass;

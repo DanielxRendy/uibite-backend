@@ -23,8 +23,16 @@ ModulRouter.delete(
   asyncErrorHandler(ModulController.Delete)
 );
 
-ModulRouter.get("/detail/:modulId", asyncErrorHandler(ModulController.GetById));
+ModulRouter.get(
+  "/detail/:modulId",
+  asyncErrorHandler(isAuth()),
+  asyncErrorHandler(ModulController.GetById)
+);
 
-ModulRouter.get("/get-list", asyncErrorHandler(ModulController.GetList));
+ModulRouter.get(
+  "/get-list",
+  asyncErrorHandler(isAuth()),
+  asyncErrorHandler(ModulController.GetList)
+);
 
 export default ModulRouter;

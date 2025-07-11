@@ -182,9 +182,22 @@ const GetById = async (id: string, res: Response, next: NextFunction) => {
   }
 };
 
-const GetList = async (res: Response, next: NextFunction) => {
+const GetList = async (
+  filters: {
+    appId: String;
+  },
+  res: Response,
+  next: NextFunction
+) => {
   try {
+    const searchQuery = filters.appId
+      ? {
+          app: filters.appId,
+        }
+      : {};
+
     const detailData = await Screen.find({
+      ...searchQuery,
       deletedAt: { $eq: null },
     });
 

@@ -8,6 +8,10 @@ interface IAppModel extends Model<AppDocument> {}
 
 // Create a Schema corresponding to the document interface.
 const AppSchema: Schema<AppDocument> = new Schema({
+  name: {
+    type: String,
+    required: true,
+  },
   category: {
     type: String,
     required: false,
@@ -28,13 +32,6 @@ const AppSchema: Schema<AppDocument> = new Schema({
     {
       type: String,
       required: false,
-    },
-  ],
-  screens: [
-    {
-      type: Types.ObjectId,
-      ref: "Screen",
-      default: null,
     },
   ],
   description: {

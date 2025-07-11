@@ -11,6 +11,7 @@ import { MAX_SIZE_REQ_BODY } from "./constant/app";
 import connectDB from "./db/mongo";
 import AppRouter from "./routes";
 import logger from "./utils/logger";
+// import { createUserSeeds } from "./db/seed/user";
 
 require("dotenv").config();
 const debug = Debug("screenboard:server");
@@ -27,7 +28,7 @@ for (const folder of folders) {
 // Init MongoDB
 connectDB(() => {
   console.log("Successfully connected to database");
-  // createUserSeeds();
+  // create UserSeeds();
 });
 
 // Protection http using helmet

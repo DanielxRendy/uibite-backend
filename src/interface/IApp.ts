@@ -8,7 +8,6 @@ export interface IApp {
   platform: "iOS" | "Android" | "Both";
   iconUrl: string;
   screenshots: string[];
-  screens: Types.ObjectId[];
   description: string;
   downloads: string;
   rating: number;
