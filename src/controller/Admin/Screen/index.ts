@@ -108,12 +108,35 @@ const GetList = async (req: Request, res: Response, next: NextFunction) => {
   }
 };
 
+const BulkUpload = async (req: any, res: Response, next: NextFunction) => {
+  try {
+    const { app, category, modul } = req.body;
+    const reqAny: any = req;
+    const userId = reqAny.user.userId;
+
+    await ScreenUsecase.BulkUpload(
+      {
+        app,
+        category,
+        modul,
+      },
+      req.files.screens,
+      userId,
+      res,
+      next
+    );
+  } catch (e) {
+    next(e);
+  }
+};
+
 const ScreenController = {
   Create,
   Update,
   Delete,
   GetById,
   GetList,
+  BulkUpload,
 };
 
 export default ScreenController;

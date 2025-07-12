@@ -99,26 +99,46 @@ app.get("*", (req: Request, res: Response) => {
   });
 });
 
-// error handler
+import multer from "multer";
+
 app.use(
   async (err: Error | any, req: Request, res: Response, next: NextFunction) => {
     let isDev =
       config.NODE_ENV === "development" || config.NODE_ENV === "staging";
-    // set locals, only providing error in development
-    // res.locals.message = err.message;
-    // res.locals.error = isDev ? err : {};
-    logger.error(err, "general-error");
-    // render the error page
-    let errorMessage = err.message || err;
-    if (errorMessage?.includes("Ukuran")) {
-      isDev = true;
+
+    // 🔧 Cek apakah error berasal dari multer
+    if (err instanceof multer.MulterError) {
+      logger.error(err, "multer-error");
+      return res.status(400).send({
+        success: false,
+        data: null,
+        message: isDev ? err.message : "Gagal mengunggah file.",
+      });
     }
+
+    if (
+      err.message?.includes("Ukuran") ||
+      err.message?.includes("format") ||
+      err.message?.includes("File harus")
+    ) {
+      logger.error(err, "upload-error");
+      return res.status(400).send({
+        success: false,
+        data: null,
+        message: isDev ? err.message : "File tidak valid.",
+      });
+    }
+
+    // 🔧 Fallback error
+    logger.error(err, "general-error");
+    let errorMessage = err.message || err;
+
     if (errorMessage?.includes("too large")) {
       isDev = true;
       errorMessage = "Ukuran file terlalu besar";
     }
-    res.status(err.status || 500);
-    res.send({
+
+    res.status(err.status || 500).send({
       success: false,
       data: null,
       message: isDev ? errorMessage : "Ooops ada kesalahan pada sistem.",

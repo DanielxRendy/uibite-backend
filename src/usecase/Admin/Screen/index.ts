@@ -213,11 +213,45 @@ const GetList = async (
   }
 };
 
+export const BulkUpload = async (
+  data: {
+    app: string;
+    category: string;
+    modul: string;
+  },
+  screens: any,
+  userId: string,
+  res: Response,
+  next: NextFunction
+) => {
+  try {
+    const { app, category, modul } = data;
+
+    for (const image of screens) {
+      if (image) {
+        await Screen.create({
+          app,
+          category,
+          modul,
+          image: `/${image.path}`,
+          createdAt: new Date(),
+          createdBy: userId,
+        });
+      }
+    }
+
+    return sendResponse(res, 200, true, null, SUCCESS_CREATE(MODULE_NAME.APP));
+  } catch (e) {
+    next(e);
+  }
+};
+
 const ScreenUsecase = {
   Create,
   Delete,
   GetById,
   GetList,
   Update,
+  BulkUpload,
 };
 export default ScreenUsecase;

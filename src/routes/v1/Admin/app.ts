@@ -1,5 +1,5 @@
 import express from "express";
-import { uplodaScreen } from "../../../config/multer";
+import { uplodScreen } from "../../../config/multer";
 import AppController from "../../../controller/Admin/App";
 import { asyncErrorHandler } from "../../../middleware";
 import { isAuth } from "../../../middleware/userAuth";
@@ -9,7 +9,7 @@ const AppRouter = express.Router();
 AppRouter.post(
   "/create",
   asyncErrorHandler(isAuth()),
-  uplodaScreen.fields([
+  uplodScreen.fields([
     {
       name: "screenshots",
       maxCount: 5,
@@ -21,7 +21,7 @@ AppRouter.post(
 AppRouter.put(
   "/update",
   asyncErrorHandler(isAuth()),
-  uplodaScreen.fields([
+  uplodScreen.fields([
     {
       name: "screenshots",
       maxCount: 5,

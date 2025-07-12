@@ -20,7 +20,8 @@ const ScreenSchema: Schema<ScreenDocument> = new Schema({
   },
   name: {
     type: String,
-    required: true,
+    required: false,
+    default: "",
   },
   category: {
     type: String,
@@ -33,6 +34,7 @@ const ScreenSchema: Schema<ScreenDocument> = new Schema({
   description: {
     type: String,
     required: false,
+    default: "",
   },
   createdAt: {
     type: Date,
