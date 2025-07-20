@@ -1,6 +1,7 @@
 import { NextFunction, Response } from "express";
 import { MODULE_NAME } from "../../../constant/app";
 import {
+  ALREADY_EXIST,
   ERR_NOT_FOUND,
   SUCCESS_CREATE,
   SUCCESS_DELETE,
@@ -22,7 +23,19 @@ export const Create = async (
 ) => {
   try {
     const { name } = data;
-
+    const existingName = await Modul.findOne({
+      name: name,
+      deletedAt: { $eq: null },
+    });
+    if (existingName) {
+      return sendResponse(
+        res,
+        400,
+        false,
+        null,
+        ALREADY_EXIST(MODULE_NAME.MODUL)
+      );
+    }
     const existingData = await Modul.create({
       name,
       createdAt: new Date(),
@@ -61,6 +74,22 @@ const Update = async (
         false,
         null,
         ERR_NOT_FOUND(MODULE_NAME.MODUL)
+      );
+    }
+
+    const existingName = await Modul.findOne({
+      _id: { $ne: modulId },
+      name: name,
+      deletedAt: { $eq: null },
+    });
+
+    if (existingName) {
+      return sendResponse(
+        res,
+        400,
+        false,
+        null,
+        ALREADY_EXIST(MODULE_NAME.MODUL)
       );
     }
 

@@ -14,7 +14,9 @@ const GetById = async (id: string, res: Response, next: NextFunction) => {
     const existingData: any = await App.findOne({
       _id: id,
       deletedAt: { $eq: null },
-    });
+    })
+      .populate("category", "_id name")
+      .populate("subcategory", "_id name");
     if (!existingData) {
       return sendResponse(
         res,
@@ -53,7 +55,9 @@ const GetList = async (res: Response, next: NextFunction) => {
   try {
     let listData: any = await App.find({
       deletedAt: { $eq: null },
-    });
+    })
+      .populate("category", "_id name")
+      .populate("subcategory", "_id name");
     const result = await Promise.all(
       listData.map(async (d: any) => {
         const listScreensByApp = await Screen.find({

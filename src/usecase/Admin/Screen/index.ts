@@ -11,6 +11,7 @@ import {
 import Screen from "../../../models/screen";
 import { sendResponse } from "../../../utils/express";
 import { ObjectId } from "../../../utils/mongoose";
+import Modul from "../../../models/modul";
 
 export const Create = async (
   data: {
@@ -227,16 +228,29 @@ export const BulkUpload = async (
   try {
     const { app, category, modul } = data;
 
+    const existingModul = await Modul.findById(modul);
+    if (!existingModul) {
+      return sendResponse(
+        res,
+        400,
+        false,
+        null,
+        ERR_NOT_FOUND(MODULE_NAME.MODUL)
+      );
+    }
+    let i = 0;
     for (const image of screens) {
       if (image) {
         await Screen.create({
           app,
           category,
           modul,
+          name: `Modul ${existingModul.name} - category ${category} - ${i + 1}`,
           image: `/${image.path}`,
           createdAt: new Date(),
           createdBy: userId,
         });
+        i++;
       }
     }
 

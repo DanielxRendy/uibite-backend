@@ -1,6 +1,7 @@
 import { NextFunction, Response } from "express";
 import { MODULE_NAME } from "../../../constant/app";
 import {
+  ALREADY_EXIST,
   ERR_NOT_FOUND,
   SUCCESS_CREATE,
   SUCCESS_DELETE,
@@ -45,6 +46,20 @@ export const Create = async (
       color,
       company,
     } = data;
+
+    const existingName = await App.findOne({
+      name: name,
+      deletedAt: { $eq: null },
+    });
+    if (existingName) {
+      return sendResponse(
+        res,
+        400,
+        false,
+        null,
+        ALREADY_EXIST(MODULE_NAME.APP)
+      );
+    }
 
     let imagesSlideUrl: string[] = [];
     for (const image of screenshot) {
@@ -130,6 +145,22 @@ const Update = async (
       );
     }
 
+    const existingName = await App.findOne({
+      _id: { $ne: appId },
+      name: name,
+      deletedAt: { $eq: null },
+    });
+
+    if (existingName) {
+      return sendResponse(
+        res,
+        400,
+        false,
+        null,
+        ALREADY_EXIST(MODULE_NAME.APP)
+      );
+    }
+
     const imagesUrl: string[] = [];
     if (screenshot) {
       for (const image of screenshot) {
@@ -148,8 +179,8 @@ const Update = async (
     fixScreenshot = [...fixScreenshot, ...imagesUrl];
 
     existingData.name = name || existingData.name;
-    existingData.category = category || existingData.category;
-    existingData.subcategory = subcategory || existingData.subcategory;
+    existingData.category = category || (existingData.category as any);
+    existingData.subcategory = subcategory || (existingData.subcategory as any);
     existingData.platform = platform || existingData.platform;
     existingData.iconUrl = iconUrl || existingData.iconUrl;
     existingData.description = description || existingData.description;
@@ -211,8 +242,9 @@ const GetById = async (id: string, res: Response, next: NextFunction) => {
     const existingData = await App.findOne({
       _id: id,
       deletedAt: { $eq: null },
-    });
-
+    })
+      .populate("category", "_id name")
+      .populate("subcategory", "_id name");
     if (!existingData) {
       return sendResponse(
         res,
@@ -239,7 +271,9 @@ const GetList = async (res: Response, next: NextFunction) => {
   try {
     const detailData = await App.find({
       deletedAt: { $eq: null },
-    });
+    })
+      .populate("category", "_id name")
+      .populate("subcategory", "_id name");
 
     return sendResponse(
       res,

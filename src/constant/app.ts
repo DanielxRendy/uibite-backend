@@ -13,4 +13,6 @@ export const MODULE_NAME = {
   APP: "App",
   USER: "User",
   MODUL: "Modul",
+  CATEGORY: "Category",
+  SUBCATEGORY: "Subcategory",
 };

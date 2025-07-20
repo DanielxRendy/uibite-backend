@@ -11,14 +11,17 @@ const AppSchema: Schema<AppDocument> = new Schema({
   name: {
     type: String,
     required: true,
+    unique: true,
   },
   category: {
-    type: String,
-    required: false,
+    type: Types.ObjectId,
+    ref: "Category",
+    default: null,
   },
   subcategory: {
-    type: String,
-    required: false,
+    type: Types.ObjectId,
+    ref: "Subcategory",
+    default: null,
   },
   platform: {
     type: String,

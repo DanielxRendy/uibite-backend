@@ -3,8 +3,8 @@ import { Types } from "mongoose";
 export interface IApp {
   _id: Types.ObjectId | Record<string, unknown>;
   name: string;
-  category: string;
-  subcategory: string;
+  category: Types.ObjectId | Record<string, unknown> | null;
+  subcategory: Types.ObjectId | Record<string, unknown> | null;
   platform: "iOS" | "Android" | "Both";
   iconUrl: string;
   screenshots: string[];
