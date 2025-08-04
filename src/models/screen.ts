@@ -24,7 +24,9 @@ const ScreenSchema: Schema<ScreenDocument> = new Schema({
     default: "",
   },
   category: {
-    type: String,
+    type: Types.ObjectId,
+    ref: "ScreenCategory",
+    default: null,
     required: true,
   },
   image: {

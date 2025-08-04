@@ -4,7 +4,7 @@ export interface IScreen {
   _id: Types.ObjectId | Record<string, unknown>;
   app: Types.ObjectId | Record<string, unknown> | null;
   name: string;
-  category: string;
+  category: Types.ObjectId | Record<string, unknown> | null;
   image: string;
   description: string;
   modul: Types.ObjectId | Record<string, unknown> | null;

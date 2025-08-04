@@ -12,6 +12,7 @@ import Screen from "../../../models/screen";
 import { sendResponse } from "../../../utils/express";
 import { ObjectId } from "../../../utils/mongoose";
 import Modul from "../../../models/modul";
+import ScreenCategory from "../../../models/screenCategory";
 
 export const Create = async (
   data: {
@@ -98,7 +99,7 @@ const Update = async (
     existingData.app = app || (null as any);
     existingData.modul = modul || (null as any);
     existingData.name = name || existingData.name;
-    existingData.category = category || existingData.category;
+    existingData.category = category || (existingData.category as any);
     existingData.image = imagePath;
     existingData.description = description || existingData.description;
     existingData.updatedAt = new Date();
@@ -238,6 +239,11 @@ export const BulkUpload = async (
         ERR_NOT_FOUND(MODULE_NAME.MODUL)
       );
     }
+    const categoryData = await ScreenCategory.findOne({
+      _id: category,
+      deletedAt: { $eq: null },
+    });
+
     let i = 0;
     for (const image of screens) {
       if (image) {
@@ -245,7 +251,9 @@ export const BulkUpload = async (
           app,
           category,
           modul,
-          name: `Modul ${existingModul.name} - category ${category} - ${i + 1}`,
+          name: `Modul ${existingModul.name} - category ${
+            categoryData?.name ?? "-"
+          } - ${i + 1}`,
           image: `/${image.path}`,
           createdAt: new Date(),
           createdBy: userId,
