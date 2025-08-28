@@ -38,6 +38,11 @@ const ScreenSchema: Schema<ScreenDocument> = new Schema({
     required: false,
     default: "",
   },
+  originalName: {
+    type: String,
+    required: false,
+    default: "",
+  },
   createdAt: {
     type: Date,
     default: new Date(),

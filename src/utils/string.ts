@@ -1,4 +1,5 @@
 import randomstring from "randomstring";
+import path from "path";
 
 export const randomString = (length?: number) =>
   randomstring.generate({
@@ -17,3 +18,22 @@ export const getUrlSlug = (title: string) => {
     .replace(/\s+/g, "-") // Replace spaces with hyphens
     .replace(/-+/g, "-"); // Replace multiple hyphens with a single one
 };
+
+// fungsi untuk membersihkan nama file
+export function sanitizeFilename(filename: string): string {
+  if (!filename) return "";
+
+  // Ambil hanya nama file tanpa extension
+  let name = path.parse(filename).name;
+
+  // Hapus karakter berbahaya tapi biarkan spasi
+  name = name.replace(/[^a-zA-Z0-9\s_-]/g, "");
+
+  // Rapikan spasi berlebihan (lebih dari 1 jadi 1 spasi)
+  name = name.replace(/\s+/g, " ");
+
+  // Trim spasi di awal/akhir
+  name = name.trim();
+
+  return name;
+}

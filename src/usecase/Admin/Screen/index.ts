@@ -1,4 +1,5 @@
 import { NextFunction, Response } from "express";
+import { sanitizeFilename } from "../../../utils/string";
 import { MODULE_NAME } from "../../../constant/app";
 import {
   ERR_NOT_FOUND,
@@ -8,11 +9,11 @@ import {
   SUCCESS_GET_LIST,
   SUCCESS_UPDATE,
 } from "../../../constant/message";
+import Modul from "../../../models/modul";
 import Screen from "../../../models/screen";
+import ScreenCategory from "../../../models/screenCategory";
 import { sendResponse } from "../../../utils/express";
 import { ObjectId } from "../../../utils/mongoose";
-import Modul from "../../../models/modul";
-import ScreenCategory from "../../../models/screenCategory";
 
 export const Create = async (
   data: {
@@ -29,7 +30,7 @@ export const Create = async (
 ) => {
   try {
     const { app, name, category, description, modul } = data;
-
+    console.log(JSON.stringify(image));
     let imagePath = "";
     if (image) {
       imagePath = `/${image.path}`;
@@ -41,6 +42,9 @@ export const Create = async (
       category,
       description,
       modul,
+      originalName: image?.originalname
+        ? sanitizeFilename(image.originalname)
+        : "",
       image: imagePath,
       createdAt: new Date(),
       createdBy: userId,
@@ -101,6 +105,9 @@ const Update = async (
     existingData.name = name || existingData.name;
     existingData.category = category || (existingData.category as any);
     existingData.image = imagePath;
+    existingData.originalName = image?.originalname
+      ? sanitizeFilename(image.originalname)
+      : existingData.originalName;
     existingData.description = description || existingData.description;
     existingData.updatedAt = new Date();
     existingData.updatedBy = ObjectId(userId);
@@ -251,6 +258,9 @@ export const BulkUpload = async (
           app,
           category,
           modul,
+          originalName: image?.originalname
+            ? sanitizeFilename(image.originalname)
+            : "",
           name: `Modul ${existingModul.name} - category ${
             categoryData?.name ?? "-"
           } - ${i + 1}`,

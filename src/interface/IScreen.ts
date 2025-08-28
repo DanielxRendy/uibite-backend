@@ -8,6 +8,7 @@ export interface IScreen {
   image: string;
   description: string;
   modul: Types.ObjectId | Record<string, unknown> | null;
+  originalName: string;
   createdAt: Date;
   deletedAt: Date | null;
   updatedAt: Date | null;
