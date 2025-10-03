@@ -12,7 +12,11 @@ AppRouter.post(
   uplodScreen.fields([
     {
       name: "screenshots",
-      maxCount: 5,
+      maxCount: 1,
+    },
+    {
+      name: "icon",
+      maxCount: 1,
     },
   ]),
   asyncErrorHandler(AppController.Create)
@@ -24,7 +28,11 @@ AppRouter.put(
   uplodScreen.fields([
     {
       name: "screenshots",
-      maxCount: 5,
+      maxCount: 1,
+    },
+    {
+      name: "icon",
+      maxCount: 1,
     },
   ]),
   asyncErrorHandler(AppController.Update)

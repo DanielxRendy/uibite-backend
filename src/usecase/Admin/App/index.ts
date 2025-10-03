@@ -27,6 +27,7 @@ export const Create = async (
     color: string;
     company: string;
   },
+  icon: any,
   screenshot: any,
   userId: string,
   res: Response,
@@ -68,6 +69,12 @@ export const Create = async (
       }
     }
 
+    let icons: string[] = [];
+    for (const image of icon) {
+      if (image) {
+        icons.push(`/${image.path}`);
+      }
+    }
     const existingData = await App.create({
       name,
       category,
@@ -80,6 +87,7 @@ export const Create = async (
       tags,
       color,
       company,
+      iconFile: icons[0],
       screenshots: imagesSlideUrl,
       createdAt: new Date(),
       createdBy: userId,
@@ -112,7 +120,9 @@ const Update = async (
     color: string;
     company: string;
     oldScreenshot: string[];
+    oldIcon: string;
   },
+  icon: any,
   screenshot: any,
   userId: string,
   res: Response,
@@ -132,8 +142,9 @@ const Update = async (
       tags,
       color,
       company,
+      oldIcon,
     } = data;
-
+    console.log("icon", icon);
     const existingData = await App.findById(appId);
     if (!existingData) {
       return sendResponse(
@@ -170,6 +181,15 @@ const Update = async (
       }
     }
 
+    const iconsUrl: string[] = [];
+    if (icon) {
+      for (const image of icon) {
+        if (image.path) {
+          iconsUrl.push(`/${image.path}`);
+        }
+      }
+    }
+
     let fixScreenshot: string[] = [];
     if (oldScreenshot) {
       fixScreenshot = oldScreenshot;
@@ -177,6 +197,14 @@ const Update = async (
       fixScreenshot = [...existingData.screenshots];
     }
     fixScreenshot = [...fixScreenshot, ...imagesUrl];
+
+    let fixIcon: string[] = [];
+    if (oldIcon) {
+      fixIcon = [oldIcon];
+    } else {
+      fixIcon = [...iconsUrl];
+    }
+    fixIcon = [...fixIcon];
 
     existingData.name = name || existingData.name;
     existingData.category = category || (existingData.category as any);
@@ -190,6 +218,7 @@ const Update = async (
     existingData.color = color || existingData.color;
     existingData.company = company || existingData.company;
     existingData.screenshots = fixScreenshot;
+    existingData.iconFile = fixIcon[0];
     existingData.updatedAt = new Date();
     existingData.updatedBy = ObjectId(userId);
 

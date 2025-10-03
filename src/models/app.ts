@@ -91,6 +91,11 @@ const AppSchema: Schema<AppDocument> = new Schema({
   createdBy: { type: Types.ObjectId, ref: "User", default: null },
   deletedBy: { type: Types.ObjectId, ref: "User", default: null },
   updatedBy: { type: Types.ObjectId, ref: "User", default: null },
+  iconFile: {
+    type: String,
+    required: false,
+    default: null,
+  },
 });
 
 const App = model<AppDocument, IAppModel>("App", AppSchema);

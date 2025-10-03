@@ -108,6 +108,7 @@ app.use(
 
     // 🔧 Cek apakah error berasal dari multer
     if (err instanceof multer.MulterError) {
+      console.log("err", err.message);
       logger.error(err, "multer-error");
       return res.status(400).send({
         success: false,

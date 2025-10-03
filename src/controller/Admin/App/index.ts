@@ -36,6 +36,7 @@ const Create = async (req: any, res: Response, next: NextFunction) => {
         color,
         company,
       },
+      req.files.icon,
       req.files.screenshots,
       userId,
       res,
@@ -62,6 +63,7 @@ const Update = async (req: any, res: Response, next: NextFunction) => {
       company,
       oldScreenshot,
       appId,
+      oldIcon,
     } = req.body;
     const reqAny: any = req;
     const userId = reqAny.user.userId;
@@ -81,8 +83,10 @@ const Update = async (req: any, res: Response, next: NextFunction) => {
         tags: JSON.parse(tags),
         color,
         company,
+        oldIcon,
         oldScreenshot: oldScreenshotArr,
       },
+      req.files.icon,
       req.files.screenshots,
       userId,
       res,
