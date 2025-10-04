@@ -1,4 +1,5 @@
-import { NextFunction, Response } from "express";
+import { NextFunction, Request, Response } from "express";
+import User from "../../../models/user";
 import { MODULE_NAME } from "../../../constant/app";
 import {
   ERR_NOT_FOUND,
@@ -51,13 +52,22 @@ const GetById = async (id: string, res: Response, next: NextFunction) => {
   }
 };
 
-const GetList = async (res: Response, next: NextFunction) => {
+const GetList = async (req: Request, res: Response, next: NextFunction) => {
   try {
+    let isUserAuthenticated = false;
+    const token = req.headers["screenboard-token"] || req.headers.authorization;
+    const user = await User.findOne({ token: token });
+    if (user) {
+      isUserAuthenticated = true;
+    }
+
     let listData: any = await App.find({
       deletedAt: { $eq: null },
     })
+      .limit(isUserAuthenticated ? 0 : 12)
       .populate("category", "_id name")
       .populate("subcategory", "_id name");
+
     const result = await Promise.all(
       listData.map(async (d: any) => {
         const listScreensByApp = await Screen.find({

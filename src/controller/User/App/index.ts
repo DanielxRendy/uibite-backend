@@ -26,7 +26,7 @@ const GetById = async (req: Request, res: Response, next: NextFunction) => {
 
 const GetList = async (req: Request, res: Response, next: NextFunction) => {
   try {
-    await AppUsecase.GetList(res, next);
+    await AppUsecase.GetList(req, res, next);
   } catch (e) {
     next(e);
   }
