@@ -20,10 +20,14 @@ const UserSchema: Schema<UserDocument> = new Schema({
   },
   userType: {
     type: String,
-    enum: ["customerService", "fieldSales", "administrator"],
+    enum: ["customer", "administrator"],
     required: true,
   },
   token: {
+    type: String,
+    default: null,
+  },
+  role: {
     type: String,
     default: null,
   },
@@ -56,6 +60,8 @@ const UserSchema: Schema<UserDocument> = new Schema({
     type: Date,
     default: null,
   },
+  firebaseUid: { type: String, index: true, sparse: true, default: null },
+  avatarUrl: { type: String, default: null },
 });
 
 // Methods

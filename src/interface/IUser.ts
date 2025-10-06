@@ -8,6 +8,7 @@ export interface IUser {
   userType: "customer" | "administrator";
   token: string | null;
   appLikes: string[]; // list app like
+  role: string;
   createdAt: Date;
   deletedAt: Date | null;
   updatedAt: Date | null;
@@ -16,4 +17,6 @@ export interface IUser {
   updatedBy: Types.ObjectId | Record<string, unknown> | null; // Referencing User or null
   lastActiveAt: Date | null;
   isValidPassword: (password: string) => Promise<boolean>;
+  firebaseUid?: string; // optional field to store firebase uid
+  avatarUrl?: string | null;
 }

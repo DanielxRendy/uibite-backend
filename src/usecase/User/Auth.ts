@@ -1,7 +1,10 @@
 import { NextFunction, Response } from "express";
 import jwt from "jsonwebtoken";
 import { JWT_SECRET } from "../../config/jwt";
+import { ALREADY_EXIST } from "../../constant/message";
+import admin from "../../lib/firebaseAdmin";
 import User from "../../models/user";
+import { sendResponse } from "../../utils/express";
 import { createJWTToken } from "../../utils/jwt";
 
 export const userAuthLoginusecase = async (
@@ -121,5 +124,117 @@ export const userAuthLogoutUserusecase = async (
     }
   } catch (e) {
     next(e);
+  }
+};
+
+export const userAutGoogleLoginUsecase = async (
+  data: { idToken: string },
+  res: Response,
+  next: NextFunction
+) => {
+  try {
+    const { idToken } = data;
+    if (!idToken)
+      return res.status(400).json({ ok: false, message: "idToken required" });
+
+    const decoded = await admin.auth().verifyIdToken(idToken);
+    const { uid, email } = decoded;
+
+    if (!email)
+      return res.status(400).send({
+        success: false,
+        data: null,
+        message: "Email not found in token",
+      });
+    const user = await User.findOne({ $or: [{ firebaseUid: uid }, { email }] });
+
+    if (!user)
+      return res.status(404).json({
+        ok: false,
+        message: "User not registered. Please sign up first.",
+      });
+
+    // generate backend JWT
+    const token = createJWTToken({
+      id: String(user._id),
+      email: user.email,
+      userType: user.userType,
+    });
+
+    user.token = token;
+    user.lastActiveAt = new Date();
+    await user.save();
+
+    return res.send({
+      success: true,
+      data: user,
+      message: "Success login",
+    });
+  } catch (err: any) {
+    next(err);
+  }
+};
+
+export const userAutGoogleSignupUsecase = async (
+  data: { idToken: string },
+  res: Response,
+  next: NextFunction
+) => {
+  try {
+    const { idToken } = data;
+    if (!idToken)
+      return res.status(400).json({ ok: false, message: "idToken required" });
+
+    const decoded = await admin.auth().verifyIdToken(idToken);
+    const { uid, email, name, picture } = decoded;
+
+    if (!email)
+      return res.status(400).send({
+        success: false,
+        data: null,
+        message: "Email not found in token",
+      });
+
+    const existinguser = await User.findOne({
+      email: email,
+      deletedAt: { $eq: null },
+    });
+    if (existinguser) {
+      return sendResponse(res, 400, false, null, ALREADY_EXIST("Email"));
+    }
+
+    // create new user
+    const user = await User.create({
+      username: name || email.split("@")[0],
+      email,
+      password: null,
+      userType: "customer",
+      role: "",
+      firebaseUid: uid,
+      avatarUrl: picture || null,
+      createdBy: null,
+      appLikes: [],
+      token: null,
+      createdAt: new Date(),
+    });
+
+    // generate backend JWT
+    const token = createJWTToken({
+      id: String(user._id),
+      email: user.email,
+      userType: user.userType,
+    });
+
+    user.token = token;
+    user.lastActiveAt = new Date();
+    await user.save();
+
+    return res.send({
+      success: true,
+      data: user,
+      message: "Signup successful",
+    });
+  } catch (err: any) {
+    next(err);
   }
 };

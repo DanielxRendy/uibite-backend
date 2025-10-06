@@ -144,7 +144,6 @@ const Update = async (
       company,
       oldIcon,
     } = data;
-    console.log("icon", icon);
     const existingData = await App.findById(appId);
     if (!existingData) {
       return sendResponse(

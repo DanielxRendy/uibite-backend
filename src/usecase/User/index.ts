@@ -19,13 +19,13 @@ const Add = async (
     email: string;
     password: string;
     userType: string;
+    role: string;
   },
-  userId: string,
   res: Response,
   next: NextFunction
 ) => {
   try {
-    const { username, email, password, userType } = data;
+    const { username, email, password, userType, role } = data;
     const existinguser = await User.findOne({
       email: email,
       deletedAt: { $eq: null },
@@ -39,9 +39,9 @@ const Add = async (
       username,
       password: passwordHashed,
       email,
+      role,
       userType,
       createdAt: new Date(),
-      createdBy: userId,
     });
 
     return sendResponse(res, 200, true, user, SUCCESS_CREATE("User"));
@@ -56,14 +56,14 @@ const Update = async (
     username: string;
     email: string;
     password: string;
-    userType: string;
+    role: string;
   },
   userId: string,
   res: Response,
   next: NextFunction
 ) => {
   try {
-    const { username, email, password, userType } = data;
+    const { username, email, password, role } = data;
     let existinguser = await User.findById(userIdData);
     if (!existinguser) {
       return sendResponse(res, 400, false, null, ERR_NOT_FOUND("User"));
@@ -81,7 +81,7 @@ const Update = async (
     let dataUpdated: any = {
       namaLengkap: username || existinguser.username,
       email: email || existinguser.email,
-      userType: userType || existinguser.userType,
+      role: role || existinguser.role,
       updatedAt: new Date(),
       updatedBy: userId,
     };

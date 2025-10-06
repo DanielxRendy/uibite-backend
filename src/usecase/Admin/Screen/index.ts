@@ -30,7 +30,6 @@ export const Create = async (
 ) => {
   try {
     const { app, name, category, description, modul } = data;
-    console.log(JSON.stringify(image));
     let imagePath = "";
     if (image) {
       imagePath = `/${image.path}`;
