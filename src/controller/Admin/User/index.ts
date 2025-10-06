@@ -6,7 +6,7 @@ import { sendResponse } from "../../../utils/express";
 
 const Add = async (req: any, res: Response, next: NextFunction) => {
   try {
-    const { username, email, password, userType } = req.body;
+    const { username, email, password, userType, role } = req.body;
     const reqAny: any = req;
     const userId = reqAny.user.userId;
 
@@ -16,8 +16,8 @@ const Add = async (req: any, res: Response, next: NextFunction) => {
         email,
         password,
         userType,
+        role,
       },
-      userId,
       res,
       next
     );
@@ -28,7 +28,7 @@ const Add = async (req: any, res: Response, next: NextFunction) => {
 
 const Update = async (req: any, res: Response, next: NextFunction) => {
   try {
-    const { username, email, password, userType, id } = req.body;
+    const { username, email, password, role, id } = req.body;
 
     const reqAny: any = req;
     const userId = reqAny.user.userId;
@@ -39,7 +39,7 @@ const Update = async (req: any, res: Response, next: NextFunction) => {
         username,
         email,
         password,
-        userType,
+        role,
       },
       userId,
       res,
