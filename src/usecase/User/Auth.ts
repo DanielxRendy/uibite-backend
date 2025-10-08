@@ -146,13 +146,17 @@ export const userAutGoogleLoginUsecase = async (
         data: null,
         message: "Email not found in token",
       });
-    const user = await User.findOne({ $or: [{ firebaseUid: uid }, { email }] });
-
-    if (!user)
-      return res.status(404).json({
-        ok: false,
-        message: "User not registered. Please sign up first.",
-      });
+    // const user = await User.findOne({ $or: [{ firebaseUid: uid }, { email }] });
+    // Hanya match jika firebaseUid sama DAN email sama
+    const user = await User.findOne({
+      firebaseUid: uid,
+      email,
+    });
+    if (!user) return userAutGoogleSignupUsecase({ idToken }, res, next);
+    // return res.status(404).json({
+    //   ok: false,
+    //   message: "User not registered. Please sign up first.",
+    // });
 
     // generate backend JWT
     const token = createJWTToken({
