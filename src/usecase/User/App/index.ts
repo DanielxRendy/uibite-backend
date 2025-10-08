@@ -33,7 +33,8 @@ const GetById = async (id: string, res: Response, next: NextFunction) => {
       deletedAt: { $eq: null },
     })
       .populate("modul", "_id name")
-      .populate("app", "_id name");
+      .populate("app", "_id name")
+      .populate("category", "_id name");
 
     const result = {
       ...(existingData.toObject?.() ?? existingData),
