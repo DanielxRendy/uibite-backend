@@ -46,7 +46,6 @@ const Update = async (req: any, res: Response, next: NextFunction) => {
         isImageChange: isImageChange === "true" ? true : false,
       },
       req.file,
-
       userId,
       res,
       next
@@ -120,7 +119,7 @@ const BulkUpload = async (req: any, res: Response, next: NextFunction) => {
         category,
         modul,
       },
-      req.files.screens,
+      req?.files?.screens ?? [],
       userId,
       res,
       next

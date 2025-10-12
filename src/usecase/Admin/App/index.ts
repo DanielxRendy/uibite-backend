@@ -26,6 +26,7 @@ export const Create = async (
     tags: string[];
     color: string;
     company: string;
+    countries: string[];
   },
   icon: any,
   screenshot: any,
@@ -46,8 +47,9 @@ export const Create = async (
       tags,
       color,
       company,
+      countries,
     } = data;
-
+    console.log("countries", countries);
     const existingName = await App.findOne({
       name: name,
       deletedAt: { $eq: null },
@@ -87,6 +89,7 @@ export const Create = async (
       tags,
       color,
       company,
+      countries,
       iconFile: icons[0],
       screenshots: imagesSlideUrl,
       createdAt: new Date(),
@@ -121,6 +124,7 @@ const Update = async (
     company: string;
     oldScreenshot: string[];
     oldIcon: string;
+    countries: string[];
   },
   icon: any,
   screenshot: any,
@@ -143,6 +147,7 @@ const Update = async (
       color,
       company,
       oldIcon,
+      countries,
     } = data;
     const existingData = await App.findById(appId);
     if (!existingData) {
@@ -216,6 +221,7 @@ const Update = async (
     existingData.tags = tags || existingData.tags;
     existingData.color = color || existingData.color;
     existingData.company = company || existingData.company;
+    existingData.countries = countries || existingData.countries;
     existingData.screenshots = fixScreenshot;
     existingData.iconFile = fixIcon[0];
     existingData.updatedAt = new Date();

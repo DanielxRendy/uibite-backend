@@ -18,6 +18,7 @@ const Create = async (req: any, res: Response, next: NextFunction) => {
       tags,
       color,
       company,
+      countries,
     } = req.body;
     const reqAny: any = req;
     const userId = reqAny.user.userId;
@@ -33,11 +34,12 @@ const Create = async (req: any, res: Response, next: NextFunction) => {
         downloads,
         rating: rating ? Number(rating) : 0,
         tags: JSON.parse(tags),
+        countries: JSON.parse(countries),
         color,
         company,
       },
-      req.files.icon,
-      req.files.screenshots,
+      req?.files?.icon ?? [],
+      req?.files?.screenshots ?? [],
       userId,
       res,
       next
@@ -64,6 +66,7 @@ const Update = async (req: any, res: Response, next: NextFunction) => {
       oldScreenshot,
       appId,
       oldIcon,
+      countries,
     } = req.body;
     const reqAny: any = req;
     const userId = reqAny.user.userId;
@@ -81,13 +84,14 @@ const Update = async (req: any, res: Response, next: NextFunction) => {
         downloads,
         rating: rating ? Number(rating) : 0,
         tags: JSON.parse(tags),
+        countries: JSON.parse(countries),
         color,
         company,
         oldIcon,
         oldScreenshot: oldScreenshotArr,
       },
-      req.files.icon,
-      req.files.screenshots,
+      req?.files?.icon ?? [],
+      req?.files?.screenshots ?? [],
       userId,
       res,
       next

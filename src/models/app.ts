@@ -96,6 +96,12 @@ const AppSchema: Schema<AppDocument> = new Schema({
     required: false,
     default: null,
   },
+  countries: [
+    {
+      type: String,
+      required: false,
+    },
+  ],
 });
 
 const App = model<AppDocument, IAppModel>("App", AppSchema);
