@@ -18,7 +18,7 @@ const GetById = async (req: Request, res: Response, next: NextFunction) => {
       );
     }
 
-    await AppUsecase.GetById(appId, res, next);
+    await AppUsecase.GetById(req, appId, res, next);
   } catch (e) {
     next(e);
   }
