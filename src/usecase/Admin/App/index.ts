@@ -49,7 +49,6 @@ export const Create = async (
       company,
       countries,
     } = data;
-    console.log("countries", countries);
     const existingName = await App.findOne({
       name: name,
       deletedAt: { $eq: null },

@@ -60,16 +60,12 @@ const LikeApp = async (req: Request, res: Response, next: NextFunction) => {
       createdBy: user._id,
       createdAt: new Date(),
     });
+    user.appLikes = [...user.appLikes, appId];
 
     await newLike.save();
+    await user.save();
 
-    return sendResponse(
-      res,
-      201,
-      true,
-      newLike,
-      SUCCESS_CREATE("App Like")
-    );
+    return sendResponse(res, 201, true, newLike, SUCCESS_CREATE("App Like"));
   } catch (e) {
     next(e);
   }
@@ -121,6 +117,11 @@ const DislikeApp = async (req: Request, res: Response, next: NextFunction) => {
     // Soft delete the like
     existingLike.deletedAt = new Date();
     existingLike.deletedBy = user._id;
+    user.appLikes = user.appLikes.filter(
+      (d) => d.toString() !== appId.toString()
+    );
+
+    await user.save();
     await existingLike.save();
 
     return sendResponse(

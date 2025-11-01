@@ -138,8 +138,73 @@ const GetList = async (req: Request, res: Response, next: NextFunction) => {
   }
 };
 
+const GetListFavorite = async (
+  userId: string,
+  res: Response,
+  next: NextFunction
+) => {
+  try {
+    // Get all apps that user has liked
+    const likedApps = await AppLike.find({
+      user: userId,
+      deletedAt: { $eq: null },
+    }).select("app");
+
+    // Extract app IDs
+    const appIds = likedApps.map((like: any) => like.app);
+
+    // If user has no favorites, return empty array
+    if (appIds.length === 0) {
+      return sendResponse(
+        res,
+        200,
+        true,
+        [],
+        SUCCESS_GET_LIST(MODULE_NAME.APP)
+      );
+    }
+
+    // Get the apps details
+    let listData: any = await App.find({
+      _id: { $in: appIds },
+      deletedAt: { $eq: null },
+    })
+      .populate("category", "_id name")
+      .populate("subcategory", "_id name");
+
+    const result = await Promise.all(
+      listData.map(async (d: any) => {
+        const listScreensByApp = await Screen.find({
+          app: d._id,
+          deletedAt: { $eq: null },
+        })
+          .populate("modul", "_id name")
+          .populate("app", "_id name")
+          .populate("category", "_id name");
+
+        return {
+          ...(d.toObject?.() ?? d),
+          screens: listScreensByApp,
+          isLiked: true, // All apps in this list are liked by the user
+        };
+      })
+    );
+
+    return sendResponse(
+      res,
+      200,
+      true,
+      result,
+      SUCCESS_GET_LIST(MODULE_NAME.APP)
+    );
+  } catch (e) {
+    next(e);
+  }
+};
+
 const AppUsecase = {
   GetById,
   GetList,
+  GetListFavorite,
 };
 export default AppUsecase;

@@ -32,9 +32,20 @@ const GetList = async (req: Request, res: Response, next: NextFunction) => {
   }
 };
 
+const GetListFavorite = async (req: any, res: Response, next: NextFunction) => {
+  try {
+    const userId = req.user.userId;
+
+    await AppUsecase.GetListFavorite(userId, res, next);
+  } catch (e) {
+    next(e);
+  }
+};
+
 const AppController = {
   GetById,
   GetList,
+  GetListFavorite,
 };
 
 export default AppController;
