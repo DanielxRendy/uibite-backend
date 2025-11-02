@@ -19,4 +19,6 @@ export interface IUser {
   isValidPassword: (password: string) => Promise<boolean>;
   firebaseUid?: string; // optional field to store firebase uid
   avatarUrl?: string | null;
+  stripeCustomerId?: string | null; // Stripe customer ID
+  currentSubscriptionId?: Types.ObjectId | Record<string, unknown> | null; // Reference to active subscription
 }

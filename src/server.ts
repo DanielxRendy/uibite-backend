@@ -87,6 +87,16 @@ app.use(
   })
 );
 
+// Stripe webhook route (must be before bodyParser.json to use raw body)
+app.use(
+  '/api/v1/user/subscription/webhook',
+  bodyParser.raw({ type: 'application/json' }),
+  async (req: Request, res: Response) => {
+    const { stripeWebhookController } = await import('./controller/User/Subscription/webhook');
+    return stripeWebhookController(req, res);
+  }
+);
+
 // Enable Json Body
 app.use(bodyParser.json({ limit: MAX_SIZE_REQ_BODY }));
 app.use(express.urlencoded({ limit: MAX_SIZE_REQ_BODY, extended: false }));

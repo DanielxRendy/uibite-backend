@@ -62,6 +62,12 @@ const UserSchema: Schema<UserDocument> = new Schema({
   },
   firebaseUid: { type: String, index: true, sparse: true, default: null },
   avatarUrl: { type: String, default: null },
+  stripeCustomerId: { type: String, index: true, sparse: true, default: null },
+  currentSubscriptionId: {
+    type: Types.ObjectId,
+    ref: "Subscription",
+    default: null,
+  },
 });
 
 // Methods

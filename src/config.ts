@@ -17,6 +17,9 @@ interface ENV {
   JWT_EXPIRES_IN: string | undefined;
   FRONTEND_URL: string | undefined;
   BACKEND_URL: string | undefined;
+  STRIPE_SECRET_KEY: string | undefined;
+  STRIPE_PUBLISHABLE_KEY: string | undefined;
+  STRIPE_WEBHOOK_SECRET: string | undefined;
 }
 
 interface Config {
@@ -28,6 +31,9 @@ interface Config {
   JWT_EXPIRES_IN: string;
   FRONTEND_URL: string;
   BACKEND_URL: string;
+  STRIPE_SECRET_KEY: string;
+  STRIPE_PUBLISHABLE_KEY: string;
+  STRIPE_WEBHOOK_SECRET: string;
 }
 
 // Loading process.env as ENV interface
@@ -44,6 +50,9 @@ const getConfig = (): ENV => {
     JWT_EXPIRES_IN: process.env.JWT_EXPIRES_IN,
     FRONTEND_URL: process.env.FRONTEND_URL,
     BACKEND_URL: process.env.BACKEND_URL,
+    STRIPE_SECRET_KEY: process.env.STRIPE_SECRET_KEY,
+    STRIPE_PUBLISHABLE_KEY: process.env.STRIPE_PUBLISHABLE_KEY,
+    STRIPE_WEBHOOK_SECRET: process.env.STRIPE_WEBHOOK_SECRET,
   };
 };
 

@@ -7,6 +7,7 @@ import ScreenRouter from "./screen";
 import SubcategoryRouter from "./subcategory";
 import ScreenCategoryRouter from "./screenCategory";
 import ComponentRouter from "./component";
+import PlansRouter from "./plans";
 
 const RouterV1Amin = express.Router();
 
@@ -18,5 +19,6 @@ RouterV1Amin.use("/category", CategoryRouter);
 RouterV1Amin.use("/subcategory", SubcategoryRouter);
 RouterV1Amin.use("/screen-category", ScreenCategoryRouter);
 RouterV1Amin.use("/component", ComponentRouter);
+RouterV1Amin.use("/plans", PlansRouter);
 
 export default RouterV1Amin;
