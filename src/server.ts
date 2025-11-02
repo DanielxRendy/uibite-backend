@@ -35,6 +35,15 @@ connectDB(() => {
   // create UserSeeds();
 });
 
+const limiter = rateLimit({
+  windowMs: 60 * 1000, // 1 minute
+  max: 60, // limit each IP to 60 requests per minute
+  standardHeaders: true,
+  legacyHeaders: false,
+});
+
+app.use(limiter); // apply to all requests
+
 // Protection http using helmet
 app.use(
   helmet({
@@ -89,10 +98,12 @@ app.use(
 
 // Stripe webhook route (must be before bodyParser.json to use raw body)
 app.use(
-  '/api/v1/user/subscription/webhook',
-  bodyParser.raw({ type: 'application/json' }),
+  "/api/v1/user/subscription/webhook",
+  bodyParser.raw({ type: "application/json" }),
   async (req: Request, res: Response) => {
-    const { stripeWebhookController } = await import('./controller/User/Subscription/webhook');
+    const { stripeWebhookController } = await import(
+      "./controller/User/Subscription/webhook"
+    );
     return stripeWebhookController(req, res);
   }
 );
@@ -114,6 +125,7 @@ app.get("*", (req: Request, res: Response) => {
 });
 
 import multer from "multer";
+import rateLimit from "express-rate-limit";
 
 app.use(
   async (err: Error | any, req: Request, res: Response, next: NextFunction) => {
