@@ -18,7 +18,11 @@ const debug = Debug("screenboard:server");
 // init express app
 const app = express();
 
-const folders: string[] = ["uploads/screen", "uploads/screenshot"];
+const folders: string[] = [
+  "uploads/screen",
+  "uploads/screenshot",
+  "uploads/component",
+];
 for (const folder of folders) {
   if (!fs.existsSync(folder)) {
     fs.mkdirSync(folder, { recursive: true });

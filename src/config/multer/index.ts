@@ -58,5 +58,6 @@ const createUpload = (directory: string, type?: "svg") => {
 // const uploadModule = createUpload("folder-name");
 const uploadScreenshot = createUpload("screenshot");
 const uplodScreen = createUpload("screen");
+const uploadComponent = createUpload("component");
 
-export { uploadScreenshot, uplodScreen };
+export { uploadScreenshot, uplodScreen, uploadComponent };
