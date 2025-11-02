@@ -8,7 +8,7 @@ ScreenRouter.get(
   "/detail/:screenId",
   asyncErrorHandler(ScreenController.GetById)
 );
-
 ScreenRouter.get("/get-list", asyncErrorHandler(ScreenController.GetList));
+ScreenRouter.get("/download", asyncErrorHandler(ScreenController.Download));
 
 export default ScreenRouter;
