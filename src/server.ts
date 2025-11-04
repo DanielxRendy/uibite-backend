@@ -37,12 +37,12 @@ connectDB(() => {
   // create UserSeeds();
 });
 
-const limiter = rateLimit({
-  windowMs: 60 * 1000, // 1 minute
-  max: 60, // limit each IP to 60 requests per minute
-  standardHeaders: true,
-  legacyHeaders: false,
-});
+// const limiter = rateLimit({
+//   windowMs: 60 * 1000, // 1 minute
+//   max: 60, // limit each IP to 60 requests per minute
+//   standardHeaders: true,
+//   legacyHeaders: false,
+// });
 
 app.use(limiter); // apply to all requests
 
