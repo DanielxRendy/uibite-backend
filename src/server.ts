@@ -2,10 +2,12 @@ import bodyParser from "body-parser";
 import cors from "cors";
 import Debug from "debug";
 import express, { NextFunction, Request, Response } from "express";
+import rateLimit from "express-rate-limit";
 import fs from "fs";
 import helmet from "helmet";
 import http from "http";
 import morgan from "morgan";
+import multer from "multer";
 import config from "./config";
 import { MAX_SIZE_REQ_BODY } from "./constant/app";
 import connectDB from "./db/mongo";
@@ -123,9 +125,6 @@ app.get("*", (req: Request, res: Response) => {
     message: "Page Not found",
   });
 });
-
-import multer from "multer";
-import rateLimit from "express-rate-limit";
 
 app.use(
   async (err: Error | any, req: Request, res: Response, next: NextFunction) => {
