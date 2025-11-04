@@ -44,7 +44,7 @@ connectDB(() => {
 //   legacyHeaders: false,
 // });
 
-app.use(limiter); // apply to all requests
+// app.use(limiter); // apply to all requests
 
 // Protection http using helmet
 app.use(
