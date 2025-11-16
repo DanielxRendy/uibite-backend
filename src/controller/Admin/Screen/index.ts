@@ -109,7 +109,7 @@ const GetList = async (req: Request, res: Response, next: NextFunction) => {
 
 const BulkUpload = async (req: any, res: Response, next: NextFunction) => {
   try {
-    const { app, category, modul } = req.body;
+    const { app, category, modul, filesName } = req.body;
     const reqAny: any = req;
     const userId = reqAny.user.userId;
 
@@ -118,6 +118,7 @@ const BulkUpload = async (req: any, res: Response, next: NextFunction) => {
         app,
         category,
         modul,
+        filesName: JSON.parse(filesName),
       },
       req?.files?.screens ?? [],
       userId,
@@ -129,6 +130,16 @@ const BulkUpload = async (req: any, res: Response, next: NextFunction) => {
   }
 };
 
+const UpdateOrder = async (req: any, res: Response, next: NextFunction) => {
+  try {
+    const { screens } = req.body;
+    const reqAny: any = req;
+    const userId = reqAny.user.userId;
+    await ScreenUsecase.UpdateOrder({ screens }, userId, res, next);
+  } catch (e) {
+    next(e);
+  }
+};
 const ScreenController = {
   Create,
   Update,
@@ -136,6 +147,7 @@ const ScreenController = {
   GetById,
   GetList,
   BulkUpload,
+  UpdateOrder,
 };
 
 export default ScreenController;

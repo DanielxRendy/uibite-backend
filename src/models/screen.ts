@@ -58,6 +58,10 @@ const ScreenSchema: Schema<ScreenDocument> = new Schema({
   createdBy: { type: Types.ObjectId, ref: "User", default: null },
   deletedBy: { type: Types.ObjectId, ref: "User", default: null },
   updatedBy: { type: Types.ObjectId, ref: "User", default: null },
+  order: {
+    type: Number,
+    default: undefined,
+  },
 });
 
 const Screen = model<ScreenDocument, IUserModel>("Screen", ScreenSchema);

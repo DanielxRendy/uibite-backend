@@ -44,6 +44,12 @@ ScreenRouter.post(
   asyncErrorHandler(ScreenController.BulkUpload)
 );
 
+ScreenRouter.put(
+  "/update-order",
+  asyncErrorHandler(isAuth()),
+  asyncErrorHandler(ScreenController.UpdateOrder)
+);
+
 ScreenRouter.get("/get-list", asyncErrorHandler(ScreenController.GetList));
 
 export default ScreenRouter;

@@ -36,14 +36,10 @@ const GetList = async (req: Request, res: Response, next: NextFunction) => {
 
 const Download = async (req: Request, res: Response, next: NextFunction) => {
   try {
-    console.log("=== Download Controller Called ===");
-    console.log("Query params:", req.query);
-    console.log("Headers:", req.headers);
-
     // Disable caching for download endpoint
-    res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
-    res.setHeader('Pragma', 'no-cache');
-    res.setHeader('Expires', '0');
+    res.setHeader("Cache-Control", "no-cache, no-store, must-revalidate");
+    res.setHeader("Pragma", "no-cache");
+    res.setHeader("Expires", "0");
 
     await ScreenUsecase.Download(req, res, next);
   } catch (e) {

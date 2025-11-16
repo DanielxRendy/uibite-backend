@@ -226,6 +226,7 @@ export const BulkUpload = async (
     app: string;
     category: string;
     modul: string;
+    filesName: string[];
   },
   screens: any,
   userId: string,
@@ -233,7 +234,7 @@ export const BulkUpload = async (
   next: NextFunction
 ) => {
   try {
-    const { app, category, modul } = data;
+    const { app, category, modul, filesName } = data;
 
     const existingModul = await Modul.findById(modul);
     if (!existingModul) {
@@ -253,6 +254,12 @@ export const BulkUpload = async (
     let i = 0;
     for (const image of screens) {
       if (image) {
+        let filename = `Modul ${existingModul.name} - category ${
+          categoryData?.name ?? "-"
+        } - ${i + 1}`;
+        if (filesName[i]) {
+          filename = filesName[i];
+        }
         await Screen.create({
           app,
           category,
@@ -260,9 +267,7 @@ export const BulkUpload = async (
           originalName: image?.originalname
             ? sanitizeFilename(image.originalname)
             : "",
-          name: `Modul ${existingModul.name} - category ${
-            categoryData?.name ?? "-"
-          } - ${i + 1}`,
+          name: filename,
           image: `/${image.path}`,
           createdAt: new Date(),
           createdBy: userId,
@@ -277,6 +282,102 @@ export const BulkUpload = async (
   }
 };
 
+const UpdateOrder = async (
+  data: {
+    screens: {
+      id: string;
+      order: number;
+    }[];
+  },
+  userId: string,
+  res: Response,
+  next: NextFunction
+) => {
+  try {
+    const { screens } = data;
+    // Validasi input
+    if (!screens || screens.length === 0) {
+      return sendResponse(res, 400, false, null, "No screens to update");
+    }
+
+    // Validasi order numbers (harus non-negative)
+    const orders = screens.map((s) => s.order);
+    if (orders.some((o) => o < 0)) {
+      return sendResponse(
+        res,
+        400,
+        false,
+        null,
+        "Order number cannot be negative"
+      );
+    }
+
+    // Extract screen IDs
+    const screenIds = screens.map((s) => s.id);
+
+    // Bulk find semua screens sekaligus (lebih efisien)
+    const existingScreens = await Screen.find({
+      _id: { $in: screenIds },
+      deletedAt: { $eq: null },
+    });
+
+    // Cek apakah ada ID yang tidak ditemukan
+    if (existingScreens.length !== screenIds.length) {
+      const foundIds = existingScreens.map((s) => s._id.toString());
+      const notFoundIds = screenIds.filter((id) => !foundIds.includes(id));
+      return sendResponse(
+        res,
+        400,
+        false,
+        { notFoundIds },
+        `Screens not found: ${notFoundIds.join(", ")}`
+      );
+    }
+
+    // // Buat map untuk quick lookup
+    // const orderMap = new Map(
+    //   screens.map(s => [s.id, s.order])
+    // );
+
+    // // Update semua screens menggunakan bulkWrite (lebih efisien)
+    // const bulkOps = existingScreens.map(screen => ({
+    //   updateOne: {
+    //     filter: { _id: screen._id },
+    //     update: {
+    //       $set: {
+    //         order: orderMap.get(screen._id.toString()),
+    //         updatedAt: new Date(),
+    //         updatedBy: ObjectId(userId)
+    //       }
+    //     }
+    //   }
+    // }));
+
+    // await Screen.bulkWrite(bulkOps);
+
+    for (const screen of screens) {
+      const existing = await Screen.findById(screen.id);
+      if (existing) {
+        existing.order = screen.order;
+
+        existing.updatedAt = new Date();
+        existing.updatedBy = ObjectId(userId);
+        existing.save();
+      }
+    }
+
+    return sendResponse(
+      res,
+      200,
+      true,
+      { updatedCount: existingScreens.length },
+      SUCCESS_UPDATE(MODULE_NAME.SCREEN)
+    );
+  } catch (e) {
+    next(e);
+  }
+};
+
 const ScreenUsecase = {
   Create,
   Delete,
@@ -284,5 +385,6 @@ const ScreenUsecase = {
   GetList,
   Update,
   BulkUpload,
+  UpdateOrder,
 };
 export default ScreenUsecase;
