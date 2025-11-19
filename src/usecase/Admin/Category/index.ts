@@ -95,7 +95,7 @@ const Update = async (
       );
     }
 
-    existingData.name = name || existingData.name;
+    existingData.name = name;
     existingData.updatedAt = new Date();
     existingData.updatedBy = ObjectId(userId);
 

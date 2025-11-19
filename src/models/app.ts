@@ -102,6 +102,21 @@ const AppSchema: Schema<AppDocument> = new Schema({
       required: false,
     },
   ],
+  linkPlayStore: {
+    type: String,
+    default: null,
+    required: false,
+  },
+  linkAppStore: {
+    type: String,
+    default: null,
+    required: false,
+  },
+  linkWebsite: {
+    type: String,
+    default: null,
+    required: false,
+  },
 });
 
 const App = model<AppDocument, IAppModel>("App", AppSchema);

@@ -19,6 +19,9 @@ const Create = async (req: any, res: Response, next: NextFunction) => {
       color,
       company,
       countries,
+      linkPlayStore,
+      linkAppStore,
+      linkWebsite,
     } = req.body;
     const reqAny: any = req;
     const userId = reqAny.user.userId;
@@ -37,6 +40,9 @@ const Create = async (req: any, res: Response, next: NextFunction) => {
         countries: JSON.parse(countries),
         color,
         company,
+        linkPlayStore,
+        linkAppStore,
+        linkWebsite,
       },
       req?.files?.icon ?? [],
       req?.files?.screenshots ?? [],
@@ -67,6 +73,9 @@ const Update = async (req: any, res: Response, next: NextFunction) => {
       appId,
       oldIcon,
       countries,
+      linkPlayStore,
+      linkAppStore,
+      linkWebsite,
     } = req.body;
     const reqAny: any = req;
     const userId = reqAny.user.userId;
@@ -89,6 +98,9 @@ const Update = async (req: any, res: Response, next: NextFunction) => {
         company,
         oldIcon,
         oldScreenshot: oldScreenshotArr,
+        linkPlayStore,
+        linkAppStore,
+        linkWebsite,
       },
       req?.files?.icon ?? [],
       req?.files?.screenshots ?? [],

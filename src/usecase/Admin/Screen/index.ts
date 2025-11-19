@@ -99,15 +99,15 @@ const Update = async (
       }
     }
 
-    existingData.app = app || (null as any);
-    existingData.modul = modul || (null as any);
-    existingData.name = name || existingData.name;
-    existingData.category = category || (existingData.category as any);
+    existingData.app = app as any;
+    existingData.modul = modul as any;
+    existingData.name = name;
+    existingData.category = category as any;
     existingData.image = imagePath;
     existingData.originalName = image?.originalname
       ? sanitizeFilename(image.originalname)
       : existingData.originalName;
-    existingData.description = description || existingData.description;
+    existingData.description = description;
     existingData.updatedAt = new Date();
     existingData.updatedBy = ObjectId(userId);
 

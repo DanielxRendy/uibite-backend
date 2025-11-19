@@ -92,10 +92,10 @@ const Update = async (
     }
     tempScreens = [...tempScreens, ...oldScreens];
 
-    existingData.name = name || existingData.name;
-    existingData.notes = notes || existingData.notes;
-    existingData.appId = appId || (existingData.appId as any);
-    existingData.category = category || (existingData.category as any);
+    existingData.name = name;
+    existingData.notes = notes;
+    existingData.appId = appId as any;
+    existingData.category = category as any;
     existingData.updatedAt = new Date();
     existingData.updatedBy = ObjectId(userId);
     existingData.screens = tempScreens;

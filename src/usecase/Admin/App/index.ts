@@ -27,6 +27,9 @@ export const Create = async (
     color: string;
     company: string;
     countries: string[];
+    linkPlayStore: string;
+    linkAppStore: string;
+    linkWebsite: string;
   },
   icon: any,
   screenshot: any,
@@ -48,6 +51,9 @@ export const Create = async (
       color,
       company,
       countries,
+      linkPlayStore,
+      linkAppStore,
+      linkWebsite,
     } = data;
     const existingName = await App.findOne({
       name: name,
@@ -89,6 +95,9 @@ export const Create = async (
       color,
       company,
       countries,
+      linkPlayStore,
+      linkAppStore,
+      linkWebsite,
       iconFile: icons[0],
       screenshots: imagesSlideUrl,
       createdAt: new Date(),
@@ -124,6 +133,9 @@ const Update = async (
     oldScreenshot: string[];
     oldIcon: string;
     countries: string[];
+    linkPlayStore: string;
+    linkAppStore: string;
+    linkWebsite: string;
   },
   icon: any,
   screenshot: any,
@@ -147,6 +159,9 @@ const Update = async (
       company,
       oldIcon,
       countries,
+      linkPlayStore,
+      linkAppStore,
+      linkWebsite,
     } = data;
     const existingData = await App.findById(appId);
     if (!existingData) {
@@ -209,18 +224,21 @@ const Update = async (
     }
     fixIcon = [...fixIcon];
 
-    existingData.name = name || existingData.name;
-    existingData.category = category || (existingData.category as any);
-    existingData.subcategory = subcategory || (existingData.subcategory as any);
-    existingData.platform = platform || existingData.platform;
-    existingData.iconUrl = iconUrl || existingData.iconUrl;
-    existingData.description = description || existingData.description;
-    existingData.downloads = downloads || existingData.downloads;
-    existingData.rating = rating || existingData.rating;
-    existingData.tags = tags || existingData.tags;
-    existingData.color = color || existingData.color;
-    existingData.company = company || existingData.company;
-    existingData.countries = countries || existingData.countries;
+    existingData.name = name;
+    existingData.category = category as any;
+    existingData.subcategory = subcategory as any;
+    existingData.platform = platform;
+    existingData.iconUrl = iconUrl;
+    existingData.description = description;
+    existingData.downloads = downloads;
+    existingData.rating = rating;
+    existingData.tags = tags;
+    existingData.color = color;
+    existingData.linkPlayStore = linkPlayStore;
+    existingData.linkAppStore = linkAppStore;
+    existingData.linkWebsite = linkWebsite;
+    existingData.company = company;
+    existingData.countries = countries;
     existingData.screenshots = fixScreenshot;
     existingData.iconFile = fixIcon[0];
     existingData.updatedAt = new Date();
