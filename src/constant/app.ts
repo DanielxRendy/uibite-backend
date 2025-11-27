@@ -17,4 +17,5 @@ export const MODULE_NAME = {
   SUBCATEGORY: "Subcategory",
   SCREENCATEGORY: "Screen Category",
   COMPONENT: "Component",
+  GLOBALCOMPONENT: "Global Component",
 };

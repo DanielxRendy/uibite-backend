@@ -24,6 +24,7 @@ const folders: string[] = [
   "uploads/screen",
   "uploads/screenshot",
   "uploads/component",
+  "uploads/global-component",
 ];
 for (const folder of folders) {
   if (!fs.existsSync(folder)) {
