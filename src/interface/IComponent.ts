@@ -6,7 +6,7 @@ export interface IComponent {
   notes: string;
   category: string;
   appId: Types.ObjectId | Record<string, unknown> | null;
-  screens: string[] | null; // Referencing User
+  screens: string[] | null; // file path
   createdAt: Date;
   deletedAt: Date | null;
   updatedAt: Date | null;

@@ -6,7 +6,7 @@ export interface IGlobalComponent {
   description: string;
   link: string;
   tags: string[];
-  screenshots: string[];
+  screenshots: string[]; // file path
   createdAt: Date;
   deletedAt: Date | null;
   updatedAt: Date | null;

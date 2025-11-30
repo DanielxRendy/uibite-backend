@@ -7,8 +7,8 @@ export interface IApp {
   subcategory: Types.ObjectId | Record<string, unknown> | null;
   platform: "iOS" | "Android" | "Both";
   iconUrl: string;
-  iconFile: string;
-  screenshots: string[];
+  iconFile: string; // file path
+  screenshots: string[]; // file path
   description: string;
   downloads: string;
   rating: number;

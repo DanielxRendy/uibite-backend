@@ -9,7 +9,9 @@
     "test": "echo \"Error: no test specified\" && exit 1",
     "serve": "node dist/server.js",
     "build-ts": "tsc",
-    "build": "npm run build-ts"
+    "build": "npm run build-ts",
+    "convert-images": "ts-node scripts/convertImagesToWebP.ts",
+    "convert-images:clean": "ts-node scripts/convertImagesToWebP.ts --delete-originals"
   },
   "repository": {
     "type": "git",
