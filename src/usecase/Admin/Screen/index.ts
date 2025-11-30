@@ -14,6 +14,8 @@ import Screen from "../../../models/screen";
 import ScreenCategory from "../../../models/screenCategory";
 import { sendResponse } from "../../../utils/express";
 import { ObjectId } from "../../../utils/mongoose";
+import { convertToWebp } from "../../../utils/imageConverter";
+import path from "path";
 
 export const Create = async (
   data: {
@@ -32,7 +34,9 @@ export const Create = async (
     const { app, name, category, description, modul } = data;
     let imagePath = "";
     if (image) {
-      imagePath = `/${image.path}`;
+      const originalPath = path.join(process.cwd(), image.path);
+      const webpPath = await convertToWebp(originalPath);
+      imagePath = webpPath.replace(process.cwd(), "");
     }
 
     const existingData = await Screen.create({
@@ -92,7 +96,9 @@ const Update = async (
 
     let imagePath = existingData.image;
     if (image) {
-      imagePath = `/${image.path}`;
+      const originalPath = path.join(process.cwd(), image.path);
+      const webpPath = await convertToWebp(originalPath);
+      imagePath = webpPath.replace(process.cwd(), "");
     } else {
       if (isImageChange) {
         imagePath = "";
@@ -260,6 +266,11 @@ export const BulkUpload = async (
         if (filesName[i]) {
           filename = filesName[i];
         }
+
+        const originalPath = path.join(process.cwd(), image.path);
+        const webpPath = await convertToWebp(originalPath);
+        const imagePath = webpPath.replace(process.cwd(), "");
+
         await Screen.create({
           app,
           category,
@@ -268,7 +279,7 @@ export const BulkUpload = async (
             ? sanitizeFilename(image.originalname)
             : "",
           name: filename,
-          image: `/${image.path}`,
+          image: imagePath,
           createdAt: new Date(),
           createdBy: userId,
         });

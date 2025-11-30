@@ -12,6 +12,8 @@ import Component from "../../../models/component";
 
 import { sendResponse } from "../../../utils/express";
 import { ObjectId } from "../../../utils/mongoose";
+import { convertToWebp } from "../../../utils/imageConverter";
+import path from "path";
 
 export const Create = async (
   data: {
@@ -30,7 +32,10 @@ export const Create = async (
     const tempScreens: string[] = [];
     for (const image of screens) {
       if (image) {
-        tempScreens.push(`/${image.path}`);
+        const originalPath = path.join(process.cwd(), image.path);
+        const webpPath = await convertToWebp(originalPath);
+        const relativePath = webpPath.replace(process.cwd(), "");
+        tempScreens.push(relativePath);
       }
     }
 
@@ -87,7 +92,10 @@ const Update = async (
     let tempScreens: string[] = [];
     for (const image of screens) {
       if (image) {
-        tempScreens.push(`/${image.path}`);
+        const originalPath = path.join(process.cwd(), image.path);
+        const webpPath = await convertToWebp(originalPath);
+        const relativePath = webpPath.replace(process.cwd(), "");
+        tempScreens.push(relativePath);
       }
     }
     tempScreens = [...tempScreens, ...oldScreens];

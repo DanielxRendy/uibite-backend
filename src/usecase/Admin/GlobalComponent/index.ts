@@ -12,6 +12,8 @@ import GlobalComponent from "../../../models/globalComponent";
 
 import { sendResponse } from "../../../utils/express";
 import { ObjectId } from "../../../utils/mongoose";
+import { convertToWebp } from "../../../utils/imageConverter";
+import path from "path";
 
 export const Create = async (
   data: {
@@ -30,7 +32,10 @@ export const Create = async (
     const tempScreenshots: string[] = [];
     for (const image of screenshots) {
       if (image) {
-        tempScreenshots.push(`/${image.path}`);
+        const originalPath = path.join(process.cwd(), image.path);
+        const webpPath = await convertToWebp(originalPath);
+        const relativePath = webpPath.replace(process.cwd(), "");
+        tempScreenshots.push(relativePath);
       }
     }
 
@@ -87,7 +92,10 @@ const Update = async (
     let tempScreenshots: string[] = [];
     for (const image of screenshots) {
       if (image) {
-        tempScreenshots.push(`/${image.path}`);
+        const originalPath = path.join(process.cwd(), image.path);
+        const webpPath = await convertToWebp(originalPath);
+        const relativePath = webpPath.replace(process.cwd(), "");
+        tempScreenshots.push(relativePath);
       }
     }
     tempScreenshots = [...tempScreenshots, ...oldScreenshots];

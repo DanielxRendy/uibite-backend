@@ -12,6 +12,8 @@ import {
 import App from "../../../models/app";
 import { sendResponse } from "../../../utils/express";
 import { ObjectId } from "../../../utils/mongoose";
+import { convertToWebp } from "../../../utils/imageConverter";
+import path from "path";
 
 export const Create = async (
   data: {
@@ -72,14 +74,20 @@ export const Create = async (
     let imagesSlideUrl: string[] = [];
     for (const image of screenshot) {
       if (image) {
-        imagesSlideUrl.push(`/${image.path}`);
+        const originalPath = path.join(process.cwd(), image.path);
+        const webpPath = await convertToWebp(originalPath);
+        const relativePath = webpPath.replace(process.cwd(), "");
+        imagesSlideUrl.push(relativePath);
       }
     }
 
     let icons: string[] = [];
     for (const image of icon) {
       if (image) {
-        icons.push(`/${image.path}`);
+        const originalPath = path.join(process.cwd(), image.path);
+        const webpPath = await convertToWebp(originalPath);
+        const relativePath = webpPath.replace(process.cwd(), "");
+        icons.push(relativePath);
       }
     }
     const existingData = await App.create({
@@ -194,7 +202,10 @@ const Update = async (
     if (screenshot) {
       for (const image of screenshot) {
         if (image.path) {
-          imagesUrl.push(`/${image.path}`);
+          const originalPath = path.join(process.cwd(), image.path);
+          const webpPath = await convertToWebp(originalPath);
+          const relativePath = webpPath.replace(process.cwd(), "");
+          imagesUrl.push(relativePath);
         }
       }
     }
@@ -203,7 +214,10 @@ const Update = async (
     if (icon) {
       for (const image of icon) {
         if (image.path) {
-          iconsUrl.push(`/${image.path}`);
+          const originalPath = path.join(process.cwd(), image.path);
+          const webpPath = await convertToWebp(originalPath);
+          const relativePath = webpPath.replace(process.cwd(), "");
+          iconsUrl.push(relativePath);
         }
       }
     }
