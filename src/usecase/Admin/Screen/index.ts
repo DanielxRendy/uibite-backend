@@ -39,15 +39,17 @@ export const Create = async (
       imagePath = webpPath.replace(process.cwd(), "");
     }
 
+    console.log("image", image);
+
     const existingData = await Screen.create({
       app,
-      name,
+      name: name ?? image?.originalname ?? image?.filename ?? "",
       category,
       description,
       modul,
-      originalName: image?.originalname
-        ? sanitizeFilename(image.originalname)
-        : "",
+      originalName: image?.originalname ?? image?.filename ?? "",
+      // ? sanitizeFilename(image.originalname)
+      // : "",
       image: imagePath,
       createdAt: new Date(),
       createdBy: userId,
@@ -107,12 +109,15 @@ const Update = async (
 
     existingData.app = app as any;
     existingData.modul = modul as any;
-    existingData.name = name;
+    existingData.name =
+      name ?? image?.originalname ?? image?.filename ?? existingData.name ?? "";
     existingData.category = category as any;
     existingData.image = imagePath;
-    existingData.originalName = image?.originalname
-      ? sanitizeFilename(image.originalname)
-      : existingData.originalName;
+    existingData.originalName =
+      image?.originalname ?? image?.filename ?? existingData.originalName ?? "";
+    // image?.originalname
+    //   ? sanitizeFilename(image.originalname)
+    //   : existingData.originalName;
     existingData.description = description;
     existingData.updatedAt = new Date();
     existingData.updatedBy = ObjectId(userId);
@@ -260,9 +265,10 @@ export const BulkUpload = async (
     let i = 0;
     for (const image of screens) {
       if (image) {
-        let filename = `Modul ${existingModul.name} - category ${
-          categoryData?.name ?? "-"
-        } - ${i + 1}`;
+        let filename = "";
+        //  `Modul ${existingModul.name} - category ${
+        //   categoryData?.name ?? "-"
+        // } - ${i + 1}`;
         if (filesName[i]) {
           filename = filesName[i];
         }
@@ -275,10 +281,11 @@ export const BulkUpload = async (
           app,
           category,
           modul,
-          originalName: image?.originalname
-            ? sanitizeFilename(image.originalname)
-            : "",
-          name: filename,
+          originalName: image?.originalname ?? image?.filename ?? "",
+          // image?.originalname
+          //   ? sanitizeFilename(image.originalname)
+          //   : "",
+          name: filename ?? image?.originalname ?? image?.filename ?? "", //filename,
           image: imagePath,
           createdAt: new Date(),
           createdBy: userId,
