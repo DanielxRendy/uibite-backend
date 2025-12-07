@@ -8,8 +8,7 @@ const GetList = async (res: Response, next: NextFunction) => {
   try {
     const detailData = await Subcategory.find({
       deletedAt: { $eq: null },
-    });
-
+    }).populate("categoryId", "_id name");
     return sendResponse(
       res,
       200,

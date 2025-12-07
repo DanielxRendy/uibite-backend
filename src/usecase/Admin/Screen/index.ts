@@ -1,5 +1,5 @@
 import { NextFunction, Response } from "express";
-import { sanitizeFilename } from "../../../utils/string";
+import path from "path";
 import { MODULE_NAME } from "../../../constant/app";
 import {
   ERR_NOT_FOUND,
@@ -13,9 +13,8 @@ import Modul from "../../../models/modul";
 import Screen from "../../../models/screen";
 import ScreenCategory from "../../../models/screenCategory";
 import { sendResponse } from "../../../utils/express";
-import { ObjectId } from "../../../utils/mongoose";
 import { convertToWebp } from "../../../utils/imageConverter";
-import path from "path";
+import { ObjectId } from "../../../utils/mongoose";
 
 export const Create = async (
   data: {
@@ -38,8 +37,6 @@ export const Create = async (
       const webpPath = await convertToWebp(originalPath);
       imagePath = webpPath.replace(process.cwd(), "");
     }
-
-    console.log("image", image);
 
     const existingData = await Screen.create({
       app,
