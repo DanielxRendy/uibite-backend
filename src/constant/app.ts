@@ -18,4 +18,5 @@ export const MODULE_NAME = {
   SCREENCATEGORY: "Screen Category",
   COMPONENT: "Component",
   GLOBALCOMPONENT: "Global Component",
+  CATEGORYGLOBALCOMPONENT: "Category Global Component",
 };

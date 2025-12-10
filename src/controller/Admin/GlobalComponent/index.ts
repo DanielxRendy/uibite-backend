@@ -6,11 +6,11 @@ import { sendResponse } from "../../../utils/express";
 
 const Create = async (req: any, res: Response, next: NextFunction) => {
   try {
-    const { name, description, link, tags } = req.body;
+    const { name, description, link, tags, category } = req.body;
     const reqAny: any = req;
     const userId = reqAny.user.userId;
 
-    const parsedTags = typeof tags === 'string' ? JSON.parse(tags) : tags;
+    const parsedTags = typeof tags === "string" ? JSON.parse(tags) : tags;
 
     await GlobalComponentUsecase.Create(
       {
@@ -18,6 +18,7 @@ const Create = async (req: any, res: Response, next: NextFunction) => {
         description,
         link,
         tags: parsedTags,
+        category,
       },
       req?.files?.screenshots ?? [],
       userId,
@@ -31,12 +32,23 @@ const Create = async (req: any, res: Response, next: NextFunction) => {
 
 const Update = async (req: any, res: Response, next: NextFunction) => {
   try {
-    const { name, description, link, tags, globalComponentId, oldScreenshots } = req.body;
+    const {
+      name,
+      description,
+      link,
+      tags,
+      globalComponentId,
+      oldScreenshots,
+      category,
+    } = req.body;
     const reqAny: any = req;
     const userId = reqAny.user.userId;
 
-    const parsedTags = typeof tags === 'string' ? JSON.parse(tags) : tags;
-    const parsedOldScreenshots = typeof oldScreenshots === 'string' ? JSON.parse(oldScreenshots) : oldScreenshots;
+    const parsedTags = typeof tags === "string" ? JSON.parse(tags) : tags;
+    const parsedOldScreenshots =
+      typeof oldScreenshots === "string"
+        ? JSON.parse(oldScreenshots)
+        : oldScreenshots;
 
     await GlobalComponentUsecase.Update(
       globalComponentId,
@@ -46,6 +58,7 @@ const Update = async (req: any, res: Response, next: NextFunction) => {
         link,
         tags: parsedTags,
         oldScreenshots: parsedOldScreenshots,
+        category,
       },
       req?.files?.screenshots ?? [],
       userId,

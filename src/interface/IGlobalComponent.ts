@@ -7,6 +7,7 @@ export interface IGlobalComponent {
   link: string;
   tags: string[];
   screenshots: string[]; // file path
+  category: Types.ObjectId | Record<string, unknown> | null;
   createdAt: Date;
   deletedAt: Date | null;
   updatedAt: Date | null;

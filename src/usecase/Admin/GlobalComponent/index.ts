@@ -21,6 +21,7 @@ export const Create = async (
     description: string;
     link: string;
     tags: string[];
+    category: string;
   },
   screenshots: any,
   userId: string,
@@ -28,7 +29,7 @@ export const Create = async (
   next: NextFunction
 ) => {
   try {
-    const { name, description, link, tags } = data;
+    const { name, description, link, tags, category } = data;
     const tempScreenshots: string[] = [];
     for (const image of screenshots) {
       if (image) {
@@ -44,6 +45,7 @@ export const Create = async (
       description,
       link,
       tags,
+      category,
       screenshots: tempScreenshots,
       createdAt: new Date(),
       createdBy: userId,
@@ -69,6 +71,7 @@ const Update = async (
     link: string;
     tags: string[];
     oldScreenshots: string[];
+    category: string;
   },
   screenshots: any,
   userId: string,
@@ -76,7 +79,7 @@ const Update = async (
   next: NextFunction
 ) => {
   try {
-    const { name, description, link, tags, oldScreenshots } = data;
+    const { name, description, link, tags, oldScreenshots, category } = data;
 
     const existingData = await GlobalComponent.findById(globalComponentId);
     if (!existingData) {
@@ -104,6 +107,7 @@ const Update = async (
     existingData.description = description;
     existingData.link = link;
     existingData.tags = tags;
+    existingData.category = ObjectId(category);
     existingData.updatedAt = new Date();
     existingData.updatedBy = ObjectId(userId);
     existingData.screenshots = tempScreenshots;
@@ -191,7 +195,7 @@ const GetList = async (res: Response, next: NextFunction) => {
   try {
     const detailData = await GlobalComponent.find({
       deletedAt: { $eq: null },
-    });
+    }).populate("category", "_id name");
 
     return sendResponse(
       res,

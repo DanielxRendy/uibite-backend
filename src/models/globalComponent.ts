@@ -16,6 +16,12 @@ const GlobalComponentSchema: Schema<GlobalComponentDocument> = new Schema({
     type: String,
     required: false,
   },
+  category: {
+    type: Types.ObjectId,
+    ref: "CategoryGlobalComponent",
+    default: null,
+    required: true,
+  },
   link: {
     type: String,
     required: false,
