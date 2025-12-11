@@ -14,6 +14,7 @@ import { sendResponse } from "../../../utils/express";
 import { ObjectId } from "../../../utils/mongoose";
 import { convertToWebp } from "../../../utils/imageConverter";
 import path from "path";
+import { IScreenshot } from "../../../interface/IGlobalComponent";
 
 export const Create = async (
   data: {
@@ -30,13 +31,16 @@ export const Create = async (
 ) => {
   try {
     const { name, description, link, tags, category } = data;
-    const tempScreenshots: string[] = [];
+    const tempScreenshots: IScreenshot[] = [];
     for (const image of screenshots) {
       if (image) {
         const originalPath = path.join(process.cwd(), image.path);
         const webpPath = await convertToWebp(originalPath);
         const relativePath = webpPath.replace(process.cwd(), "");
-        tempScreenshots.push(relativePath);
+        tempScreenshots.push({
+          filePath: relativePath,
+          fileName: image?.originalname ?? image?.filename ?? "",
+        });
       }
     }
 
@@ -70,7 +74,7 @@ const Update = async (
     description: string;
     link: string;
     tags: string[];
-    oldScreenshots: string[];
+    oldScreenshots: IScreenshot[];
     category: string;
   },
   screenshots: any,
@@ -92,13 +96,16 @@ const Update = async (
       );
     }
 
-    let tempScreenshots: string[] = [];
+    let tempScreenshots: IScreenshot[] = [];
     for (const image of screenshots) {
       if (image) {
         const originalPath = path.join(process.cwd(), image.path);
         const webpPath = await convertToWebp(originalPath);
         const relativePath = webpPath.replace(process.cwd(), "");
-        tempScreenshots.push(relativePath);
+        tempScreenshots.push({
+          filePath: relativePath,
+          fileName: image?.originalname ?? image?.filename ?? "",
+        });
       }
     }
     tempScreenshots = [...tempScreenshots, ...oldScreenshots];
@@ -167,7 +174,7 @@ const GetById = async (id: string, res: Response, next: NextFunction) => {
     const existingData = await GlobalComponent.findOne({
       _id: id,
       deletedAt: { $eq: null },
-    });
+    }).populate("category", "_id name");
 
     if (!existingData) {
       return sendResponse(

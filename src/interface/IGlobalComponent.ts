@@ -6,7 +6,7 @@ export interface IGlobalComponent {
   description: string;
   link: string;
   tags: string[];
-  screenshots: string[]; // file path
+  screenshots: IScreenshot[];
   category: Types.ObjectId | Record<string, unknown> | null;
   createdAt: Date;
   deletedAt: Date | null;
@@ -14,4 +14,9 @@ export interface IGlobalComponent {
   createdBy: Types.ObjectId | Record<string, unknown> | null;
   deletedBy: Types.ObjectId | Record<string, unknown> | null;
   updatedBy: Types.ObjectId | Record<string, unknown> | null;
+}
+
+export interface IScreenshot {
+  fileName: string;
+  filePath: string;
 }

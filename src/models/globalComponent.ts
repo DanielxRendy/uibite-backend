@@ -34,8 +34,14 @@ const GlobalComponentSchema: Schema<GlobalComponentDocument> = new Schema({
   ],
   screenshots: [
     {
-      type: String,
-      required: false,
+      fileName: {
+        type: String,
+        required: false,
+      },
+      filePath: {
+        type: String,
+        required: false,
+      },
     },
   ],
   createdAt: {
