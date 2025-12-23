@@ -25,8 +25,11 @@ const GetById = async (req: Request, res: Response, next: NextFunction) => {
 };
 
 const GetList = async (req: Request, res: Response, next: NextFunction) => {
+  const { category, subcategory, market, sort, sortBy, pageSize, page } =
+    req.query;
+  const token = req.headers["screenboard-token"] || req.headers.authorization;
   try {
-    await AppUsecase.GetList(req, res, next);
+    await AppUsecase.GetList(token, res, next);
   } catch (e) {
     next(e);
   }

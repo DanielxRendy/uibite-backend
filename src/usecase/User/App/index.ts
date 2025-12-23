@@ -78,11 +78,14 @@ const GetById = async (
   }
 };
 
-const GetList = async (req: Request, res: Response, next: NextFunction) => {
+const GetList = async (
+  token: string | string[],
+  res: Response,
+  next: NextFunction
+) => {
   try {
     let isUserAuthenticated = false;
     let userId: any = null;
-    const token = req.headers["screenboard-token"] || req.headers.authorization;
     const user = await User.findOne({ token: token });
     if (user) {
       isUserAuthenticated = true;
@@ -138,7 +141,7 @@ const GetList = async (req: Request, res: Response, next: NextFunction) => {
       },
       {
         $lookup: {
-          from: "categories", // Nama collection untuk category
+          from: "screencategories", // Nama collection untuk category
           localField: "category",
           foreignField: "_id",
           as: "category",
@@ -167,6 +170,8 @@ const GetList = async (req: Request, res: Response, next: NextFunction) => {
         },
       },
     ]);
+
+    console.log("allScreens", JSON.stringify(allScreens[0]));
     // Group screens by app ID for O(1) lookup
     const screensByAppId = allScreens.reduce((acc: any, screen: any) => {
       const appId = screen.app.toString();
