@@ -11,7 +11,8 @@
     "build-ts": "tsc",
     "build": "npm run build-ts",
     "convert-images": "ts-node scripts/convertImagesToWebP.ts",
-    "convert-images:clean": "ts-node scripts/convertImagesToWebP.ts --delete-originals"
+    "convert-images:clean": "ts-node scripts/convertImagesToWebP.ts --delete-originals",
+    "rename-screen-name": "ts-node scripts/renameNameWithOriginalName.ts"
   },
   "repository": {
     "type": "git",
