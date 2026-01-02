@@ -1,8 +1,12 @@
 import path from "path";
 import dotenv from "dotenv";
 
+const ENV = process.env.NODE_ENV || "development";
+const envFile = ENV === "production" ? "config.prod.env" : "config.env";
 // Parsing the env file.
-dotenv.config({ path: path.resolve(__dirname, "../config.env") });
+dotenv.config({
+  path: path.resolve(__dirname, `../${envFile}`),
+});
 
 // Interface to load env variables
 // Note these variables can possibly be undefined
