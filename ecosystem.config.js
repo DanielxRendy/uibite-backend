@@ -7,7 +7,7 @@ module.exports = {
       exec_mode: "cluster",
 
       // Load env file
-      env_file: "./config.env",
+      env_file: "./config.prod.env",
 
       env: {
         NODE_ENV: "production"
