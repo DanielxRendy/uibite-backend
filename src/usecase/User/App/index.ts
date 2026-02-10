@@ -81,7 +81,8 @@ const GetById = async (
 const GetList = async (
   token: string | string[],
   res: Response,
-  next: NextFunction
+  next: NextFunction,
+  isFigmaPlugin?: boolean
 ) => {
   try {
     let isUserAuthenticated = false;
@@ -90,6 +91,9 @@ const GetList = async (
     if (user) {
       isUserAuthenticated = true;
       userId = user._id;
+    }
+    if (isFigmaPlugin) {
+      isUserAuthenticated = true;
     }
 
     let listData: any = await App.find({

@@ -13,5 +13,9 @@ AppRouter.get(
   asyncErrorHandler(isAuth()),
   asyncErrorHandler(AppController.GetListFavorite)
 );
+AppRouter.get(
+  "/get-list-figma",
+  asyncErrorHandler(AppController.GetListFigmaPlugin)
+);
 
 export default AppRouter;

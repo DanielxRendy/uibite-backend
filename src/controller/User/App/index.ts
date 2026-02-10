@@ -45,10 +45,24 @@ const GetListFavorite = async (req: any, res: Response, next: NextFunction) => {
   }
 };
 
+const GetListFigmaPlugin = async (
+  req: Request,
+  res: Response,
+  next: NextFunction
+) => {
+  const token = req.headers["screenboard-token"] || req.headers.authorization;
+  try {
+    await AppUsecase.GetList(token, res, next, true);
+  } catch (e) {
+    next(e);
+  }
+};
+
 const AppController = {
   GetById,
   GetList,
   GetListFavorite,
+  GetListFigmaPlugin,
 };
 
 export default AppController;
