@@ -9,6 +9,7 @@ import {
 import App from "../../../models/app";
 import Screen from "../../../models/screen";
 import AppLike from "../../../models/appLike";
+import AppView from "../../../models/appView";
 import { sendResponse } from "../../../utils/express";
 
 const GetById = async (
@@ -175,7 +176,6 @@ const GetList = async (
       },
     ]);
 
-    console.log("allScreens", JSON.stringify(allScreens[0]));
     // Group screens by app ID for O(1) lookup
     const screensByAppId = allScreens.reduce((acc: any, screen: any) => {
       const appId = screen.app.toString();
@@ -355,9 +355,177 @@ const GetListFavorite = async (
   }
 };
 
+const TrackView = async (appId: string, res: Response, next: NextFunction) => {
+  try {
+    await AppView.create({ app: appId });
+    return sendResponse(res, 200, true, null, "View tracked");
+  } catch (e) {
+    next(e);
+  }
+};
+
+// Fetch apps by IDs and attach their screens (up to 7 per app)
+const fetchAppsWithScreens = async (appIds: any[]) => {
+  const apps = await App.find({
+    _id: { $in: appIds },
+    deletedAt: { $eq: null },
+  })
+    .populate("category", "_id name")
+    .populate("subcategory", "_id name");
+
+  const allScreens = await Screen.aggregate([
+    { $match: { app: { $in: appIds }, deletedAt: { $eq: null } } },
+    { $sort: { order: 1 } },
+    { $group: { _id: "$app", screens: { $push: "$$ROOT" } } },
+    { $project: { screens: { $slice: ["$screens", 7] } } },
+    { $unwind: "$screens" },
+    { $replaceRoot: { newRoot: "$screens" } },
+    {
+      $lookup: {
+        from: "moduls",
+        localField: "modul",
+        foreignField: "_id",
+        as: "modul",
+      },
+    },
+    {
+      $lookup: {
+        from: "screencategories",
+        localField: "category",
+        foreignField: "_id",
+        as: "category",
+      },
+    },
+    { $unwind: { path: "$modul", preserveNullAndEmptyArrays: true } },
+    { $unwind: { path: "$category", preserveNullAndEmptyArrays: true } },
+    {
+      $project: {
+        "modul._id": 1,
+        "modul.name": 1,
+        "category._id": 1,
+        "category.name": 1,
+        app: 1,
+        name: 1,
+        order: 1,
+        image: 1,
+        description: 1,
+        originalName: 1,
+      },
+    },
+  ]);
+
+  const screensByAppId = allScreens.reduce((acc: any, screen: any) => {
+    const id = screen.app.toString();
+    if (!acc[id]) acc[id] = [];
+    acc[id].push(screen);
+    return acc;
+  }, {});
+
+  return { apps, screensByAppId };
+};
+
+const GetTop10Month = async (res: Response, next: NextFunction) => {
+  try {
+    const TOP = 10;
+    const now = new Date();
+    const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
+    const endOfMonth = new Date(
+      now.getFullYear(),
+      now.getMonth() + 1,
+      0,
+      23,
+      59,
+      59,
+      999
+    );
+
+    // Step 1: top viewed apps this month
+    const topViews = await AppView.aggregate([
+      { $match: { createdAt: { $gte: startOfMonth, $lte: endOfMonth } } },
+      { $group: { _id: "$app", viewCount: { $sum: 1 } } },
+      { $sort: { viewCount: -1 } },
+      { $limit: TOP },
+    ]);
+
+    const viewedIds = topViews.map((v) => v._id);
+    const viewCountMap = new Map(
+      topViews.map((v) => [v._id.toString(), v.viewCount])
+    );
+
+    // Step 2: if < TOP, pad with apps that have the most screens (exclude already included)
+    let padIds: any[] = [];
+    if (viewedIds.length < TOP) {
+      const needed = TOP - viewedIds.length;
+      const padResult = await Screen.aggregate([
+        { $match: { deletedAt: { $eq: null }, app: { $nin: viewedIds } } },
+        { $group: { _id: "$app", screenCount: { $sum: 1 } } },
+        { $sort: { screenCount: -1 } },
+        { $limit: needed },
+        {
+          $lookup: {
+            from: "apps",
+            localField: "_id",
+            foreignField: "_id",
+            as: "appData",
+          },
+        },
+        { $unwind: "$appData" },
+        { $match: { "appData.deletedAt": { $eq: null } } },
+      ]);
+      padIds = padResult.map((r) => r._id);
+    }
+
+    const allIds = [...viewedIds, ...padIds];
+    if (allIds.length === 0) {
+      return sendResponse(
+        res,
+        200,
+        true,
+        [],
+        SUCCESS_GET_LIST(MODULE_NAME.APP)
+      );
+    }
+
+    // Step 3: fetch full app data + screens for all IDs
+    const { apps, screensByAppId } = await fetchAppsWithScreens(allIds);
+    const appsMap = new Map(apps.map((a: any) => [a._id.toString(), a]));
+
+    // Build result: viewed apps first (ranked), then pad apps
+    const buildEntry = (id: string, viewCount = 0) => {
+      const app: any = appsMap.get(id);
+      if (!app) return null;
+      const appId = app._id.toString();
+      return {
+        ...(app.toObject?.() ?? app),
+        screens: screensByAppId[appId] || [],
+        viewCount,
+      };
+    };
+
+    const result = [
+      ...viewedIds.map((id) =>
+        buildEntry(id.toString(), viewCountMap.get(id.toString()) ?? 0)
+      ),
+      ...padIds.map((id) => buildEntry(id.toString(), 0)),
+    ].filter(Boolean);
+
+    return sendResponse(
+      res,
+      200,
+      true,
+      result,
+      SUCCESS_GET_LIST(MODULE_NAME.APP)
+    );
+  } catch (e) {
+    next(e);
+  }
+};
+
 const AppUsecase = {
   GetById,
   GetList,
   GetListFavorite,
+  TrackView,
+  GetTop10Month,
 };
 export default AppUsecase;

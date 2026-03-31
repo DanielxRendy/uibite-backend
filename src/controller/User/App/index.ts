@@ -58,11 +58,30 @@ const GetListFigmaPlugin = async (
   }
 };
 
+const TrackView = async (req: Request, res: Response, next: NextFunction) => {
+  try {
+    const { appId } = req.params;
+    await AppUsecase.TrackView(appId, res, next);
+  } catch (e) {
+    next(e);
+  }
+};
+
+const GetTop10Month = async (req: Request, res: Response, next: NextFunction) => {
+  try {
+    await AppUsecase.GetTop10Month(res, next);
+  } catch (e) {
+    next(e);
+  }
+};
+
 const AppController = {
   GetById,
   GetList,
   GetListFavorite,
   GetListFigmaPlugin,
+  TrackView,
+  GetTop10Month,
 };
 
 export default AppController;

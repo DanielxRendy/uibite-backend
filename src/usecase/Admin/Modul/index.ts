@@ -16,13 +16,14 @@ import { ObjectId } from "../../../utils/mongoose";
 export const Create = async (
   data: {
     name: string;
+    description?: string | null;
   },
   userId: string,
   res: Response,
   next: NextFunction
 ) => {
   try {
-    const { name } = data;
+    const { name, description } = data;
     const existingName = await Modul.findOne({
       name: name,
       deletedAt: { $eq: null },
@@ -38,6 +39,7 @@ export const Create = async (
     }
     const existingData = await Modul.create({
       name,
+      description: description ?? null,
       createdAt: new Date(),
       createdBy: userId,
     });
@@ -58,13 +60,14 @@ const Update = async (
   modulId: string,
   data: {
     name: string;
+    description?: string | null;
   },
   userId: string,
   res: Response,
   next: NextFunction
 ) => {
   try {
-    const { name } = data;
+    const { name, description } = data;
 
     const existingData = await Modul.findById(modulId);
     if (!existingData) {
@@ -94,6 +97,7 @@ const Update = async (
     }
 
     existingData.name = name;
+    existingData.description = description ?? null;
     existingData.updatedAt = new Date();
     existingData.updatedBy = ObjectId(userId);
 

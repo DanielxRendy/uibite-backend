@@ -17,5 +17,7 @@ AppRouter.get(
   "/get-list-figma",
   asyncErrorHandler(AppController.GetListFigmaPlugin)
 );
+AppRouter.post("/track-view/:appId", asyncErrorHandler(AppController.TrackView));
+AppRouter.get("/top10-month", asyncErrorHandler(AppController.GetTop10Month));
 
 export default AppRouter;

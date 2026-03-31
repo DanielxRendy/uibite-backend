@@ -6,13 +6,14 @@ import { sendResponse } from "../../../utils/express";
 
 const Create = async (req: any, res: Response, next: NextFunction) => {
   try {
-    const { name } = req.body;
+    const { name, description } = req.body;
     const reqAny: any = req;
     const userId = reqAny.user.userId;
 
     await ModulUsecase.Create(
       {
         name,
+        description,
       },
       userId,
       res,
@@ -25,7 +26,7 @@ const Create = async (req: any, res: Response, next: NextFunction) => {
 
 const Update = async (req: any, res: Response, next: NextFunction) => {
   try {
-    const { name, modulId } = req.body;
+    const { name, description, modulId } = req.body;
     const reqAny: any = req;
     const userId = reqAny.user.userId;
 
@@ -33,6 +34,7 @@ const Update = async (req: any, res: Response, next: NextFunction) => {
       modulId,
       {
         name,
+        description,
       },
       userId,
       res,

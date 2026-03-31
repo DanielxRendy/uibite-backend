@@ -13,6 +13,10 @@ const ScreenSchema: Schema<ModulDocument> = new Schema({
     required: true,
     unique: true,
   },
+  description: {
+    type: String,
+    default: null,
+  },
   createdAt: {
     type: Date,
     default: new Date(),
