@@ -44,7 +44,7 @@ const createUpload = (directory: string, type?: "svg") => {
       return cb(
         new Error(
           fileSize > MAX_FILE_UPLOAD
-            ? "Ukuran file tidak boleh lebih dari 10mb"
+            ? "Ukuran file tidak boleh lebih dari 50mb"
             : type === "svg"
             ? "File harus berformat .svg"
             : "File harus berformat .jpg, .png, .jpeg"
@@ -61,4 +61,9 @@ const uplodScreen = createUpload("screen");
 const uploadComponent = createUpload("component");
 const uploadGlobalComponent = createUpload("global-component");
 
-export { uploadScreenshot, uplodScreen, uploadComponent, uploadGlobalComponent };
+export {
+  uploadScreenshot,
+  uplodScreen,
+  uploadComponent,
+  uploadGlobalComponent,
+};
