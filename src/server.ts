@@ -11,8 +11,62 @@ import multer from "multer";
 import config from "./config";
 import { MAX_SIZE_REQ_BODY } from "./constant/app";
 import connectDB from "./db/mongo";
+import AppModel from "./models/app";
+import ScreenModel from "./models/screen";
 import AppRouter from "./routes";
 import logger from "./utils/logger";
+
+// ─── OG helpers (untuk /og/app/:id) ────────────────────────────────────────
+
+const SITE_URL = process.env.SITE_URL || "https://uxboard.art";
+// URL publik backend untuk assets (gambar di folder uploads)
+const BACKEND_PUBLIC_URL =
+  process.env.BACKEND_PUBLIC_URL || "https://be.uxboard.art";
+
+function escapeHtml(str: string): string {
+  return String(str ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/"/g, "&quot;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;");
+}
+
+function buildOgPage(opts: {
+  title: string;
+  description: string;
+  image: string;
+  url: string;
+}): string {
+  const t = escapeHtml(opts.title);
+  const d = escapeHtml(opts.description);
+  const i = escapeHtml(opts.image);
+  const u = escapeHtml(opts.url);
+
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>${t}</title>
+  <meta name="description" content="${d}" />
+  <meta property="og:site_name" content="UXBoard" />
+  <meta property="og:type" content="article" />
+  <meta property="og:title" content="${t}" />
+  <meta property="og:description" content="${d}" />
+  <meta property="og:url" content="${u}" />
+  <meta property="og:image" content="${i}" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:locale" content="en_US" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="${t}" />
+  <meta name="twitter:description" content="${d}" />
+  <meta name="twitter:image" content="${i}" />
+  <link rel="canonical" href="${u}" />
+</head>
+<body></body>
+</html>`;
+}
 // import { createUserSeeds } from "./db/seed/user";
 
 require("dotenv").config();
@@ -60,7 +114,7 @@ app.use(
       },
     },
     crossOriginResourcePolicy: { policy: "cross-origin" }, // Allow cross-origin resources
-  })
+  }),
 );
 // Cors enable (include before routes)
 app.use(cors());
@@ -96,7 +150,7 @@ app.use(
         "ms",
       ].join(" ");
     }
-  })
+  }),
 );
 
 // Stripe webhook route (must be before bodyParser.json to use raw body)
@@ -104,11 +158,10 @@ app.use(
   "/api/v1/user/subscription/webhook",
   bodyParser.raw({ type: "application/json" }),
   async (req: Request, res: Response) => {
-    const { stripeWebhookController } = await import(
-      "./controller/User/Subscription/webhook"
-    );
+    const { stripeWebhookController } =
+      await import("./controller/User/Subscription/webhook");
     return stripeWebhookController(req, res);
-  }
+  },
 );
 
 // Enable Json Body
@@ -118,7 +171,62 @@ app.use(express.urlencoded({ limit: MAX_SIZE_REQ_BODY, extended: false }));
 // Mount routes
 app.use("/api", AppRouter);
 
-// 404
+// ─── /og/app/:id — return minimal HTML dengan OG tags untuk bot/crawler ───────
+// Dipakai oleh nginx untuk forward request dari bot (WA, FB, IG, dll)
+// User biasa tidak pernah hit endpoint ini — mereka tetap ke frontend PM2
+app.get("/og/app/:id", async (req: Request, res: Response) => {
+  try {
+    const appData = await AppModel.findOne({
+      _id: req.params.id,
+      deletedAt: null,
+    })
+      .select("name description iconFile iconUrl")
+      .lean();
+
+    if (!appData) {
+      return res.status(404).json({ success: false, message: "App not found" });
+    }
+
+    const firstScreen = await ScreenModel.findOne({
+      app: req.params.id,
+      deletedAt: null,
+    })
+      .select("image")
+      .sort({ order: 1 })
+      .lean();
+
+    // Gambar tersimpan di backend (folder uploads), bukan di domain frontend
+    const toPublicUrl = (p: string) =>
+      p ? `${BACKEND_PUBLIC_URL}${p.startsWith("/") ? "" : "/"}${p}` : "";
+
+    const ogImage = firstScreen
+      ? toPublicUrl(firstScreen.image)
+      : toPublicUrl(appData?.iconFile) ||
+        appData?.iconUrl ||
+        `${SITE_URL}/og-image.png`;
+
+    const title = `${appData.name} – UI Screens & Design Patterns | UXBoard`;
+    const description = appData.description
+      ? `${appData.description.slice(0, 155)}…`
+      : `Explore ${appData.name} app screens, UI patterns and design inspiration on UXBoard.`;
+    const pageUrl = `${SITE_URL}/app/${req.params.id}`;
+
+    const html = buildOgPage({
+      title,
+      description,
+      image: ogImage,
+      url: pageUrl,
+    });
+    return res.setHeader("Content-Type", "text/html").send(html);
+  } catch (err) {
+    logger.error(err, "og-route-error");
+    return res
+      .status(500)
+      .json({ success: false, message: "Internal server error" });
+  }
+});
+
+// 404 — tetap seperti semula
 app.get("*", (req: Request, res: Response) => {
   res.status(404).send({
     success: false,
@@ -170,7 +278,7 @@ app.use(
       data: null,
       message: isDev ? errorMessage : "Ooops ada kesalahan pada sistem.",
     });
-  }
+  },
 );
 
 // Listen
@@ -192,7 +300,7 @@ if (config.NODE_ENV === "development") {
     debug(`Listening on ${bind}`);
     console.log(
       `🚀 Server start on port ${port}`,
-      `Running with ${config.NODE_ENV} environment...`
+      `Running with ${config.NODE_ENV} environment...`,
     );
   });
   httpsServer.on("error", onError);
