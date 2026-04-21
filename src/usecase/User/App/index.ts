@@ -86,127 +86,123 @@ const GetList = async (
   isFigmaPlugin?: boolean
 ) => {
   try {
-    let isUserAuthenticated = false;
+    let isUserAuthenticated = isFigmaPlugin ?? false;
     let userId: any = null;
-    const user = await User.findOne({ token: token });
-    if (user) {
-      isUserAuthenticated = true;
-      userId = user._id;
-    }
-    if (isFigmaPlugin) {
-      isUserAuthenticated = true;
+
+    // Only hit DB for auth if token exists
+    if (!isUserAuthenticated && token) {
+      const user = await User.findOne({ token }).select("_id").lean();
+      if (user) {
+        isUserAuthenticated = true;
+        userId = user._id;
+      }
     }
 
-    let listData: any = await App.find({
-      deletedAt: { $eq: null },
-    })
+    const listData: any[] = await App.find({ deletedAt: { $eq: null } })
       .limit(isUserAuthenticated ? 0 : 12)
+      .select(
+        "_id name category subcategory platform iconFile iconUrl description downloads rating tags color company screenshots featured trending updatedAt createdAt countries linkPlayStore linkAppStore linkWebsite"
+      )
       .populate("category", "_id name")
-      .populate("subcategory", "_id name");
+      .populate("subcategory", "_id name")
+      .lean();
 
-    // Extract all app IDs for batch queries
-    const appIds = listData.map((d: any) => d._id);
+    const appIds = listData.map((d) => d._id);
 
-    // Batch query: Get all screens for all apps in one query
-    // Get 5 screens per app
-    const allScreens = await Screen.aggregate([
-      {
-        $match: {
-          app: { $in: appIds },
-          deletedAt: { $eq: null },
+    // Run screens aggregation and likes query in parallel
+    const [allScreens, appLikes] = await Promise.all([
+      Screen.aggregate([
+        {
+          $match: { app: { $in: appIds }, deletedAt: { $eq: null } },
         },
-      },
-      {
-        $sort: { createdAt: -1 }, // Urutkan sesuai kebutuhan (misal: yang terbaru dulu)
-      },
-      {
-        $group: {
-          _id: "$app",
-          screens: { $push: "$$ROOT" },
+        { $sort: { order: 1 } },
+        // Project only needed fields BEFORE $group to reduce in-memory document size
+        {
+          $project: {
+            app: 1,
+            name: 1,
+            originalName: 1,
+            image: 1,
+            description: 1,
+            order: 1,
+            category: 1,
+            modul: 1,
+          },
         },
-      },
-      {
-        $project: {
-          screens: { $slice: ["$screens", 7] }, // Ambil 5 screen pertama per app
+        {
+          $group: {
+            _id: "$app",
+            screens: { $push: "$$ROOT" },
+          },
         },
-      },
-      {
-        $unwind: "$screens", // Kembalikan ke format flat
-      },
-      {
-        $replaceRoot: { newRoot: "$screens" }, // Jadikan screens sebagai root document
-      },
-      {
-        $lookup: {
-          from: "moduls", // Nama collection untuk modul
-          localField: "modul",
-          foreignField: "_id",
-          as: "modul",
+        {
+          $project: {
+            screens: { $slice: ["$screens", 7] },
+          },
         },
-      },
-      {
-        $lookup: {
-          from: "screencategories", // Nama collection untuk category
-          localField: "category",
-          foreignField: "_id",
-          as: "category",
+        { $unwind: "$screens" },
+        { $replaceRoot: { newRoot: "$screens" } },
+        {
+          $lookup: {
+            from: "moduls",
+            localField: "modul",
+            foreignField: "_id",
+            as: "modul",
+          },
         },
-      },
-      {
-        $unwind: { path: "$modul", preserveNullAndEmptyArrays: true },
-      },
-      {
-        $unwind: { path: "$category", preserveNullAndEmptyArrays: true },
-      },
-      {
-        $project: {
-          // Project hanya field yang dibutuhkan
-          "modul._id": 1,
-          "modul.name": 1,
-          "category._id": 1,
-          "category.name": 1,
-          // Tambahkan field lain dari Screen yang Anda butuhkan
-          app: 1,
-          name: 1,
-          order: 1,
-          image: 1,
-          description: 1,
-          originalName: 1,
+        {
+          $lookup: {
+            from: "screencategories",
+            localField: "category",
+            foreignField: "_id",
+            as: "category",
+          },
         },
-      },
+        { $unwind: { path: "$modul", preserveNullAndEmptyArrays: true } },
+        { $unwind: { path: "$category", preserveNullAndEmptyArrays: true } },
+        {
+          $project: {
+            "modul._id": 1,
+            "modul.name": 1,
+            "category._id": 1,
+            "category.name": 1,
+            app: 1,
+            name: 1,
+            order: 1,
+            image: 1,
+            description: 1,
+            originalName: 1,
+          },
+        },
+      ]),
+
+      userId
+        ? AppLike.find({
+            user: userId,
+            app: { $in: appIds },
+            deletedAt: { $eq: null },
+          })
+            .select("app")
+            .lean()
+        : Promise.resolve([]),
     ]);
 
-    // Group screens by app ID for O(1) lookup
     const screensByAppId = allScreens.reduce((acc: any, screen: any) => {
       const appId = screen.app.toString();
-      if (!acc[appId]) {
-        acc[appId] = [];
-      }
+      if (!acc[appId]) acc[appId] = [];
       acc[appId].push(screen);
       return acc;
     }, {});
 
-    // Batch query: Get all likes for this user in one query
-    let likedAppIds = new Set<string>();
-    if (userId) {
-      const appLikes = await AppLike.find({
-        user: userId,
-        app: { $in: appIds },
-        deletedAt: { $eq: null },
-      }).select("app");
+    const likedAppIds = new Set<string>(
+      (appLikes as any[]).map((like) => like.app.toString())
+    );
 
-      likedAppIds = new Set(appLikes.map((like: any) => like.app.toString()));
-    }
-
-    // Map the results without additional queries
-    const result = listData.map((d: any) => {
-      const appId = d._id.toString();
-      return {
-        ...(d.toObject?.() ?? d),
-        screens: screensByAppId[appId] || [],
-        isLiked: likedAppIds.has(appId),
-      };
-    });
+    const result = listData.map((d) => ({
+      ...d,
+      screens: screensByAppId[d._id.toString()] || [],
+      isLiked: likedAppIds.has(d._id.toString()),
+    }));
 
     return sendResponse(
       res,
