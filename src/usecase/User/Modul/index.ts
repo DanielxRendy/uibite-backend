@@ -1,4 +1,5 @@
 import { NextFunction, Response } from "express";
+import { Types } from "mongoose";
 import { MODULE_NAME } from "../../../constant/app";
 import {
   ERR_NOT_FOUND,
@@ -41,7 +42,123 @@ const GetById = async (
   next: NextFunction
 ) => {
   try {
-    const modul = await Modul.findOne({ _id: modulId, deletedAt: null });
+    const modulObjId = new Types.ObjectId(modulId);
+
+    // Fetch modul info and screens in parallel
+    const [modul, apps] = await Promise.all([
+      Modul.findOne({ _id: modulObjId, deletedAt: null })
+        .select("_id name description")
+        .lean(),
+
+      Screen.aggregate([
+        // 1. Match only screens for this module that are not deleted
+        {
+          $match: {
+            modul: modulObjId,
+            deletedAt: null,
+          },
+        },
+        { $sort: { order: 1 } },
+
+        // 2. Join app data — single lookup replaces nested populate
+        {
+          $lookup: {
+            from: "apps",
+            localField: "app",
+            foreignField: "_id",
+            as: "appData",
+          },
+        },
+        { $unwind: { path: "$appData", preserveNullAndEmptyArrays: false } },
+        { $match: { "appData.deletedAt": null } },
+
+        // 3. Join app category and subcategory
+        {
+          $lookup: {
+            from: "categories",
+            localField: "appData.category",
+            foreignField: "_id",
+            as: "appCategory",
+          },
+        },
+        {
+          $lookup: {
+            from: "subcategories",
+            localField: "appData.subcategory",
+            foreignField: "_id",
+            as: "appSubcategory",
+          },
+        },
+
+        // 4. Join screen category
+        {
+          $lookup: {
+            from: "screencategories",
+            localField: "category",
+            foreignField: "_id",
+            as: "screenCategory",
+          },
+        },
+
+        // 5. Group screens by app — replaces in-memory JS grouping
+        {
+          $group: {
+            _id: "$appData._id",
+            name: { $first: "$appData.name" },
+            iconUrl: { $first: "$appData.iconUrl" },
+            company: { $first: "$appData.company" },
+            category: {
+              $first: { $arrayElemAt: ["$appCategory", 0] },
+            },
+            subcategory: {
+              $first: { $arrayElemAt: ["$appSubcategory", 0] },
+            },
+            screens: {
+              $push: {
+                _id: "$_id",
+                name: "$name",
+                image: "$image",
+                description: "$description",
+                order: "$order",
+                category: { $arrayElemAt: ["$screenCategory", 0] },
+              },
+            },
+          },
+        },
+
+        // 6. Return only fields needed by frontend
+        {
+          $project: {
+            _id: 1,
+            name: 1,
+            iconUrl: 1,
+            company: 1,
+            "category._id": 1,
+            "category.name": 1,
+            "subcategory._id": 1,
+            "subcategory.name": 1,
+            screens: {
+              $map: {
+                input: "$screens",
+                as: "s",
+                in: {
+                  _id: "$$s._id",
+                  name: "$$s.name",
+                  image: "$$s.image",
+                  description: "$$s.description",
+                  order: "$$s.order",
+                  category: {
+                    _id: "$$s.category._id",
+                    name: "$$s.category.name",
+                  },
+                },
+              },
+            },
+          },
+        },
+      ]),
+    ]);
+
     if (!modul) {
       return sendResponse(
         res,
@@ -52,43 +169,16 @@ const GetById = async (
       );
     }
 
-    const screens = await Screen.find({
-      modul: modulId,
-      deletedAt: null,
-    })
-      .populate({
-        path: "app",
-        select: "_id name iconUrl company category subcategory",
-        populate: [
-          { path: "category", select: "_id name" },
-          { path: "subcategory", select: "_id name" },
-        ],
-      })
-      .populate("category", "_id name")
-      .sort({ order: 1 });
-
-    // Group screens by app
-    const appsMap = new Map<string, any>();
-    for (const screen of screens) {
-      const app: any = screen.app;
-      if (!app) continue;
-      const appId = app._id.toString();
-      if (!appsMap.has(appId)) {
-        appsMap.set(appId, {
-          ...(app.toObject ? app.toObject() : app),
-          screens: [],
-        });
-      }
-      appsMap.get(appId).screens.push(screen);
-    }
-
-    const apps = Array.from(appsMap.values());
+    const totalScreens = apps.reduce(
+      (sum: number, app: any) => sum + app.screens.length,
+      0
+    );
 
     return sendResponse(
       res,
       200,
       true,
-      { modul, apps, totalScreens: screens.length },
+      { modul, apps, totalScreens },
       SUCCESS_GET_DETAIL(MODULE_NAME.MODUL)
     );
   } catch (e) {
