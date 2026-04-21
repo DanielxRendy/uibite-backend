@@ -114,7 +114,7 @@ app.use(
       },
     },
     crossOriginResourcePolicy: { policy: "cross-origin" }, // Allow cross-origin resources
-  }),
+  })
 );
 // Cors enable (include before routes)
 app.use(cors());
@@ -150,7 +150,7 @@ app.use(
         "ms",
       ].join(" ");
     }
-  }),
+  })
 );
 
 // Stripe webhook route (must be before bodyParser.json to use raw body)
@@ -158,10 +158,11 @@ app.use(
   "/api/v1/user/subscription/webhook",
   bodyParser.raw({ type: "application/json" }),
   async (req: Request, res: Response) => {
-    const { stripeWebhookController } =
-      await import("./controller/User/Subscription/webhook");
+    const { stripeWebhookController } = await import(
+      "./controller/User/Subscription/webhook"
+    );
     return stripeWebhookController(req, res);
-  },
+  }
 );
 
 // Enable Json Body
@@ -183,6 +184,7 @@ app.get("/og/app/:id", async (req: Request, res: Response) => {
       .select("name description iconFile iconUrl")
       .lean();
 
+    console.log("appData", appData);
     if (!appData) {
       return res.status(404).json({ success: false, message: "App not found" });
     }
@@ -194,6 +196,8 @@ app.get("/og/app/:id", async (req: Request, res: Response) => {
       .select("image")
       .sort({ order: 1 })
       .lean();
+
+    console.log("firstScreen", firstScreen);
 
     // Gambar tersimpan di backend (folder uploads), bukan di domain frontend
     const toPublicUrl = (p: string) =>
@@ -278,7 +282,7 @@ app.use(
       data: null,
       message: isDev ? errorMessage : "Ooops ada kesalahan pada sistem.",
     });
-  },
+  }
 );
 
 // Listen
@@ -300,7 +304,7 @@ if (config.NODE_ENV === "development") {
     debug(`Listening on ${bind}`);
     console.log(
       `🚀 Server start on port ${port}`,
-      `Running with ${config.NODE_ENV} environment...`,
+      `Running with ${config.NODE_ENV} environment...`
     );
   });
   httpsServer.on("error", onError);
