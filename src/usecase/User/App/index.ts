@@ -31,7 +31,8 @@ const GetById = async (
       deletedAt: { $eq: null },
     })
       .populate("category", "_id name")
-      .populate("subcategory", "_id name");
+      .populate("subcategory", "_id name")
+      .populate("competitors", "_id name iconFile iconUrl");
     if (!existingData) {
       return sendResponse(
         res,

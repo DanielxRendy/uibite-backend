@@ -117,6 +117,23 @@ const AppSchema: Schema<AppDocument> = new Schema({
     default: null,
     required: false,
   },
+  competitors: [
+    {
+      type: Types.ObjectId,
+      ref: "App",
+      default: null,
+    },
+  ],
+  aiInsights: {
+    companyDescription: { type: String, default: null },
+    industry: { type: String, default: null },
+    businessModel: { type: String, default: null },
+    founded: { type: String, default: null },
+    headquarters: { type: String, default: null },
+    targetAudience: { type: String, default: null },
+    keyFeatures: [{ type: String }],
+    generatedAt: { type: Date, default: null },
+  },
 });
 
 const App = model<AppDocument, IAppModel>("App", AppSchema);

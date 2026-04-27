@@ -28,4 +28,15 @@ export interface IApp {
   linkPlayStore?: string;
   linkAppStore?: string;
   linkWebsite?: string;
+  competitors: Types.ObjectId[];
+  aiInsights: {
+    companyDescription: string | null;
+    industry: string | null;
+    businessModel: string | null;
+    founded: string | null;
+    headquarters: string | null;
+    targetAudience: string | null;
+    keyFeatures: string[];
+    generatedAt: Date | null;
+  };
 }

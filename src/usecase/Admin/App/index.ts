@@ -14,6 +14,7 @@ import { sendResponse } from "../../../utils/express";
 import { ObjectId } from "../../../utils/mongoose";
 import { convertToWebp } from "../../../utils/imageConverter";
 import path from "path";
+import { generateAppInsights } from "../../../lib/gemini";
 
 export const Create = async (
   data: {
@@ -110,6 +111,50 @@ export const Create = async (
       screenshots: imagesSlideUrl,
       createdAt: new Date(),
       createdBy: userId,
+    });
+
+    // Fire-and-forget: generate AI insights in background after response
+    const appId = existingData._id.toString();
+    const categoryName = category;
+    setImmediate(async () => {
+      try {
+        const insights = await generateAppInsights(name, categoryName);
+        if (!insights) return;
+
+        const competitorDocs = await App.find({
+          name: { $in: insights.competitors.map((n) => new RegExp(`^${n}$`, "i")) },
+          deletedAt: { $eq: null },
+          _id: { $ne: appId },
+        }).select("_id");
+
+        const competitorIds = competitorDocs.map((d) => d._id);
+
+        await App.findByIdAndUpdate(appId, {
+          competitors: competitorIds,
+          aiInsights: {
+            companyDescription: insights.companyDescription,
+            industry: insights.industry,
+            businessModel: insights.businessModel,
+            founded: insights.founded,
+            headquarters: insights.headquarters,
+            targetAudience: insights.targetAudience,
+            keyFeatures: insights.keyFeatures,
+            generatedAt: new Date(),
+          },
+        });
+
+        // Bidirectional sync: add this app to each competitor's list
+        if (competitorIds.length > 0) {
+          await App.updateMany(
+            { _id: { $in: competitorIds } },
+            { $addToSet: { competitors: appId } }
+          );
+        }
+
+        console.log(`[AI] Insights generated for app: ${name} (${competitorIds.length} competitor(s) synced)`);
+      } catch (err) {
+        console.error(`[AI] Failed to generate insights for app: ${name}`, err);
+      }
     });
 
     return sendResponse(
