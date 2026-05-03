@@ -18,7 +18,7 @@ import logger from "./utils/logger";
 
 // ─── OG helpers (untuk /og/app/:id) ────────────────────────────────────────
 
-const SITE_URL = process.env.SITE_URL || "https://uxboard.art";
+const SITE_URL = process.env.SITE_URL || "https://uibite.xyz";
 // URL publik backend untuk assets (gambar di folder uploads)
 const BACKEND_PUBLIC_URL =
   process.env.BACKEND_PUBLIC_URL || "https://be.uxboard.art";
@@ -49,7 +49,7 @@ function buildOgPage(opts: {
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>${t}</title>
   <meta name="description" content="${d}" />
-  <meta property="og:site_name" content="UXBoard" />
+  <meta property="og:site_name" content="UIBite" />
   <meta property="og:type" content="article" />
   <meta property="og:title" content="${t}" />
   <meta property="og:description" content="${d}" />
@@ -209,10 +209,10 @@ app.get("/og/app/:id", async (req: Request, res: Response) => {
         appData?.iconUrl ||
         `${SITE_URL}/og-image.png`;
 
-    const title = `${appData.name} – UI Screens & Design Patterns | UXBoard`;
+    const title = `${appData.name} – UI Screens & Design Patterns | UIBite`;
     const description = appData.description
       ? `${appData.description.slice(0, 155)}…`
-      : `Explore ${appData.name} app screens, UI patterns and design inspiration on UXBoard.`;
+      : `Explore ${appData.name} app screens, UI patterns and design inspiration on UIBite.`;
     const pageUrl = `${SITE_URL}/app/${req.params.id}`;
 
     const html = buildOgPage({
