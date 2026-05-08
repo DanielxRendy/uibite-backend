@@ -23,6 +23,7 @@ export const Create = async (
     category: string;
     description: string;
     modul: string;
+    tags: string[];
   },
   image: any,
   userId: string,
@@ -30,7 +31,7 @@ export const Create = async (
   next: NextFunction
 ) => {
   try {
-    const { app, name, category, description, modul } = data;
+    const { app, name, category, description, modul, tags } = data;
     let imagePath = "";
     if (image) {
       const originalPath = path.join(process.cwd(), image.path);
@@ -44,6 +45,7 @@ export const Create = async (
       category,
       description,
       modul,
+      tags,
       originalName: image?.originalname ?? image?.filename ?? "",
       // ? sanitizeFilename(image.originalname)
       // : "",
@@ -73,6 +75,7 @@ const Update = async (
     description: string;
     modul: string;
     isImageChange: boolean;
+    tags: string[];
   },
   image: any,
   userId: string,
@@ -80,7 +83,8 @@ const Update = async (
   next: NextFunction
 ) => {
   try {
-    const { app, name, category, description, modul, isImageChange } = data;
+    const { app, name, category, description, modul, isImageChange, tags } =
+      data;
 
     const existingData = await Screen.findById(screenId);
     if (!existingData) {
@@ -106,6 +110,7 @@ const Update = async (
 
     existingData.app = app as any;
     existingData.modul = modul as any;
+    existingData.tags = tags;
     existingData.name =
       name ?? image?.originalname ?? image?.filename ?? existingData.name ?? "";
     existingData.category = category as any;
@@ -235,6 +240,8 @@ export const BulkUpload = async (
     category: string;
     modul: string;
     filesName: string[];
+    tags: string[];
+    description: string;
   },
   screens: any,
   userId: string,
@@ -242,7 +249,7 @@ export const BulkUpload = async (
   next: NextFunction
 ) => {
   try {
-    const { app, category, modul, filesName } = data;
+    const { app, category, modul, filesName, tags, description } = data;
 
     const existingModul = await Modul.findById(modul);
     if (!existingModul) {
@@ -254,10 +261,10 @@ export const BulkUpload = async (
         ERR_NOT_FOUND(MODULE_NAME.MODUL)
       );
     }
-    const categoryData = await ScreenCategory.findOne({
-      _id: category,
-      deletedAt: { $eq: null },
-    });
+    // const categoryData = await ScreenCategory.findOne({
+    //   _id: category,
+    //   deletedAt: { $eq: null },
+    // });
 
     let i = 0;
     for (const image of screens) {
@@ -278,6 +285,8 @@ export const BulkUpload = async (
           app,
           category,
           modul,
+          tags,
+          description,
           originalName: image?.originalname ?? image?.filename ?? "",
           // image?.originalname
           //   ? sanitizeFilename(image.originalname)

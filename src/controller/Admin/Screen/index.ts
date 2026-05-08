@@ -6,7 +6,7 @@ import { sendResponse } from "../../../utils/express";
 
 const Create = async (req: any, res: Response, next: NextFunction) => {
   try {
-    const { app, name, category, description, modul } = req.body;
+    const { app, name, category, description, modul, tags } = req.body;
     const reqAny: any = req;
     const userId = reqAny.user.userId;
 
@@ -17,6 +17,7 @@ const Create = async (req: any, res: Response, next: NextFunction) => {
         category,
         description,
         modul,
+        tags: JSON.parse(tags),
       },
       req.file,
       userId,
@@ -30,8 +31,16 @@ const Create = async (req: any, res: Response, next: NextFunction) => {
 
 const Update = async (req: any, res: Response, next: NextFunction) => {
   try {
-    const { app, name, category, isImageChange, description, screenId, modul } =
-      req.body;
+    const {
+      app,
+      name,
+      category,
+      isImageChange,
+      description,
+      screenId,
+      modul,
+      tags,
+    } = req.body;
     const reqAny: any = req;
     const userId = reqAny.user.userId;
 
@@ -44,6 +53,7 @@ const Update = async (req: any, res: Response, next: NextFunction) => {
         description,
         modul,
         isImageChange: isImageChange === "true" ? true : false,
+        tags: JSON.parse(tags),
       },
       req.file,
       userId,
@@ -109,7 +119,7 @@ const GetList = async (req: Request, res: Response, next: NextFunction) => {
 
 const BulkUpload = async (req: any, res: Response, next: NextFunction) => {
   try {
-    const { app, category, modul, filesName } = req.body;
+    const { app, category, modul, filesName, tags, description } = req.body;
     const reqAny: any = req;
     const userId = reqAny.user.userId;
 
@@ -119,6 +129,8 @@ const BulkUpload = async (req: any, res: Response, next: NextFunction) => {
         category,
         modul,
         filesName: JSON.parse(filesName),
+        tags: JSON.parse(tags),
+        description,
       },
       req?.files?.screens ?? [],
       userId,

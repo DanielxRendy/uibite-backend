@@ -16,4 +16,5 @@ export interface IScreen {
   deletedBy: Types.ObjectId | Record<string, unknown> | null; // Referencing User or null
   updatedBy: Types.ObjectId | Record<string, unknown> | null; // Referencing User or null
   order?: number;
+  tags: string[];
 }

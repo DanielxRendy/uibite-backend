@@ -15,28 +15,46 @@ export interface IApp {
   tags: string[];
   color: string;
   company: string;
-  // isLiked: boolean;
   featured: boolean;
   trending: boolean;
   createdAt: Date;
   deletedAt: Date | null;
   updatedAt: Date | null;
-  createdBy: Types.ObjectId | Record<string, unknown> | null; // Referencing User
-  deletedBy: Types.ObjectId | Record<string, unknown> | null; // Referencing User or null
-  updatedBy: Types.ObjectId | Record<string, unknown> | null; // Referencing User or null
+  createdBy: Types.ObjectId | Record<string, unknown> | null;
+  deletedBy: Types.ObjectId | Record<string, unknown> | null;
+  updatedBy: Types.ObjectId | Record<string, unknown> | null;
   countries: string[];
   linkPlayStore?: string;
   linkAppStore?: string;
   linkWebsite?: string;
   competitors: Types.ObjectId[];
   aiInsights: {
-    companyDescription: string | null;
-    industry: string | null;
-    businessModel: string | null;
-    founded: string | null;
-    headquarters: string | null;
-    targetAudience: string | null;
-    keyFeatures: string[];
+    coreStrength: string | null;
+    coreWeakness: string | null;
+    positioning: string | null;
+    strategicInsight: string | null;
+    finalSummary: string | null;
+    keyMarkets: string[];
+    uxPrinciples: string[];
+    monetizationModel: string[];
+    strategicTakeaways: string[];
+    marketReality: {
+      metrics: string | null;
+      behavioralInsight: string | null;
+      insight: string | null;
+    };
+    marketingSystem: {
+      branding: string | null;
+      growth: string | null;
+      monetizationApproach: string | null;
+      distribution: string | null;
+    };
+    uxProblems: Array<{
+      name: string;
+      description: string;
+      impact: string;
+    }>;
+    marketSpecificInsight: string | null;
     generatedAt: Date | null;
   };
 }
