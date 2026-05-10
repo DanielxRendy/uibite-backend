@@ -32,20 +32,39 @@ const run = async () => {
 
   const forceAll = process.argv.includes("--all");
 
+  const beforeFlagIndex = process.argv.indexOf("--before");
+  const beforeDate =
+    beforeFlagIndex !== -1 ? new Date(process.argv[beforeFlagIndex + 1]) : null;
+
+  if (beforeDate && isNaN(beforeDate.getTime())) {
+    throw new Error(`Invalid date for --before flag: "${process.argv[beforeFlagIndex + 1]}"`);
+  }
+
   await mongoose.connect(mongoUri);
   console.log("[Batch] Connected to MongoDB");
 
   const query: any = forceAll
     ? { deletedAt: null }
+    : beforeDate
+    ? {
+        deletedAt: null,
+        $or: [
+          { "aiInsights.generatedAt": null },
+          { "aiInsights.generatedAt": { $lt: beforeDate } },
+        ],
+      }
     : { deletedAt: null, "aiInsights.generatedAt": null };
 
   const apps = await App.find(query)
     .populate("category", "_id name")
     .select("_id name category aiInsights");
 
-  console.log(
-    `[Batch] Found ${apps.length} apps to process${forceAll ? " (--all mode)" : ""}`
-  );
+  const modeLabel = forceAll
+    ? " (--all mode)"
+    : beforeDate
+    ? ` (--before ${beforeDate.toISOString().slice(0, 10)})`
+    : "";
+  console.log(`[Batch] Found ${apps.length} apps to process${modeLabel}`);
 
 ;
 
