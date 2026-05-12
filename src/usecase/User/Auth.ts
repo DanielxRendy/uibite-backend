@@ -3,9 +3,11 @@ import jwt from "jsonwebtoken";
 import { JWT_SECRET } from "../../config/jwt";
 import { ALREADY_EXIST } from "../../constant/message";
 import admin from "../../lib/firebaseAdmin";
+import Subscription from "../../models/subscription";
 import User from "../../models/user";
 import { sendResponse } from "../../utils/express";
 import { createJWTToken } from "../../utils/jwt";
+import { Types } from "mongoose";
 
 export const userAuthLoginusecase = async (
   data: {
@@ -96,6 +98,74 @@ export const userAuthChekUserLoginUsecase = async (
       });
     }
     next(err);
+  }
+};
+
+export const pluginLoginUsecase = async (
+  data: { email: string; password: string; serialKey: string },
+  res: Response,
+  next: NextFunction
+) => {
+  try {
+    const { email, password, serialKey } = data;
+
+    const user = await User.findOne({ email });
+    if (!user) {
+      return res.status(400).send({
+        success: false,
+        data: null,
+        message: "Incorrect email or password",
+      });
+    }
+
+    const valid = await user.isValidPassword(password);
+    if (!valid) {
+      return res.status(400).send({
+        success: false,
+        data: null,
+        message: "Incorrect email or password",
+      });
+    }
+
+    if (!user.serialKey || user.serialKey !== serialKey) {
+      return res.status(403).send({
+        success: false,
+        data: null,
+        message: "Serial key tidak valid",
+      });
+    }
+
+    const activeSubscription = await Subscription.findOne({
+      userId: new Types.ObjectId(String(user._id)),
+      status: { $in: ["active", "trialing"] },
+      deletedAt: null,
+    });
+
+    if (!activeSubscription) {
+      return res.status(403).send({
+        success: false,
+        data: null,
+        message: "Subscription tidak aktif. Silakan berlangganan untuk mengakses plugin.",
+      });
+    }
+
+    const token = createJWTToken({
+      id: String(user._id),
+      email: user.email,
+      userType: user.userType,
+    });
+
+    user.pluginToken = token;
+    user.lastActiveAt = new Date();
+    await user.save();
+
+    return res.send({
+      success: true,
+      data: user,
+      message: "Success login",
+    });
+  } catch (e) {
+    next(e);
   }
 };
 

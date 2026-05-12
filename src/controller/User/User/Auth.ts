@@ -5,6 +5,7 @@ import {
   userAuthChekUserLoginUsecase,
   userAuthLoginusecase,
   userAuthLogoutUserusecase,
+  pluginLoginUsecase,
 } from "../../../usecase/User/Auth";
 
 export const userAuthLoginController = async (
@@ -54,6 +55,26 @@ export const userAuthLogoutController = async (
 ) => {
   try {
     await userAuthLogoutUserusecase(req.user.userId, res, next);
+  } catch (err) {
+    next(err);
+  }
+};
+
+export const pluginLoginController = async (
+  req: Request,
+  res: Response,
+  next: NextFunction
+) => {
+  try {
+    const { email, password, serialKey } = req.body;
+    if (!(email && password && serialKey)) {
+      return res.status(400).send({
+        success: false,
+        data: null,
+        message: "Email, password, dan serial key diperlukan",
+      });
+    }
+    await pluginLoginUsecase({ email, password, serialKey }, res, next);
   } catch (err) {
     next(err);
   }

@@ -7,6 +7,7 @@ import {
   userAuthLoginController,
   userAuthLogoutController,
   userAutGoogleLoginController,
+  pluginLoginController,
 } from "../../../controller/User/User/Auth";
 import { asyncErrorHandler } from "../../../middleware";
 import { isAuth } from "../../../middleware/userAuth";
@@ -29,4 +30,8 @@ AuthRouter.post("/google-login", userAutGoogleLoginController);
 
 // POST /auth/google-signup
 AuthRouter.post("/google-signup", userAutGoogleSignupController);
+
+// POST /auth/plugin-login — login khusus Figma plugin (email + password + serial key)
+AuthRouter.post("/plugin-login", asyncErrorHandler(pluginLoginController));
+
 export default AuthRouter;

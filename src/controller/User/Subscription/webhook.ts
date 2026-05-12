@@ -4,6 +4,7 @@ import Subscription from '../../../models/subscription';
 import PaymentHistory from '../../../models/paymentHistory';
 import User from '../../../models/user';
 import { Types } from 'mongoose';
+import { generateSerialKey } from '../../../utils/string';
 
 /**
  * Stripe webhook handler
@@ -108,9 +109,10 @@ async function handleCheckoutSessionCompleted(session: any) {
     trialEnd: stripeSubscription.trial_end ? new Date(stripeSubscription.trial_end * 1000) : null,
   });
 
-  // Update user's stripeCustomerId and currentSubscriptionId
+  // Update user's stripeCustomerId, currentSubscriptionId, and generate serialKey
   const updateData: any = {
     currentSubscriptionId: newSubscription._id,
+    serialKey: generateSerialKey(),
   };
 
   // Set stripeCustomerId if not already set
@@ -210,13 +212,15 @@ async function handleSubscriptionDeleted(stripeSubscription: any) {
   subscription.canceledAt = new Date();
   await subscription.save();
 
-  // Remove current subscription from user only if this is their current subscription
+  // Remove current subscription, serial key, and plugin token from user
   const user = await User.findById(subscription.userId);
   if (user && user.currentSubscriptionId?.toString() === subscription._id.toString()) {
     await User.findByIdAndUpdate(subscription.userId, {
       currentSubscriptionId: null,
+      serialKey: null,
+      pluginToken: null,
     });
-    console.log('Removed current subscription from user:', subscription._id);
+    console.log('Removed current subscription, serial key, and plugin token from user:', subscription._id);
   }
 
   console.log('Subscription canceled:', subscription._id);

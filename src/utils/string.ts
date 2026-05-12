@@ -1,6 +1,12 @@
 import randomstring from "randomstring";
 import path from "path";
 
+export const generateSerialKey = (): string => {
+  const segment = () =>
+    randomstring.generate({ length: 4, charset: "alphanumeric" }).toUpperCase();
+  return `SB-${segment()}-${segment()}-${segment()}-${segment()}`;
+};
+
 export const randomString = (length?: number) =>
   randomstring.generate({
     length: length || 8,

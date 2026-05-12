@@ -68,6 +68,8 @@ const UserSchema: Schema<UserDocument> = new Schema({
     ref: "Subscription",
     default: null,
   },
+  serialKey: { type: String, index: true, sparse: true, default: null },
+  pluginToken: { type: String, default: null },
 });
 
 // Methods

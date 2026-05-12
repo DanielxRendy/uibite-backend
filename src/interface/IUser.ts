@@ -21,4 +21,6 @@ export interface IUser {
   avatarUrl?: string | null;
   stripeCustomerId?: string | null; // Stripe customer ID
   currentSubscriptionId?: Types.ObjectId | Record<string, unknown> | null; // Reference to active subscription
+  serialKey?: string | null; // Generated on subscription activation, used for Figma plugin login
+  pluginToken?: string | null; // Separate JWT token for Figma plugin session
 }
