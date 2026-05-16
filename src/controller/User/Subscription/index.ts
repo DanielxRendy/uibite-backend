@@ -44,7 +44,7 @@ export const createCheckoutSessionController = async (
     }
 
     // Get frontend URL from environment
-    const frontendUrl = sanitizedConfig.FRONTEND_URL || "http://localhost:8001";
+    const frontendUrl = sanitizedConfig.FRONTEND_URL || "http://localhost:8081";
     const successUrl = `${frontendUrl}/subscription/success?session_id={CHECKOUT_SESSION_ID}`;
     const cancelUrl = `${frontendUrl}/subscription/cancel`;
 

@@ -5,6 +5,7 @@ import PaymentHistory from '../../models/paymentHistory';
 import User from '../../models/user';
 import { Types } from 'mongoose';
 import { getUserActiveSubscription, ensureStripeCustomerId } from '../../utils/subscriptionHelper';
+import { generateSerialKey } from '../../utils/string';
 
 export class SubscriptionUseCase {
   /**
@@ -267,7 +268,6 @@ export class SubscriptionUseCase {
    */
   async verifyCheckoutSession(sessionId: string) {
     try {
-      // Retrieve the session from Stripe
       const session = await stripe.checkout.sessions.retrieve(sessionId, {
         expand: ['subscription', 'customer'],
       });
@@ -276,12 +276,48 @@ export class SubscriptionUseCase {
         throw new Error('Session not found');
       }
 
-      // Get subscription from database
       let subscription = null;
+
       if (session.subscription && typeof session.subscription === 'object') {
+        const stripeSubscription = session.subscription as any;
+
+        // Try to find existing subscription in DB
         subscription = await Subscription.findOne({
-          stripeSubscriptionId: session.subscription.id,
+          stripeSubscriptionId: stripeSubscription.id,
         }).populate('planId');
+
+        // Fallback: if payment is paid but webhook hasn't created the subscription yet, create it now
+        if (!subscription && session.payment_status === 'paid' && session.metadata?.userId && session.metadata?.planId) {
+          const existingByUser = await Subscription.findOne({
+            stripeSubscriptionId: stripeSubscription.id,
+          });
+
+          if (!existingByUser) {
+            const newSubscription = await Subscription.create({
+              userId: new Types.ObjectId(session.metadata.userId),
+              planId: new Types.ObjectId(session.metadata.planId),
+              stripeSubscriptionId: stripeSubscription.id,
+              stripeCustomerId: typeof session.customer === 'string' ? session.customer : (session.customer as any)?.id,
+              status: stripeSubscription.status,
+              currentPeriodStart: new Date(stripeSubscription.current_period_start * 1000),
+              currentPeriodEnd: new Date(stripeSubscription.current_period_end * 1000),
+              cancelAtPeriodEnd: stripeSubscription.cancel_at_period_end,
+              trialStart: stripeSubscription.trial_start ? new Date(stripeSubscription.trial_start * 1000) : null,
+              trialEnd: stripeSubscription.trial_end ? new Date(stripeSubscription.trial_end * 1000) : null,
+            });
+
+            const user = await User.findById(session.metadata.userId);
+            const updateData: any = { currentSubscriptionId: newSubscription._id, serialKey: generateSerialKey() };
+            if (user && !user.stripeCustomerId) {
+              updateData.stripeCustomerId = typeof session.customer === 'string' ? session.customer : (session.customer as any)?.id;
+            }
+            await User.findByIdAndUpdate(session.metadata.userId, updateData);
+
+            console.log('[verifyCheckoutSession] Fallback: subscription created for user', session.metadata.userId);
+
+            subscription = await Subscription.findById(newSubscription._id).populate('planId');
+          }
+        }
       }
 
       return {
@@ -293,7 +329,7 @@ export class SubscriptionUseCase {
           amountTotal: session.amount_total ? session.amount_total / 100 : 0,
           currency: session.currency,
         },
-        subscription: subscription,
+        subscription,
       };
     } catch (error: any) {
       throw new Error(`Failed to verify session: ${error.message}`);
