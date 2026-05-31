@@ -11,6 +11,7 @@ import Screen from "../../../models/screen";
 import AppLike from "../../../models/appLike";
 import AppView from "../../../models/appView";
 import { sendResponse } from "../../../utils/express";
+import { PipelineStage, SortOrder, Types } from "mongoose";
 
 const GetById = async (
   req: Request,
@@ -80,17 +81,50 @@ const GetById = async (
   }
 };
 
+const SORT_MAP: Record<string, Record<string, SortOrder>> = {
+  newest: { createdAt: -1 },
+  oldest: { createdAt: 1 },
+  "a-z": { name: 1 },
+  "z-a": { name: -1 },
+};
+
+const buildScreensAggregation = (appIds: any[]): PipelineStage[] => [
+  { $match: { app: { $in: appIds }, deletedAt: { $eq: null } } },
+  { $sort: { order: 1 } },
+  {
+    $project: {
+      app: 1, name: 1, originalName: 1, image: 1,
+      description: 1, order: 1, category: 1, modul: 1,
+    },
+  },
+  { $group: { _id: "$app", screens: { $push: "$$ROOT" } } },
+  { $project: { screens: { $slice: ["$screens", 7] } } },
+  { $unwind: "$screens" },
+  { $replaceRoot: { newRoot: "$screens" } },
+  { $lookup: { from: "moduls", localField: "modul", foreignField: "_id", as: "modul" } },
+  { $lookup: { from: "screencategories", localField: "category", foreignField: "_id", as: "category" } },
+  { $unwind: { path: "$modul", preserveNullAndEmptyArrays: true } },
+  { $unwind: { path: "$category", preserveNullAndEmptyArrays: true } },
+  {
+    $project: {
+      "modul._id": 1, "modul.name": 1,
+      "category._id": 1, "category.name": 1,
+      app: 1, name: 1, order: 1, image: 1, description: 1, originalName: 1,
+    },
+  },
+];
+
 const GetList = async (
-  token: string | string[],
+  req: Request,
   res: Response,
   next: NextFunction,
   isFigmaPlugin?: boolean
 ) => {
   try {
+    const token = req.headers["screenboard-token"] || req.headers.authorization;
     let isUserAuthenticated = isFigmaPlugin ?? false;
     let userId: any = null;
 
-    // Only hit DB for auth if token exists
     if (!isUserAuthenticated && token) {
       const user = await User.findOne({ token }).select("_id").lean();
       if (user) {
@@ -99,105 +133,120 @@ const GetList = async (
       }
     }
 
-    const listData: any[] = await App.find({ deletedAt: { $eq: null } })
-      .limit(isUserAuthenticated ? 0 : 12)
-      .select(
-        "_id name category subcategory platform iconFile iconUrl description downloads rating tags color company screenshots featured trending updatedAt createdAt countries linkPlayStore linkAppStore linkWebsite"
-      )
-      .populate("category", "_id name")
-      .populate("subcategory", "_id name")
-      .lean();
+    // Unauthenticated: return first 12 apps, no filters, no pagination
+    if (!isUserAuthenticated) {
+      const listData: any[] = await App.find({ deletedAt: { $eq: null } })
+        .limit(12)
+        .select("_id name category subcategory platform iconFile iconUrl description downloads rating tags color company screenshots featured trending updatedAt createdAt countries linkPlayStore linkAppStore linkWebsite")
+        .populate("category", "_id name")
+        .populate("subcategory", "_id name")
+        .lean();
+
+      const appIds = listData.map((d) => d._id);
+      const allScreens = await Screen.aggregate(buildScreensAggregation(appIds));
+      const screensByAppId = allScreens.reduce((acc: any, screen: any) => {
+        const id = screen.app.toString();
+        if (!acc[id]) acc[id] = [];
+        acc[id].push(screen);
+        return acc;
+      }, {});
+
+      const result = listData.map((d) => ({
+        ...d,
+        screens: screensByAppId[d._id.toString()] || [],
+        isLiked: false,
+      }));
+
+      return sendResponse(res, 200, true, {
+        apps: result,
+        pagination: { total: result.length, page: 1, limit: 12, totalPages: 1, hasMore: false },
+      }, SUCCESS_GET_LIST(MODULE_NAME.APP));
+    }
+
+    // Authenticated: full search + pagination
+    const {
+      q,
+      page = "1",
+      limit: limitStr = "20",
+      category,
+      subcategory,
+      countries,
+      sort,
+    } = req.query as Record<string, string>;
+
+    const pageNum = Math.max(1, parseInt(page) || 1);
+    const limitNum = Math.min(100, Math.max(1, parseInt(limitStr) || 20));
+    const skip = (pageNum - 1) * limitNum;
+
+    // Build MongoDB filter
+    const filter: Record<string, any> = { deletedAt: { $eq: null } };
+
+    if (q && q.trim()) {
+      const regex = new RegExp(q.trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i");
+      filter.$or = [
+        { name: regex },
+        { company: regex },
+        { description: regex },
+        { platform: regex },
+        { tags: regex },
+        { countries: regex },
+      ];
+    }
+
+    if (category) {
+      const ids = category.split(",").filter(Boolean);
+      if (ids.length > 0) {
+        try {
+          filter.category = { $in: ids.map((id) => new Types.ObjectId(id)) };
+        } catch { /* invalid ObjectId — ignore */ }
+      }
+    }
+
+    if (subcategory) {
+      const ids = subcategory.split(",").filter(Boolean);
+      if (ids.length > 0) {
+        try {
+          filter.subcategory = { $in: ids.map((id) => new Types.ObjectId(id)) };
+        } catch { /* invalid ObjectId — ignore */ }
+      }
+    }
+
+    if (countries) {
+      const list = countries.split(",").filter(Boolean);
+      if (list.length > 0) filter.countries = { $in: list };
+    }
+
+    const sortQuery = SORT_MAP[sort] ?? { createdAt: -1 };
+
+    const [listData, total] = await Promise.all([
+      App.find(filter)
+        .sort(sortQuery)
+        .skip(skip)
+        .limit(limitNum)
+        .select("_id name category subcategory platform iconFile iconUrl description downloads rating tags color company screenshots featured trending updatedAt createdAt countries linkPlayStore linkAppStore linkWebsite")
+        .populate("category", "_id name")
+        .populate("subcategory", "_id name")
+        .lean(),
+      App.countDocuments(filter),
+    ]);
 
     const appIds = listData.map((d) => d._id);
 
-    // Run screens aggregation and likes query in parallel
     const [allScreens, appLikes] = await Promise.all([
-      Screen.aggregate([
-        {
-          $match: { app: { $in: appIds }, deletedAt: { $eq: null } },
-        },
-        { $sort: { order: 1 } },
-        // Project only needed fields BEFORE $group to reduce in-memory document size
-        {
-          $project: {
-            app: 1,
-            name: 1,
-            originalName: 1,
-            image: 1,
-            description: 1,
-            order: 1,
-            category: 1,
-            modul: 1,
-          },
-        },
-        {
-          $group: {
-            _id: "$app",
-            screens: { $push: "$$ROOT" },
-          },
-        },
-        {
-          $project: {
-            screens: { $slice: ["$screens", 7] },
-          },
-        },
-        { $unwind: "$screens" },
-        { $replaceRoot: { newRoot: "$screens" } },
-        {
-          $lookup: {
-            from: "moduls",
-            localField: "modul",
-            foreignField: "_id",
-            as: "modul",
-          },
-        },
-        {
-          $lookup: {
-            from: "screencategories",
-            localField: "category",
-            foreignField: "_id",
-            as: "category",
-          },
-        },
-        { $unwind: { path: "$modul", preserveNullAndEmptyArrays: true } },
-        { $unwind: { path: "$category", preserveNullAndEmptyArrays: true } },
-        {
-          $project: {
-            "modul._id": 1,
-            "modul.name": 1,
-            "category._id": 1,
-            "category.name": 1,
-            app: 1,
-            name: 1,
-            order: 1,
-            image: 1,
-            description: 1,
-            originalName: 1,
-          },
-        },
-      ]),
-
+      appIds.length > 0 ? Screen.aggregate(buildScreensAggregation(appIds)) : Promise.resolve([]),
       userId
-        ? AppLike.find({
-            user: userId,
-            app: { $in: appIds },
-            deletedAt: { $eq: null },
-          })
-            .select("app")
-            .lean()
+        ? AppLike.find({ user: userId, app: { $in: appIds }, deletedAt: { $eq: null } }).select("app").lean()
         : Promise.resolve([]),
     ]);
 
     const screensByAppId = allScreens.reduce((acc: any, screen: any) => {
-      const appId = screen.app.toString();
-      if (!acc[appId]) acc[appId] = [];
-      acc[appId].push(screen);
+      const id = screen.app.toString();
+      if (!acc[id]) acc[id] = [];
+      acc[id].push(screen);
       return acc;
     }, {});
 
-    const likedAppIds = new Set<string>(
-      (appLikes as any[]).map((like) => like.app.toString())
-    );
+    const likedAppIds = new Set<string>((appLikes as any[]).map((l) => l.app.toString()));
 
     const result = listData.map((d) => ({
       ...d,
@@ -205,13 +254,32 @@ const GetList = async (
       isLiked: likedAppIds.has(d._id.toString()),
     }));
 
-    return sendResponse(
-      res,
-      200,
-      true,
-      result,
-      SUCCESS_GET_LIST(MODULE_NAME.APP)
-    );
+    return sendResponse(res, 200, true, {
+      apps: result,
+      pagination: {
+        total,
+        page: pageNum,
+        limit: limitNum,
+        totalPages: Math.ceil(total / limitNum),
+        hasMore: pageNum * limitNum < total,
+      },
+    }, SUCCESS_GET_LIST(MODULE_NAME.APP));
+  } catch (e) {
+    next(e);
+  }
+};
+
+const GetCountries = async (res: Response, next: NextFunction) => {
+  try {
+    const result = await App.aggregate([
+      { $match: { deletedAt: { $eq: null } } },
+      { $unwind: "$countries" },
+      { $group: { _id: "$countries" } },
+      { $sort: { _id: 1 } },
+      { $project: { _id: 0, name: "$_id" } },
+    ]);
+    const countries = result.map((r) => r.name).filter(Boolean);
+    return sendResponse(res, 200, true, countries, SUCCESS_GET_LIST("Countries"));
   } catch (e) {
     next(e);
   }
@@ -290,7 +358,7 @@ const GetListFavorite = async (
       },
       {
         $lookup: {
-          from: "categories", // Nama collection untuk category
+          from: "screencategories",
           localField: "category",
           foreignField: "_id",
           as: "category",
@@ -522,6 +590,7 @@ const AppUsecase = {
   GetById,
   GetList,
   GetListFavorite,
+  GetCountries,
   TrackView,
   GetTop10Month,
 };

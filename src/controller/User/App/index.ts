@@ -25,11 +25,16 @@ const GetById = async (req: Request, res: Response, next: NextFunction) => {
 };
 
 const GetList = async (req: Request, res: Response, next: NextFunction) => {
-  const { category, subcategory, market, sort, sortBy, pageSize, page } =
-    req.query;
-  const token = req.headers["screenboard-token"] || req.headers.authorization;
   try {
-    await AppUsecase.GetList(token, res, next);
+    await AppUsecase.GetList(req, res, next);
+  } catch (e) {
+    next(e);
+  }
+};
+
+const GetCountries = async (req: Request, res: Response, next: NextFunction) => {
+  try {
+    await AppUsecase.GetCountries(res, next);
   } catch (e) {
     next(e);
   }
@@ -50,9 +55,8 @@ const GetListFigmaPlugin = async (
   res: Response,
   next: NextFunction
 ) => {
-  const token = req.headers["screenboard-token"] || req.headers.authorization;
   try {
-    await AppUsecase.GetList(token, res, next, true);
+    await AppUsecase.GetList(req, res, next, true);
   } catch (e) {
     next(e);
   }
@@ -79,6 +83,7 @@ const AppController = {
   GetById,
   GetList,
   GetListFavorite,
+  GetCountries,
   GetListFigmaPlugin,
   TrackView,
   GetTop10Month,
