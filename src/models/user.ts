@@ -70,7 +70,6 @@ const UserSchema: Schema<UserDocument> = new Schema({
   },
   serialKey: { type: String, index: true, sparse: true, default: null },
   pluginToken: { type: String, default: null },
-  customFolders: [{ type: String }],
   compareAppIds: [{ type: String }],
 });
 

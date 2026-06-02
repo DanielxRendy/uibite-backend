@@ -4,20 +4,16 @@ import { asyncErrorHandler } from "../../../middleware";
 
 const BookmarkRouter = express.Router();
 
-// Static routes must come before /:screenId to avoid param collision
-BookmarkRouter.get("/folders", asyncErrorHandler(BookmarkController.GetFolders));
-BookmarkRouter.post("/folders/new", asyncErrorHandler(BookmarkController.CreateFolder));
-BookmarkRouter.get("/tags", asyncErrorHandler(BookmarkController.GetTags));
+// Collection-level routes
+BookmarkRouter.get("/check", asyncErrorHandler(BookmarkController.CheckScreen));
 BookmarkRouter.get("/", asyncErrorHandler(BookmarkController.GetBookmarks));
-BookmarkRouter.post("/", asyncErrorHandler(BookmarkController.SaveBookmark));
+BookmarkRouter.post("/", asyncErrorHandler(BookmarkController.CreateBookmark));
+BookmarkRouter.patch("/:bookmarkId", asyncErrorHandler(BookmarkController.RenameBookmark));
+BookmarkRouter.delete("/:bookmarkId", asyncErrorHandler(BookmarkController.DeleteBookmark));
 
-// Per-screen routes
-BookmarkRouter.delete("/:screenId", asyncErrorHandler(BookmarkController.RemoveBookmark));
-BookmarkRouter.patch("/:screenId/folder", asyncErrorHandler(BookmarkController.UpdateFolder));
-BookmarkRouter.patch("/:screenId/note", asyncErrorHandler(BookmarkController.UpdateNote));
-
-// Folder management
-BookmarkRouter.patch("/folders/:oldName", asyncErrorHandler(BookmarkController.RenameFolder));
-BookmarkRouter.delete("/folders/:name", asyncErrorHandler(BookmarkController.DeleteFolder));
+// Screen-level routes within a bookmark
+BookmarkRouter.post("/:bookmarkId/screens", asyncErrorHandler(BookmarkController.AddScreen));
+BookmarkRouter.delete("/:bookmarkId/screens/:screenId", asyncErrorHandler(BookmarkController.RemoveScreen));
+BookmarkRouter.patch("/:bookmarkId/screens/:screenId", asyncErrorHandler(BookmarkController.UpdateScreen));
 
 export default BookmarkRouter;

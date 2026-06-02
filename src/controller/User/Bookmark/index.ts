@@ -9,73 +9,57 @@ const GetBookmarks = async (req: Request, res: Response, next: NextFunction) => 
   }
 };
 
-const GetFolders = async (req: Request, res: Response, next: NextFunction) => {
+const CreateBookmark = async (req: Request, res: Response, next: NextFunction) => {
   try {
-    await BookmarkUsecase.GetFolders(req, res, next);
+    await BookmarkUsecase.CreateBookmark(req, res, next);
   } catch (e) {
     next(e);
   }
 };
 
-const GetTags = async (req: Request, res: Response, next: NextFunction) => {
+const RenameBookmark = async (req: Request, res: Response, next: NextFunction) => {
   try {
-    await BookmarkUsecase.GetTags(req, res, next);
+    await BookmarkUsecase.RenameBookmark(req, res, next);
   } catch (e) {
     next(e);
   }
 };
 
-const SaveBookmark = async (req: Request, res: Response, next: NextFunction) => {
+const DeleteBookmark = async (req: Request, res: Response, next: NextFunction) => {
   try {
-    await BookmarkUsecase.SaveBookmark(req, res, next);
+    await BookmarkUsecase.DeleteBookmark(req, res, next);
   } catch (e) {
     next(e);
   }
 };
 
-const RemoveBookmark = async (req: Request, res: Response, next: NextFunction) => {
+const AddScreen = async (req: Request, res: Response, next: NextFunction) => {
   try {
-    await BookmarkUsecase.RemoveBookmark(req, res, next);
+    await BookmarkUsecase.AddScreen(req, res, next);
   } catch (e) {
     next(e);
   }
 };
 
-const UpdateFolder = async (req: Request, res: Response, next: NextFunction) => {
+const RemoveScreen = async (req: Request, res: Response, next: NextFunction) => {
   try {
-    await BookmarkUsecase.UpdateFolder(req, res, next);
+    await BookmarkUsecase.RemoveScreen(req, res, next);
   } catch (e) {
     next(e);
   }
 };
 
-const UpdateNote = async (req: Request, res: Response, next: NextFunction) => {
+const UpdateScreen = async (req: Request, res: Response, next: NextFunction) => {
   try {
-    await BookmarkUsecase.UpdateNote(req, res, next);
+    await BookmarkUsecase.UpdateScreen(req, res, next);
   } catch (e) {
     next(e);
   }
 };
 
-const CreateFolder = async (req: Request, res: Response, next: NextFunction) => {
+const CheckScreen = async (req: Request, res: Response, next: NextFunction) => {
   try {
-    await BookmarkUsecase.CreateFolder(req, res, next);
-  } catch (e) {
-    next(e);
-  }
-};
-
-const RenameFolder = async (req: Request, res: Response, next: NextFunction) => {
-  try {
-    await BookmarkUsecase.RenameFolder(req, res, next);
-  } catch (e) {
-    next(e);
-  }
-};
-
-const DeleteFolder = async (req: Request, res: Response, next: NextFunction) => {
-  try {
-    await BookmarkUsecase.DeleteFolder(req, res, next);
+    await BookmarkUsecase.CheckScreen(req, res, next);
   } catch (e) {
     next(e);
   }
@@ -83,15 +67,13 @@ const DeleteFolder = async (req: Request, res: Response, next: NextFunction) => 
 
 const BookmarkController = {
   GetBookmarks,
-  GetFolders,
-  GetTags,
-  CreateFolder,
-  SaveBookmark,
-  RemoveBookmark,
-  UpdateFolder,
-  UpdateNote,
-  RenameFolder,
-  DeleteFolder,
+  CreateBookmark,
+  RenameBookmark,
+  DeleteBookmark,
+  AddScreen,
+  RemoveScreen,
+  UpdateScreen,
+  CheckScreen,
 };
 
 export default BookmarkController;

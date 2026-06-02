@@ -1,8 +1,6 @@
 import { Types } from "mongoose";
 
-export interface IBookmark {
-  _id: Types.ObjectId | Record<string, unknown>;
-  user: Types.ObjectId | Record<string, unknown>;
+export interface IBookmarkScreen {
   screenId: string;
   image: string;
   name: string;
@@ -10,10 +8,16 @@ export interface IBookmark {
   appName: string;
   moduleId?: string | null;
   moduleName?: string | null;
-  folder: string;
   note: string;
   tags: string[];
   savedAt: Date;
+}
+
+export interface IBookmark {
+  _id: Types.ObjectId | Record<string, unknown>;
+  user: Types.ObjectId | Record<string, unknown>;
+  name: string;
+  screens: IBookmarkScreen[];
   createdAt: Date;
   deletedAt: Date | null;
   updatedAt: Date | null;

@@ -23,6 +23,5 @@ export interface IUser {
   currentSubscriptionId?: Types.ObjectId | Record<string, unknown> | null; // Reference to active subscription
   serialKey?: string | null; // Generated on subscription activation, used for Figma plugin login
   pluginToken?: string | null; // Separate JWT token for Figma plugin session
-  customFolders?: string[]; // User-defined bookmark folder names (allows empty folders)
   compareAppIds?: string[]; // App IDs currently in compare list (max 2)
 }

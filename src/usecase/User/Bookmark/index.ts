@@ -9,190 +9,56 @@ import {
 } from "../../../constant/message";
 import { sendResponse } from "../../../utils/express";
 
-const getAuthUser = async (req: Request, res: Response) => {
+const getAuthUser = async (req: Request) => {
   const token = req.headers["screenboard-token"] || req.headers.authorization;
   if (!token) return null;
   return User.findOne({ token, deletedAt: { $eq: null } });
 };
 
+// GET / — list all bookmark collections for the user
 const GetBookmarks = async (req: Request, res: Response, next: NextFunction) => {
   try {
-    const user = await getAuthUser(req, res);
-    if (!user) {
-      return sendResponse(res, 401, false, null, "Unauthorized: User not authenticated");
-    }
+    const user = await getAuthUser(req);
+    if (!user) return sendResponse(res, 401, false, null, "Unauthorized");
 
-    const { folder, tag, q, page = "1", limit = "20" } = req.query as Record<string, string>;
-
-    const filter: Record<string, any> = {
+    const bookmarks = await Bookmark.find({
       user: user._id,
-      deletedAt: { $eq: null },
-    };
+      deletedAt: null,
+    }).sort({ createdAt: -1 });
 
-    if (folder) filter.folder = folder;
-    if (tag) filter.tags = tag;
-    if (q) {
-      filter.$or = [
-        { name: { $regex: q, $options: "i" } },
-        { appName: { $regex: q, $options: "i" } },
-        { note: { $regex: q, $options: "i" } },
-      ];
-    }
-
-    const pageNum = Math.max(1, parseInt(page));
-    const limitNum = Math.min(100, Math.max(1, parseInt(limit)));
-    const skip = (pageNum - 1) * limitNum;
-
-    const [bookmarks, total] = await Promise.all([
-      Bookmark.find(filter).sort({ savedAt: -1 }).skip(skip).limit(limitNum),
-      Bookmark.countDocuments(filter),
-    ]);
-
-    return sendResponse(res, 200, true, {
-      bookmarks,
-      pagination: {
-        total,
-        page: pageNum,
-        limit: limitNum,
-        totalPages: Math.ceil(total / limitNum),
-      },
-    }, SUCCESS_GET_LIST("Bookmark"));
+    return sendResponse(res, 200, true, bookmarks, SUCCESS_GET_LIST("Bookmark"));
   } catch (e) {
     next(e);
   }
 };
 
-const GetFolders = async (req: Request, res: Response, next: NextFunction) => {
+// POST / — create a new bookmark collection
+const CreateBookmark = async (req: Request, res: Response, next: NextFunction) => {
   try {
-    const user = await getAuthUser(req, res);
-    if (!user) {
-      return sendResponse(res, 401, false, null, "Unauthorized: User not authenticated");
-    }
-
-    // Folders derived from bookmarks (with real screen counts)
-    const bookmarkFolders: { name: string; count: number }[] = await Bookmark.aggregate([
-      { $match: { user: user._id, deletedAt: null } },
-      { $group: { _id: "$folder", count: { $sum: 1 } } },
-      { $project: { _id: 0, name: "$_id", count: 1 } },
-    ]);
-
-    // Merge with user-defined empty folders (count: 0 for those with no bookmarks yet)
-    const bookmarkFolderNames = new Set(bookmarkFolders.map((f) => f.name));
-    const emptyFolders = (user.customFolders ?? [])
-      .filter((name: string) => !bookmarkFolderNames.has(name))
-      .map((name: string) => ({ name, count: 0 }));
-
-    const merged = [...bookmarkFolders, ...emptyFolders].sort((a, b) =>
-      a.name.localeCompare(b.name)
-    );
-
-    return sendResponse(res, 200, true, merged, SUCCESS_GET_LIST("Folder"));
-  } catch (e) {
-    next(e);
-  }
-};
-
-const CreateFolder = async (req: Request, res: Response, next: NextFunction) => {
-  try {
-    const user = await getAuthUser(req, res);
-    if (!user) {
-      return sendResponse(res, 401, false, null, "Unauthorized: User not authenticated");
-    }
+    const user = await getAuthUser(req);
+    if (!user) return sendResponse(res, 401, false, null, "Unauthorized");
 
     const { name } = req.body;
-    if (!name || !name.trim()) {
+    if (!name || !String(name).trim()) {
       return sendResponse(res, 400, false, null, "name is required");
     }
 
-    const trimmed = name.trim();
-    const existing = (user.customFolders ?? []).includes(trimmed);
-    if (!existing) {
-      user.customFolders = [...(user.customFolders ?? []), trimmed];
-      await user.save();
-    }
-
-    return sendResponse(res, 201, true, { name: trimmed, count: 0 }, SUCCESS_CREATE("Folder"));
-  } catch (e) {
-    next(e);
-  }
-};
-
-const GetTags = async (req: Request, res: Response, next: NextFunction) => {
-  try {
-    const user = await getAuthUser(req, res);
-    if (!user) {
-      return sendResponse(res, 401, false, null, "Unauthorized: User not authenticated");
-    }
-
-    const result = await Bookmark.aggregate([
-      { $match: { user: user._id, deletedAt: null } },
-      { $unwind: "$tags" },
-      { $group: { _id: "$tags" } },
-      { $sort: { _id: 1 } },
-      { $project: { _id: 0, tag: "$_id" } },
-    ]);
-
-    const tags = result.map((r) => r.tag);
-
-    return sendResponse(res, 200, true, tags, SUCCESS_GET_LIST("Tag"));
-  } catch (e) {
-    next(e);
-  }
-};
-
-const SaveBookmark = async (req: Request, res: Response, next: NextFunction) => {
-  try {
-    const user = await getAuthUser(req, res);
-    if (!user) {
-      return sendResponse(res, 401, false, null, "Unauthorized: User not authenticated");
-    }
-
-    const { screenId, image, name, appId, appName, folder, note, tags, moduleId, moduleName } =
-      req.body;
-
-    if (!screenId || !image || !name || !appId || !appName) {
-      return sendResponse(res, 400, false, null, "screenId, image, name, appId, appName are required");
-    }
-
-    const folderName = (folder ?? "").trim() || "Saved";
-    const now = new Date();
+    const trimmed = String(name).trim();
 
     const existing = await Bookmark.findOne({
       user: user._id,
-      screenId,
-      deletedAt: { $eq: null },
+      name: trimmed,
+      deletedAt: null,
     });
-
     if (existing) {
-      existing.image = image;
-      existing.name = name;
-      existing.appId = appId;
-      existing.appName = appName;
-      existing.folder = folderName;
-      existing.note = note ?? "";
-      existing.tags = Array.isArray(tags) ? tags : [];
-      existing.moduleId = moduleId ?? null;
-      existing.moduleName = moduleName ?? null;
-      existing.savedAt = now;
-      existing.updatedAt = now;
-      existing.updatedBy = user._id;
-      await existing.save();
-      return sendResponse(res, 200, true, existing, SUCCESS_UPDATE("Bookmark"));
+      return sendResponse(res, 409, false, null, "A bookmark with this name already exists");
     }
 
+    const now = new Date();
     const bookmark = new Bookmark({
       user: user._id,
-      screenId,
-      image,
-      name,
-      appId,
-      appName,
-      folder: folderName,
-      note: note ?? "",
-      tags: Array.isArray(tags) ? tags : [],
-      moduleId: moduleId ?? null,
-      moduleName: moduleName ?? null,
-      savedAt: now,
+      name: trimmed,
+      screens: [],
       createdAt: now,
       createdBy: user._id,
     });
@@ -204,24 +70,63 @@ const SaveBookmark = async (req: Request, res: Response, next: NextFunction) => 
   }
 };
 
-const RemoveBookmark = async (req: Request, res: Response, next: NextFunction) => {
+// PATCH /:bookmarkId — rename a bookmark collection
+const RenameBookmark = async (req: Request, res: Response, next: NextFunction) => {
   try {
-    const user = await getAuthUser(req, res);
-    if (!user) {
-      return sendResponse(res, 401, false, null, "Unauthorized: User not authenticated");
+    const user = await getAuthUser(req);
+    if (!user) return sendResponse(res, 401, false, null, "Unauthorized");
+
+    const { bookmarkId } = req.params;
+    const { name } = req.body;
+
+    if (!name || !String(name).trim()) {
+      return sendResponse(res, 400, false, null, "name is required");
     }
 
-    const { screenId } = req.params;
+    const trimmed = String(name).trim();
 
     const bookmark = await Bookmark.findOne({
+      _id: bookmarkId,
       user: user._id,
-      screenId,
-      deletedAt: { $eq: null },
+      deletedAt: null,
     });
+    if (!bookmark) return sendResponse(res, 404, false, null, "Bookmark not found");
 
-    if (!bookmark) {
-      return sendResponse(res, 404, false, null, "Bookmark not found");
+    const duplicate = await Bookmark.findOne({
+      user: user._id,
+      name: trimmed,
+      deletedAt: null,
+      _id: { $ne: bookmarkId },
+    });
+    if (duplicate) {
+      return sendResponse(res, 409, false, null, "A bookmark with this name already exists");
     }
+
+    bookmark.name = trimmed;
+    bookmark.updatedAt = new Date();
+    bookmark.updatedBy = user._id;
+    await bookmark.save();
+
+    return sendResponse(res, 200, true, bookmark, SUCCESS_UPDATE("Bookmark"));
+  } catch (e) {
+    next(e);
+  }
+};
+
+// DELETE /:bookmarkId — soft-delete a bookmark collection
+const DeleteBookmark = async (req: Request, res: Response, next: NextFunction) => {
+  try {
+    const user = await getAuthUser(req);
+    if (!user) return sendResponse(res, 401, false, null, "Unauthorized");
+
+    const { bookmarkId } = req.params;
+
+    const bookmark = await Bookmark.findOne({
+      _id: bookmarkId,
+      user: user._id,
+      deletedAt: null,
+    });
+    if (!bookmark) return sendResponse(res, 404, false, null, "Bookmark not found");
 
     bookmark.deletedAt = new Date();
     bookmark.deletedBy = user._id;
@@ -233,140 +138,137 @@ const RemoveBookmark = async (req: Request, res: Response, next: NextFunction) =
   }
 };
 
-const UpdateFolder = async (req: Request, res: Response, next: NextFunction) => {
+// POST /:bookmarkId/screens — add a screen to a bookmark
+const AddScreen = async (req: Request, res: Response, next: NextFunction) => {
   try {
-    const user = await getAuthUser(req, res);
-    if (!user) {
-      return sendResponse(res, 401, false, null, "Unauthorized: User not authenticated");
-    }
+    const user = await getAuthUser(req);
+    if (!user) return sendResponse(res, 401, false, null, "Unauthorized");
 
-    const { screenId } = req.params;
-    const { folder } = req.body;
+    const { bookmarkId } = req.params;
+    const { screenId, image, name, appId, appName, moduleId, moduleName, note, tags } = req.body;
 
-    if (!folder) {
-      return sendResponse(res, 400, false, null, "folder is required");
+    if (!screenId || !image || !name || !appId || !appName) {
+      return sendResponse(res, 400, false, null, "screenId, image, name, appId, appName are required");
     }
 
     const bookmark = await Bookmark.findOne({
+      _id: bookmarkId,
       user: user._id,
-      screenId,
-      deletedAt: { $eq: null },
+      deletedAt: null,
     });
+    if (!bookmark) return sendResponse(res, 404, false, null, "Bookmark not found");
 
-    if (!bookmark) {
-      return sendResponse(res, 404, false, null, "Bookmark not found");
+    const alreadyExists = bookmark.screens.some((s) => s.screenId === screenId);
+    if (alreadyExists) {
+      return sendResponse(res, 409, false, null, "Screen already in this bookmark");
     }
 
-    bookmark.folder = folder.trim() || "Saved";
+    const screen = {
+      screenId,
+      image,
+      name,
+      appId,
+      appName,
+      moduleId: moduleId ?? null,
+      moduleName: moduleName ?? null,
+      note: note ?? "",
+      tags: Array.isArray(tags) ? tags : [],
+      savedAt: new Date(),
+    };
+
+    bookmark.screens.push(screen as any);
     bookmark.updatedAt = new Date();
     bookmark.updatedBy = user._id;
     await bookmark.save();
 
-    return sendResponse(res, 200, true, bookmark, SUCCESS_UPDATE("Bookmark"));
+    return sendResponse(res, 201, true, bookmark, SUCCESS_CREATE("Screen"));
   } catch (e) {
     next(e);
   }
 };
 
-const UpdateNote = async (req: Request, res: Response, next: NextFunction) => {
+// DELETE /:bookmarkId/screens/:screenId — remove a screen from a bookmark
+const RemoveScreen = async (req: Request, res: Response, next: NextFunction) => {
   try {
-    const user = await getAuthUser(req, res);
-    if (!user) {
-      return sendResponse(res, 401, false, null, "Unauthorized: User not authenticated");
-    }
+    const user = await getAuthUser(req);
+    if (!user) return sendResponse(res, 401, false, null, "Unauthorized");
 
-    const { screenId } = req.params;
-    const { note } = req.body;
+    const { bookmarkId, screenId } = req.params;
 
     const bookmark = await Bookmark.findOne({
+      _id: bookmarkId,
       user: user._id,
-      screenId,
-      deletedAt: { $eq: null },
+      deletedAt: null,
     });
+    if (!bookmark) return sendResponse(res, 404, false, null, "Bookmark not found");
 
-    if (!bookmark) {
-      return sendResponse(res, 404, false, null, "Bookmark not found");
+    const before = bookmark.screens.length;
+    bookmark.screens = bookmark.screens.filter((s) => s.screenId !== screenId) as any;
+
+    if (bookmark.screens.length === before) {
+      return sendResponse(res, 404, false, null, "Screen not found in this bookmark");
     }
 
-    bookmark.note = note ?? "";
     bookmark.updatedAt = new Date();
     bookmark.updatedBy = user._id;
     await bookmark.save();
 
-    return sendResponse(res, 200, true, bookmark, SUCCESS_UPDATE("Bookmark"));
+    return sendResponse(res, 200, true, bookmark, SUCCESS_DELETE("Screen"));
   } catch (e) {
     next(e);
   }
 };
 
-const RenameFolder = async (req: Request, res: Response, next: NextFunction) => {
+// PATCH /:bookmarkId/screens/:screenId — update note and/or tags for a screen
+const UpdateScreen = async (req: Request, res: Response, next: NextFunction) => {
   try {
-    const user = await getAuthUser(req, res);
-    if (!user) {
-      return sendResponse(res, 401, false, null, "Unauthorized: User not authenticated");
-    }
+    const user = await getAuthUser(req);
+    if (!user) return sendResponse(res, 401, false, null, "Unauthorized");
 
-    const { oldName } = req.params;
-    const { newName } = req.body;
+    const { bookmarkId, screenId } = req.params;
+    const { note, tags } = req.body;
 
-    if (!newName || !newName.trim()) {
-      return sendResponse(res, 400, false, null, "newName is required");
-    }
+    const bookmark = await Bookmark.findOne({
+      _id: bookmarkId,
+      user: user._id,
+      deletedAt: null,
+    });
+    if (!bookmark) return sendResponse(res, 404, false, null, "Bookmark not found");
 
-    const trimmed = newName.trim();
-    if (trimmed === oldName) {
-      return sendResponse(res, 400, false, null, "New folder name is the same as old name");
-    }
+    const screen = bookmark.screens.find((s) => s.screenId === screenId);
+    if (!screen) return sendResponse(res, 404, false, null, "Screen not found in this bookmark");
 
-    await Bookmark.updateMany(
-      { user: user._id, folder: oldName, deletedAt: null },
-      { $set: { folder: trimmed, updatedAt: new Date(), updatedBy: user._id } }
-    );
+    if (note !== undefined) screen.note = note;
+    if (tags !== undefined) screen.tags = Array.isArray(tags) ? tags : [];
 
-    // Also rename in user's customFolders if present
-    if ((user.customFolders ?? []).includes(oldName)) {
-      user.customFolders = (user.customFolders ?? []).map((f: string) =>
-        f === oldName ? trimmed : f
-      );
-      await user.save();
-    }
+    bookmark.updatedAt = new Date();
+    bookmark.updatedBy = user._id;
+    await bookmark.save();
 
-    return sendResponse(res, 200, true, null, SUCCESS_UPDATE("Folder"));
+    return sendResponse(res, 200, true, bookmark, SUCCESS_UPDATE("Screen"));
   } catch (e) {
     next(e);
   }
 };
 
-const DeleteFolder = async (req: Request, res: Response, next: NextFunction) => {
+// GET /check?screenId=xxx — returns which bookmarks contain this screen
+const CheckScreen = async (req: Request, res: Response, next: NextFunction) => {
   try {
-    const user = await getAuthUser(req, res);
-    if (!user) {
-      return sendResponse(res, 401, false, null, "Unauthorized: User not authenticated");
+    const user = await getAuthUser(req);
+    if (!user) return sendResponse(res, 401, false, null, "Unauthorized");
+
+    const { screenId } = req.query as { screenId: string };
+    if (!screenId) {
+      return sendResponse(res, 400, false, null, "screenId is required");
     }
 
-    const { name } = req.params;
-    const deleteScreens = req.query.deleteScreens === "true";
-    const now = new Date();
+    const bookmarks = await Bookmark.find({
+      user: user._id,
+      deletedAt: null,
+      "screens.screenId": screenId,
+    }).select("_id name");
 
-    if (deleteScreens) {
-      await Bookmark.updateMany(
-        { user: user._id, folder: name, deletedAt: null },
-        { $set: { deletedAt: now, deletedBy: user._id } }
-      );
-    } else {
-      await Bookmark.updateMany(
-        { user: user._id, folder: name, deletedAt: null },
-        { $set: { folder: "Saved", updatedAt: now, updatedBy: user._id } }
-      );
-    }
-
-    // Also remove from user's customFolders
-    if ((user.customFolders ?? []).includes(name)) {
-      user.customFolders = (user.customFolders ?? []).filter((f: string) => f !== name);
-      await user.save();
-    }
-
-    return sendResponse(res, 200, true, null, SUCCESS_DELETE("Folder"));
+    return sendResponse(res, 200, true, bookmarks, SUCCESS_GET_LIST("Bookmark"));
   } catch (e) {
     next(e);
   }
@@ -374,15 +276,13 @@ const DeleteFolder = async (req: Request, res: Response, next: NextFunction) => 
 
 const BookmarkUsecase = {
   GetBookmarks,
-  GetFolders,
-  GetTags,
-  CreateFolder,
-  SaveBookmark,
-  RemoveBookmark,
-  UpdateFolder,
-  UpdateNote,
-  RenameFolder,
-  DeleteFolder,
+  CreateBookmark,
+  RenameBookmark,
+  DeleteBookmark,
+  AddScreen,
+  RemoveScreen,
+  UpdateScreen,
+  CheckScreen,
 };
 
 export default BookmarkUsecase;
