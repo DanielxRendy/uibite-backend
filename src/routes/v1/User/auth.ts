@@ -11,10 +11,11 @@ import {
 } from "../../../controller/User/User/Auth";
 import { asyncErrorHandler } from "../../../middleware";
 import { isAuth } from "../../../middleware/userAuth";
+import { loginLimiter } from "../../../middleware/loginRateLimit";
 
 const AuthRouter = express.Router();
 
-AuthRouter.post("/login", asyncErrorHandler(userAuthLoginController));
+AuthRouter.post("/login", loginLimiter, asyncErrorHandler(userAuthLoginController));
 AuthRouter.post(
   "/check-login",
   asyncErrorHandler(userAuthCheckUserLoginController)
@@ -24,14 +25,14 @@ AuthRouter.get(
   asyncErrorHandler(isAuth()),
   asyncErrorHandler(userAuthLogoutController)
 );
-AuthRouter.post("/register", asyncErrorHandler(UserController.Add));
+AuthRouter.post("/register", loginLimiter, asyncErrorHandler(UserController.Add));
 // POST /auth/google-login
-AuthRouter.post("/google-login", userAutGoogleLoginController);
+AuthRouter.post("/google-login", loginLimiter, userAutGoogleLoginController);
 
 // POST /auth/google-signup
-AuthRouter.post("/google-signup", userAutGoogleSignupController);
+AuthRouter.post("/google-signup", loginLimiter, userAutGoogleSignupController);
 
 // POST /auth/plugin-login — login khusus Figma plugin (email + password + serial key)
-AuthRouter.post("/plugin-login", asyncErrorHandler(pluginLoginController));
+AuthRouter.post("/plugin-login", loginLimiter, asyncErrorHandler(pluginLoginController));
 
 export default AuthRouter;

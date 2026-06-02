@@ -7,10 +7,11 @@ import {
 } from "../../../controller/Admin/User/Auth";
 import { asyncErrorHandler } from "../../../middleware";
 import { isAuth } from "../../../middleware/userAuth";
+import { loginLimiter } from "../../../middleware/loginRateLimit";
 
 const AuthRouter = express.Router();
 
-AuthRouter.post("/login", asyncErrorHandler(userAuthLoginController));
+AuthRouter.post("/login", loginLimiter, asyncErrorHandler(userAuthLoginController));
 AuthRouter.post(
   "/check-login",
   asyncErrorHandler(userAuthCheckUserLoginController)

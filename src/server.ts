@@ -92,14 +92,17 @@ connectDB(() => {
   // create UserSeeds();
 });
 
-// const limiter = rateLimit({
-//   windowMs: 60 * 1000, // 1 minute
-//   max: 60, // limit each IP to 60 requests per minute
-//   standardHeaders: true,
-//   legacyHeaders: false,
-// });
+const FRONTEND_URL = process.env.FRONTEND_URL || "https://uibite.xyz";
 
-// app.use(limiter); // apply to all requests
+const limiter = rateLimit({
+  windowMs: 60 * 1000, // 1 minute
+  max: 60, // limit each IP to 60 requests per minute
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { success: false, message: "Too many requests, please try again later." },
+});
+
+app.use(limiter);
 
 // Protection http using helmet
 app.use(
@@ -107,29 +110,42 @@ app.use(
     contentSecurityPolicy: {
       directives: {
         "default-src": ["'self'"],
-        "img-src": ["'self'", "http:", "https:"], // Allow images from HTTP/HTTPS
-        "script-src": ["'self'"], // Adjust as per your needs
-        "style-src": ["'self'", "'unsafe-inline'"], // For inline styles
+        "connect-src": ["'self'", FRONTEND_URL, "https://be.uxboard.art"],
+        "img-src": ["'self'", "https://be.uxboard.art", "data:"],
+        "script-src": ["'self'"],
+        "style-src": ["'self'", "'unsafe-inline'"],
         "font-src": ["'self'", "https:"],
+        "frame-ancestors": ["'none'"],
       },
     },
-    crossOriginResourcePolicy: { policy: "cross-origin" }, // Allow cross-origin resources
+    crossOriginResourcePolicy: { policy: "cross-origin" },
   })
 );
-// Cors enable (include before routes)
-app.use(cors());
 
-// app.use(
-//   cors({
-//     origin: FRONTEND_URL,
-//   })
-// );
-// Protection from DDOS
-// app.use(ExpressLimmiter);
+// CORS — allow frontend domain + Figma plugin (sandboxed iframe sends null origin)
+const ALLOWED_ORIGINS = [FRONTEND_URL, "http://localhost:8081", "http://localhost:3000"];
+app.use(
+  cors({
+    origin: (origin, callback) => {
+      // Allow: no origin (server-to-server / mobile), null (Figma plugin sandbox), known web origins
+      if (!origin || origin === "null" || ALLOWED_ORIGINS.includes(origin)) {
+        callback(null, true);
+      } else {
+        callback(new Error("Not allowed by CORS"));
+      }
+    },
+    methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+    allowedHeaders: ["Content-Type", "screenboard-token"],
+    credentials: true,
+  })
+);
 
-// Set Public Folder
+// Set Public Folder — with X-Robots-Tag to prevent image indexing
 folders.forEach((f) => {
-  app.use(`/${f}`, express.static(f));
+  app.use(`/${f}`, (req, res, next) => {
+    res.setHeader("X-Robots-Tag", "noindex, nofollow, noimageindex");
+    next();
+  }, express.static(f));
 });
 
 // Logger Morgan
