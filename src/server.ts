@@ -94,15 +94,15 @@ connectDB(() => {
 
 const FRONTEND_URL = process.env.FRONTEND_URL || "https://uibite.xyz";
 
-const limiter = rateLimit({
-  windowMs: 60 * 1000, // 1 minute
-  max: 60, // limit each IP to 60 requests per minute
-  standardHeaders: true,
-  legacyHeaders: false,
-  message: { success: false, message: "Too many requests, please try again later." },
-});
+// const limiter = rateLimit({
+//   windowMs: 60 * 1000, // 1 minute
+//   max: 60, // limit each IP to 60 requests per minute
+//   standardHeaders: true,
+//   legacyHeaders: false,
+//   message: { success: false, message: "Too many requests, please try again later." },
+// });
 
-app.use(limiter);
+// app.use(limiter);
 
 // Protection http using helmet
 app.use(
