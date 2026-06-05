@@ -126,17 +126,17 @@ app.use(
 const ALLOWED_ORIGINS = [FRONTEND_URL, "http://localhost:8081", "http://localhost:3000"];
 app.use(
   cors({
-    origin: (origin, callback) => {
-      // Allow: no origin (server-to-server / mobile), null (Figma plugin sandbox), known web origins
-      if (!origin || origin === "null" || ALLOWED_ORIGINS.includes(origin)) {
-        callback(null, true);
-      } else {
-        callback(new Error("Not allowed by CORS"));
-      }
-    },
-    methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
-    allowedHeaders: ["Content-Type", "screenboard-token"],
-    credentials: true,
+    // origin: (origin, callback) => {
+    //   // Allow: no origin (server-to-server / mobile), null (Figma plugin sandbox), known web origins
+    //   if (!origin || origin === "null" || ALLOWED_ORIGINS.includes(origin)) {
+    //     callback(null, true);
+    //   } else {
+    //     callback(new Error("Not allowed by CORS"));
+    //   }
+    // },
+    // methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+    // allowedHeaders: ["Content-Type", "screenboard-token"],
+    // credentials: true,
   })
 );
 
