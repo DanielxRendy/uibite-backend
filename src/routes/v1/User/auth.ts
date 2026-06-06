@@ -8,6 +8,8 @@ import {
   userAuthLogoutController,
   userAutGoogleLoginController,
   pluginLoginController,
+  forgotPasswordController,
+  resetPasswordController,
 } from "../../../controller/User/User/Auth";
 import { asyncErrorHandler } from "../../../middleware";
 import { isAuth } from "../../../middleware/userAuth";
@@ -34,5 +36,11 @@ AuthRouter.post("/google-signup", loginLimiter, userAutGoogleSignupController);
 
 // POST /auth/plugin-login — login khusus Figma plugin (email + password + serial key)
 AuthRouter.post("/plugin-login", loginLimiter, asyncErrorHandler(pluginLoginController));
+
+// POST /auth/forgot-password — request reset link via email
+AuthRouter.post("/forgot-password", asyncErrorHandler(forgotPasswordController));
+
+// POST /auth/reset-password — reset password with OTP
+AuthRouter.post("/reset-password", asyncErrorHandler(resetPasswordController));
 
 export default AuthRouter;

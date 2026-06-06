@@ -6,6 +6,8 @@ import {
   userAuthLoginusecase,
   userAuthLogoutUserusecase,
   pluginLoginUsecase,
+  forgotPasswordUsecase,
+  resetPasswordUsecase,
 } from "../../../usecase/User/Auth";
 
 export const userAuthLoginController = async (
@@ -115,6 +117,53 @@ export const userAutGoogleSignupController = async (
       });
     }
     await userAutGoogleSignupUsecase({ idToken }, res, next);
+  } catch (err) {
+    next(err);
+  }
+};
+
+export const forgotPasswordController = async (
+  req: Request,
+  res: Response,
+  next: NextFunction
+) => {
+  try {
+    const { email } = req.body;
+    if (!email) {
+      return res.status(400).send({
+        success: false,
+        data: null,
+        message: "Email is required",
+      });
+    }
+    await forgotPasswordUsecase(email, res, next);
+  } catch (err) {
+    next(err);
+  }
+};
+
+export const resetPasswordController = async (
+  req: Request,
+  res: Response,
+  next: NextFunction
+) => {
+  try {
+    const { otp, newPassword } = req.body;
+    if (!(otp && newPassword)) {
+      return res.status(400).send({
+        success: false,
+        data: null,
+        message: "OTP and new password are required",
+      });
+    }
+    if (newPassword.length < 8) {
+      return res.status(400).send({
+        success: false,
+        data: null,
+        message: "Password must be at least 8 characters",
+      });
+    }
+    await resetPasswordUsecase({ otp, newPassword }, res, next);
   } catch (err) {
     next(err);
   }

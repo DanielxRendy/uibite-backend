@@ -1,13 +1,19 @@
 import { NextFunction, Response } from "express";
 import jwt from "jsonwebtoken";
+import crypto from "crypto";
+import bcrypt from "bcrypt";
 import { JWT_SECRET } from "../../config/jwt";
 import { ALREADY_EXIST } from "../../constant/message";
+import { sendEmail } from "../../config/email";
+import { forgotPasswordEmailTemplate } from "../../templates/forgotPasswordEmail";
 import admin from "../../lib/firebaseAdmin";
 import Subscription from "../../models/subscription";
+import PasswordResetToken from "../../models/passwordResetToken";
 import User from "../../models/user";
 import { sendResponse } from "../../utils/express";
 import { createJWTToken } from "../../utils/jwt";
 import { Types } from "mongoose";
+import sanitizedConfig from "../../config";
 
 export const userAuthLoginusecase = async (
   data: {
@@ -246,6 +252,125 @@ export const userAutGoogleLoginUsecase = async (
     });
   } catch (err: any) {
     next(err);
+  }
+};
+
+export const forgotPasswordUsecase = async (
+  email: string,
+  res: Response,
+  next: NextFunction
+) => {
+  try {
+    const user = await User.findOne({ email, deletedAt: null });
+
+    if (!user) {
+      return res.status(400).send({
+        success: false,
+        data: null,
+        message: "Email is not registered.",
+      });
+    }
+
+    if (!user.password) {
+      return res.status(400).send({
+        success: false,
+        data: null,
+        message: "This account uses Google Sign-In. Please sign in with Google.",
+      });
+    }
+
+    // Check 5-minute cooldown
+    const existing = await PasswordResetToken.findOne({ email });
+    if (existing) {
+      const cooldownMs = 5 * 60 * 1000;
+      const elapsed = Date.now() - existing.requestedAt.getTime();
+      if (elapsed < cooldownMs) {
+        const waitSeconds = Math.ceil((cooldownMs - elapsed) / 1000);
+        return res.status(429).send({
+          success: false,
+          data: null,
+          message: `Please wait ${waitSeconds} seconds before requesting again.`,
+        });
+      }
+      await PasswordResetToken.deleteOne({ email });
+    }
+
+    const otp = crypto.randomBytes(32).toString("hex");
+    const now = new Date();
+
+    await PasswordResetToken.create({
+      email,
+      otp,
+      expiredAt: new Date(now.getTime() + 15 * 60 * 1000),
+      requestedAt: now,
+    });
+
+    const resetLink = `${sanitizedConfig.FRONTEND_URL}/reset-password?otp=${otp}`;
+    await sendEmail(
+      email,
+      "Reset Your Password - UIBite",
+      forgotPasswordEmailTemplate(resetLink, user.username)
+    );
+
+    return res.send({
+      success: true,
+      data: null,
+      message: "If this email is registered, a reset link has been sent.",
+    });
+  } catch (e) {
+    next(e);
+  }
+};
+
+export const resetPasswordUsecase = async (
+  data: { otp: string; newPassword: string },
+  res: Response,
+  next: NextFunction
+) => {
+  try {
+    const { otp, newPassword } = data;
+
+    const tokenDoc = await PasswordResetToken.findOne({ otp });
+    if (!tokenDoc) {
+      return res.status(400).send({
+        success: false,
+        data: null,
+        message: "Invalid or expired reset link.",
+      });
+    }
+
+    if (tokenDoc.expiredAt < new Date()) {
+      await PasswordResetToken.deleteOne({ otp });
+      return res.status(400).send({
+        success: false,
+        data: null,
+        message: "Reset link has expired. Please request a new one.",
+      });
+    }
+
+    const user = await User.findOne({ email: tokenDoc.email });
+    if (!user) {
+      return res.status(400).send({
+        success: false,
+        data: null,
+        message: "User not found.",
+      });
+    }
+
+    const hashedPassword = await bcrypt.hash(newPassword, sanitizedConfig.ROUNDED_SALT_BCRYPT);
+    user.password = hashedPassword;
+    user.token = "";
+    await user.save();
+
+    await PasswordResetToken.deleteOne({ otp });
+
+    return res.send({
+      success: true,
+      data: null,
+      message: "Password has been reset successfully. Please sign in.",
+    });
+  } catch (e) {
+    next(e);
   }
 };
 

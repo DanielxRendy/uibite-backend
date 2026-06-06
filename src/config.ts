@@ -24,6 +24,8 @@ interface ENV {
   STRIPE_SECRET_KEY: string | undefined;
   STRIPE_PUBLISHABLE_KEY: string | undefined;
   STRIPE_WEBHOOK_SECRET: string | undefined;
+  EMAIL_USER: string | undefined;
+  EMAIL_PASSWORD: string | undefined;
 }
 
 interface Config {
@@ -38,6 +40,8 @@ interface Config {
   STRIPE_SECRET_KEY: string;
   STRIPE_PUBLISHABLE_KEY: string;
   STRIPE_WEBHOOK_SECRET: string;
+  EMAIL_USER: string;
+  EMAIL_PASSWORD: string;
 }
 
 // Loading process.env as ENV interface
@@ -57,6 +61,8 @@ const getConfig = (): ENV => {
     STRIPE_SECRET_KEY: process.env.STRIPE_SECRET_KEY,
     STRIPE_PUBLISHABLE_KEY: process.env.STRIPE_PUBLISHABLE_KEY,
     STRIPE_WEBHOOK_SECRET: process.env.STRIPE_WEBHOOK_SECRET,
+    EMAIL_USER: process.env.EMAIL_USER,
+    EMAIL_PASSWORD: process.env.EMAIL_PASSWORD,
   };
 };
 
