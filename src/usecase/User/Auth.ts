@@ -214,7 +214,7 @@ export const userAutGoogleLoginUsecase = async (
       return res.status(400).json({ ok: false, message: "idToken required" });
 
     const decoded = await admin.auth().verifyIdToken(idToken);
-    const { uid, email } = decoded;
+    const { uid, email, picture } = decoded;
 
     if (!email)
       return res.status(400).send({
@@ -222,19 +222,41 @@ export const userAutGoogleLoginUsecase = async (
         data: null,
         message: "Email not found in token",
       });
-    // const user = await User.findOne({ $or: [{ firebaseUid: uid }, { email }] });
-    // Hanya match jika firebaseUid sama DAN email sama
-    const user = await User.findOne({
-      firebaseUid: uid,
-      email,
-    });
-    if (!user) return userAutGoogleSignupUsecase({ idToken }, res, next);
-    // return res.status(404).json({
-    //   ok: false,
-    //   message: "User not registered. Please sign up first.",
-    // });
 
-    // generate backend JWT
+    // Step 1: cari user yang sudah ter-link dengan Google (exact match)
+    let user = await User.findOne({ firebaseUid: uid, email, deletedAt: null });
+
+    // Step 2: kalau tidak ketemu, cek apakah ada akun dengan email yang sama (email/password user)
+    if (!user) {
+      const existingByEmail = await User.findOne({ email, deletedAt: null });
+
+      if (existingByEmail) {
+        // Link Firebase UID ke akun yang sudah ada, lalu login
+        existingByEmail.firebaseUid = uid;
+        if (!existingByEmail.avatarUrl && picture) {
+          existingByEmail.avatarUrl = picture;
+        }
+        const token = createJWTToken({
+          id: String(existingByEmail._id),
+          email: existingByEmail.email,
+          userType: existingByEmail.userType,
+        });
+        existingByEmail.token = token;
+        existingByEmail.lastActiveAt = new Date();
+        await existingByEmail.save();
+
+        return res.send({
+          success: true,
+          data: existingByEmail,
+          message: "Success login",
+        });
+      }
+
+      // Step 3: tidak ada akun sama sekali → auto signup
+      return userAutGoogleSignupUsecase({ idToken }, res, next);
+    }
+
+    // User sudah ter-link → login langsung
     const token = createJWTToken({
       id: String(user._id),
       email: user.email,
