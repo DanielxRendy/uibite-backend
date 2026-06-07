@@ -21,7 +21,7 @@ import logger from "./utils/logger";
 const SITE_URL = process.env.SITE_URL || "https://uibite.xyz";
 // URL publik backend untuk assets (gambar di folder uploads)
 const BACKEND_PUBLIC_URL =
-  process.env.BACKEND_PUBLIC_URL || "https://be.uxboard.art";
+  process.env.BACKEND_PUBLIC_URL || "https://be.uibite.xyz";
 
 function escapeHtml(str: string): string {
   return String(str ?? "")
@@ -110,8 +110,8 @@ app.use(
     contentSecurityPolicy: {
       directives: {
         "default-src": ["'self'"],
-        "connect-src": ["'self'", FRONTEND_URL, "https://be.uxboard.art"],
-        "img-src": ["'self'", "https://be.uxboard.art", "data:"],
+        "connect-src": ["'self'", FRONTEND_URL, "https://be.uibite.xyz"],
+        "img-src": ["'self'", "https://be.uibite.xyz", "data:"],
         "script-src": ["'self'"],
         "style-src": ["'self'", "'unsafe-inline'"],
         "font-src": ["'self'", "https:"],
