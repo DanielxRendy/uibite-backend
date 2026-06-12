@@ -1,0 +1,980 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>UIBite — Schema Documentation</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0d1117;--bg2:#161b22;--bg3:#1c2128;--bg4:#21262d;
+  --bdr:#30363d;--bdr2:#3d444d;
+  --tx:#c9d1d9;--tx2:#8b949e;--tx3:#484f58;
+  --blue:#388bfd;--green:#3fb950;--yellow:#e3b341;
+  --purple:#d2a8ff;--cyan:#39c5cf;--violet:#bc8cff;
+  --red:#f85149;--orange:#ffa657;
+  --sidebar-w:270px;
+}
+html{font-size:14px;scroll-behavior:smooth}
+body{
+  background:var(--bg);color:var(--tx);
+  font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif;
+  display:flex;flex-direction:column;min-height:100vh;
+}
+
+/* ── TOP NAV ───────────────────────────── */
+#nav{
+  position:fixed;top:0;left:0;right:0;z-index:100;
+  background:var(--bg2);border-bottom:1px solid var(--bdr);
+  height:52px;display:flex;align-items:center;padding:0 20px;gap:14px;
+}
+#nav h1{font-size:14px;font-weight:700;white-space:nowrap}
+#nav .nav-sub{font-size:11px;color:var(--tx2)}
+#search-wrap{margin-left:auto;position:relative;flex-shrink:0}
+#search{
+  background:var(--bg3);border:1px solid var(--bdr);color:var(--tx);
+  padding:6px 12px 6px 34px;border-radius:6px;font-size:12px;
+  width:240px;outline:none;font-family:inherit;
+}
+#search:focus{border-color:var(--blue)}
+#search-wrap::before{
+  content:'🔍';position:absolute;left:9px;top:50%;transform:translateY(-50%);
+  font-size:12px;pointer-events:none
+}
+.nav-link{
+  font-size:11px;color:var(--tx2);text-decoration:none;white-space:nowrap;
+}
+.nav-link:hover{color:var(--blue)}
+
+/* ── LAYOUT ────────────────────────────── */
+#layout{display:flex;margin-top:52px;min-height:calc(100vh - 52px)}
+
+/* ── SIDEBAR ────────────────────────────── */
+#sidebar{
+  position:fixed;top:52px;left:0;bottom:0;
+  width:var(--sidebar-w);background:var(--bg2);
+  border-right:1px solid var(--bdr);
+  overflow-y:auto;padding:16px 0 40px;
+  scrollbar-width:thin;scrollbar-color:var(--bdr) transparent;
+}
+#sidebar::-webkit-scrollbar{width:4px}
+#sidebar::-webkit-scrollbar-thumb{background:var(--bdr);border-radius:2px}
+
+.sb-group{margin-bottom:4px}
+.sb-group-label{
+  padding:8px 16px 4px;font-size:10px;font-weight:700;
+  color:var(--tx3);text-transform:uppercase;letter-spacing:.08em;
+}
+.sb-item{
+  display:flex;align-items:center;gap:8px;
+  padding:6px 16px;font-size:12px;color:var(--tx2);
+  text-decoration:none;border-left:2px solid transparent;
+  transition:all .1s;cursor:pointer;
+}
+.sb-item:hover{background:var(--bg3);color:var(--tx)}
+.sb-item.active{
+  background:rgba(56,139,253,.1);color:var(--blue);
+  border-left-color:var(--blue);
+}
+.sb-ico{font-size:14px;flex-shrink:0;width:18px;text-align:center}
+.sb-cnt{
+  margin-left:auto;font-size:10px;background:var(--bg4);
+  color:var(--tx3);padding:1px 5px;border-radius:10px;flex-shrink:0;
+}
+
+/* ── MAIN CONTENT ──────────────────────── */
+#main{
+  margin-left:var(--sidebar-w);flex:1;padding:32px 40px 80px;
+  max-width:calc(100% - var(--sidebar-w));
+}
+
+/* ── OVERVIEW STATS ──────────────────────*/
+#overview{
+  background:var(--bg2);border:1px solid var(--bdr);
+  border-radius:10px;padding:24px;margin-bottom:36px;
+}
+#overview h2{font-size:16px;font-weight:700;margin-bottom:4px}
+#overview p{font-size:13px;color:var(--tx2);margin-bottom:20px;line-height:1.6}
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}
+.stat-card{
+  background:var(--bg3);border:1px solid var(--bdr);
+  border-radius:8px;padding:14px 16px;
+}
+.stat-card .sv{font-size:22px;font-weight:700;color:var(--tx)}
+.stat-card .sl{font-size:11px;color:var(--tx2);margin-top:2px}
+
+/* ── COLLECTION SECTION ─────────────────── */
+.col-section{
+  margin-bottom:52px;scroll-margin-top:72px;
+}
+.col-header{
+  display:flex;align-items:flex-start;gap:12px;margin-bottom:16px;
+  padding-bottom:14px;border-bottom:1px solid var(--bdr);
+}
+.col-ico-wrap{
+  width:40px;height:40px;border-radius:8px;display:flex;align-items:center;
+  justify-content:center;font-size:20px;flex-shrink:0;margin-top:2px;
+}
+.col-meta{flex:1}
+.col-name{font-size:18px;font-weight:700;display:flex;align-items:center;gap:8px}
+.col-cname{
+  font-size:11px;font-family:ui-monospace,'SF Mono',monospace;
+  background:var(--bg4);color:var(--tx2);padding:2px 7px;border-radius:4px;
+  font-weight:400;
+}
+.col-desc{font-size:13px;color:var(--tx2);margin-top:4px;line-height:1.6}
+.col-group-tag{
+  font-size:10px;font-weight:600;padding:2px 8px;border-radius:12px;
+  text-transform:uppercase;letter-spacing:.05em;
+}
+
+/* ── FIELD TABLE ──────────────────────── */
+.field-table{width:100%;border-collapse:collapse;font-size:12.5px;margin-bottom:14px}
+.field-table th{
+  background:var(--bg3);color:var(--tx2);
+  padding:8px 12px;text-align:left;font-size:10.5px;font-weight:600;
+  text-transform:uppercase;letter-spacing:.06em;white-space:nowrap;
+  border-bottom:1px solid var(--bdr);
+}
+.field-table td{
+  padding:9px 12px;border-bottom:1px solid var(--bdr2);
+  vertical-align:middle;
+}
+.field-table tr:last-child td{border-bottom:none}
+.field-table tr:hover td{background:rgba(255,255,255,.02)}
+.field-table tr.divrow td{padding:0;background:none;border-bottom:none;height:8px}
+
+/* field name */
+.fn{
+  font-family:ui-monospace,'SF Mono',monospace;
+  font-size:12px;color:var(--tx);font-weight:500;
+}
+.fn.fk-name{color:var(--blue)}
+
+/* type badge */
+.ftype{
+  font-family:ui-monospace,'SF Mono',monospace;
+  font-size:11px;color:var(--tx2);
+  background:var(--bg4);padding:1px 6px;border-radius:4px;white-space:nowrap;
+}
+.ftype.ref{color:var(--blue);background:rgba(56,139,253,.1)}
+.ftype.embed{color:var(--cyan);background:rgba(57,197,207,.1)}
+.ftype.enum-t{color:var(--yellow);background:rgba(227,179,65,.1)}
+
+/* key badges */
+.kb{
+  font-size:9.5px;font-weight:700;padding:2px 6px;border-radius:3px;
+  white-space:nowrap;display:inline-block;letter-spacing:.02em;
+}
+.kb-pk {background:rgba(227,179,65,.15);color:var(--yellow);border:1px solid rgba(227,179,65,.3)}
+.kb-fk {background:rgba(56,139,253,.15);color:var(--blue);border:1px solid rgba(56,139,253,.3)}
+.kb-uq {background:rgba(63,185,80,.15);color:var(--green);border:1px solid rgba(63,185,80,.3)}
+.kb-ix {background:rgba(57,197,207,.15);color:var(--cyan);border:1px solid rgba(57,197,207,.3)}
+.kb-aud{background:rgba(72,79,88,.15);color:var(--tx3);border:1px solid var(--bdr2)}
+.kb-req{background:rgba(248,81,73,.1);color:var(--red);border:1px solid rgba(248,81,73,.3)}
+
+.desc-cell{color:var(--tx2);font-size:12.5px;line-height:1.55}
+.desc-cell .warn{color:var(--yellow);font-size:11px;display:block;margin-top:2px}
+.desc-cell .note{color:var(--tx3);font-size:11px;display:block;margin-top:2px}
+.desc-cell .ref-tag{
+  font-family:ui-monospace,'SF Mono',monospace;
+  font-size:11px;color:var(--blue);background:rgba(56,139,253,.1);
+  padding:0 5px;border-radius:3px;
+}
+
+/* ── NOTES / WARNINGS BLOCK ──────────── */
+.col-notes{margin-top:14px}
+.note-block{
+  border-left:3px solid;border-radius:0 6px 6px 0;
+  padding:10px 14px;margin-bottom:8px;font-size:12.5px;line-height:1.6;
+}
+.note-warn{border-color:var(--yellow);background:rgba(227,179,65,.07);color:var(--tx)}
+.note-info{border-color:var(--blue);background:rgba(56,139,253,.07);color:var(--tx)}
+.note-ok  {border-color:var(--green);background:rgba(63,185,80,.07);color:var(--tx)}
+.note-block .nt{font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;margin-bottom:3px;display:block}
+.note-warn .nt{color:var(--yellow)}
+.note-info .nt{color:var(--blue)}
+.note-ok   .nt{color:var(--green)}
+
+/* ── SEARCH HIGHLIGHT ─────────────────── */
+.hl-search{background:rgba(227,179,65,.3);border-radius:2px}
+
+/* ── HIDDEN (search filter) ───────────── */
+.hidden{display:none!important}
+
+/* ── BACK TO TOP ──────────────────────── */
+#btt{
+  position:fixed;bottom:28px;right:28px;z-index:50;
+  background:var(--bg4);border:1px solid var(--bdr);color:var(--tx2);
+  padding:8px 14px;border-radius:20px;font-size:12px;cursor:pointer;
+  opacity:0;transition:opacity .2s;pointer-events:none;
+  box-shadow:0 4px 12px rgba(0,0,0,.4);
+}
+#btt.show{opacity:1;pointer-events:auto}
+#btt:hover{background:var(--bg3);color:var(--tx)}
+
+/* ── RESPONSIVE ──────────────────────── */
+@media(max-width:768px){
+  :root{--sidebar-w:0px}
+  #sidebar{display:none}
+  #main{margin-left:0;padding:20px 16px 60px}
+}
+</style>
+</head>
+<body>
+
+<!-- TOP NAV -->
+<nav id="nav">
+  <span style="font-size:20px">⚡</span>
+  <div>
+    <h1>UIBite — Schema Documentation</h1>
+  </div>
+  <span class="nav-sub">17 Collections · MongoDB · Mongoose</span>
+  <a class="nav-link" href="index.html" style="margin-left:12px">← Home</a>
+  <a class="nav-link" href="schema-diagram.html" style="margin-left:8px">↗ ER Diagram</a>
+  <div id="search-wrap">
+    <input id="search" type="text" placeholder="Cari field, tipe, atau koleksi…" autocomplete="off"/>
+  </div>
+</nav>
+
+<!-- SIDEBAR -->
+<div id="sidebar">
+  <div class="sb-group">
+    <div class="sb-group-label">Overview</div>
+    <a class="sb-item" href="#overview"><span class="sb-ico">📊</span>Summary</a>
+  </div>
+
+  <div class="sb-group">
+    <div class="sb-group-label" style="color:#56d364">Content</div>
+    <a class="sb-item" href="#Category"><span class="sb-ico">🏷️</span>Category<span class="sb-cnt">5</span></a>
+    <a class="sb-item" href="#Subcategory"><span class="sb-ico">📂</span>Subcategory<span class="sb-cnt">5</span></a>
+    <a class="sb-item" href="#App"><span class="sb-ico">📱</span>App<span class="sb-cnt">23</span></a>
+    <a class="sb-item" href="#ScreenCategory"><span class="sb-ico">🖼️</span>ScreenCategory<span class="sb-cnt">5</span></a>
+    <a class="sb-item" href="#Modul"><span class="sb-ico">📦</span>Modul<span class="sb-cnt">5</span></a>
+    <a class="sb-item" href="#Screen"><span class="sb-ico">🖥️</span>Screen<span class="sb-cnt">12</span></a>
+  </div>
+
+  <div class="sb-group">
+    <div class="sb-group-label" style="color:#39c5cf">Component</div>
+    <a class="sb-item" href="#Component"><span class="sb-ico">🧩</span>Component<span class="sb-cnt">8</span></a>
+    <a class="sb-item" href="#CategoryGlobalComponent"><span class="sb-ico">🗂️</span>CategoryGlobal…<span class="sb-cnt">5</span></a>
+    <a class="sb-item" href="#GlobalComponent"><span class="sb-ico">🔧</span>GlobalComponent<span class="sb-cnt">9</span></a>
+  </div>
+
+  <div class="sb-group">
+    <div class="sb-group-label" style="color:#79c0ff">User</div>
+    <a class="sb-item" href="#User"><span class="sb-ico">👤</span>User<span class="sb-cnt">18</span></a>
+  </div>
+
+  <div class="sb-group">
+    <div class="sb-group-label" style="color:#e3b341">Engagement</div>
+    <a class="sb-item" href="#AppLike"><span class="sb-ico">❤️</span>AppLike<span class="sb-cnt">5</span></a>
+    <a class="sb-item" href="#AppView"><span class="sb-ico">👁️</span>AppView<span class="sb-cnt">3</span></a>
+    <a class="sb-item" href="#Bookmark"><span class="sb-ico">🔖</span>Bookmark<span class="sb-cnt">11</span></a>
+  </div>
+
+  <div class="sb-group">
+    <div class="sb-group-label" style="color:#d2a8ff">Subscription</div>
+    <a class="sb-item" href="#SubscriptionPlan"><span class="sb-ico">💎</span>SubscriptionPlan<span class="sb-cnt">13</span></a>
+    <a class="sb-item" href="#Subscription"><span class="sb-ico">📋</span>Subscription<span class="sb-cnt">13</span></a>
+    <a class="sb-item" href="#PaymentHistory"><span class="sb-ico">💳</span>PaymentHistory<span class="sb-cnt">14</span></a>
+  </div>
+
+  <div class="sb-group">
+    <div class="sb-group-label" style="color:#bc8cff">Auth</div>
+    <a class="sb-item" href="#PasswordResetToken"><span class="sb-ico">🔑</span>PasswordResetToken<span class="sb-cnt">5</span></a>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div id="layout">
+<main id="main">
+
+<!-- OVERVIEW -->
+<section id="overview" class="col-section">
+  <h2>UIBite — Database Schema Reference</h2>
+  <p>Dokumentasi lengkap semua collection MongoDB yang digunakan di backend UIBite (uibite.xyz).<br>
+  Platform SaaS UI/UX inspiration — mirip Mobbin/Screenlane — dengan sistem subscription Stripe dan plugin Figma.</p>
+  <div class="stat-grid">
+    <div class="stat-card"><div class="sv" style="color:#56d364">6</div><div class="sl">Content Collections</div></div>
+    <div class="stat-card"><div class="sv" style="color:#39c5cf">3</div><div class="sl">Component Collections</div></div>
+    <div class="stat-card"><div class="sv" style="color:#79c0ff">1</div><div class="sl">User Collection</div></div>
+    <div class="stat-card"><div class="sv" style="color:#e3b341">3</div><div class="sl">Engagement Collections</div></div>
+    <div class="stat-card"><div class="sv" style="color:#d2a8ff">3</div><div class="sl">Subscription Collections</div></div>
+    <div class="stat-card"><div class="sv" style="color:#bc8cff">1</div><div class="sl">Auth Collection</div></div>
+    <div class="stat-card"><div class="sv">17</div><div class="sl">Total Collections</div></div>
+    <div class="stat-card"><div class="sv">23</div><div class="sl">Total Relations</div></div>
+  </div>
+  <div style="margin-top:20px">
+    <div class="note-block note-info">
+      <span class="nt">Konvensi umum</span>
+      Semua collection besar menggunakan <strong>soft delete</strong> — data tidak benar-benar dihapus, melainkan <code style="background:var(--bg4);padding:1px 5px;border-radius:3px;font-size:11px">deletedAt</code> di-set ke timestamp penghapusan. Query normal selalu menyertakan filter <code style="background:var(--bg4);padding:1px 5px;border-radius:3px;font-size:11px">deletedAt: null</code>. Audit trail (<code style="background:var(--bg4);padding:1px 5px;border-radius:3px;font-size:11px">createdBy / updatedBy / deletedBy</code>) selalu merujuk ke <strong>User._id</strong>.
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════
+     GROUP: CONTENT
+═══════════════════════════════════ -->
+
+<!-- CATEGORY -->
+<section id="Category" class="col-section" data-group="content">
+  <div class="col-header">
+    <div class="col-ico-wrap" style="background:rgba(13,45,27,.8);border:1px solid rgba(86,211,100,.2)">🏷️</div>
+    <div class="col-meta">
+      <div class="col-name">
+        Category
+        <span class="col-cname">categories</span>
+        <span class="col-group-tag" style="background:rgba(86,211,100,.1);color:#56d364">Content</span>
+      </div>
+      <div class="col-desc">Kategori utama untuk mengklasifikasikan aplikasi. Contoh: Finance, Social Media, Productivity, E-Commerce, Health. Merupakan level tertinggi dalam hierarki konten <strong>Category → Subcategory → App</strong>.</div>
+    </div>
+  </div>
+  <table class="field-table">
+    <thead><tr><th>Field</th><th>Tipe</th><th>Key</th><th>Penjelasan</th></tr></thead>
+    <tbody>
+      <tr><td><span class="fn">_id</span></td><td><span class="ftype">ObjectId</span></td><td><span class="kb kb-pk">PK</span></td><td class="desc-cell">Primary key otomatis dari MongoDB. Digunakan sebagai referensi FK di Subcategory dan App.</td></tr>
+      <tr><td><span class="fn">name</span></td><td><span class="ftype">String</span></td><td><span class="kb kb-uq">UQ</span> <span class="kb kb-req">REQ</span></td><td class="desc-cell">Nama kategori. Harus unik di seluruh collection. Contoh: "Finance", "Social Media".</td></tr>
+      <tr><td><span class="fn">createdAt</span></td><td><span class="ftype">Date</span></td><td><span class="kb kb-aud">AUD</span></td><td class="desc-cell">Timestamp saat dokumen dibuat. Diisi otomatis oleh Mongoose timestamps.</td></tr>
+      <tr><td><span class="fn">updatedAt</span></td><td><span class="ftype">Date</span></td><td><span class="kb kb-aud">AUD</span></td><td class="desc-cell">Timestamp saat dokumen terakhir diupdate.</td></tr>
+      <tr><td><span class="fn">deletedAt</span></td><td><span class="ftype">Date | null</span></td><td><span class="kb kb-aud">AUD</span></td><td class="desc-cell">Soft delete. Bernilai <code>null</code> jika aktif. Diisi timestamp saat dihapus. Query aktif selalu filter <code>deletedAt: null</code>.</td></tr>
+      <tr><td><span class="fn fk-name">createdBy</span></td><td><span class="ftype ref">→ User</span></td><td><span class="kb kb-aud">AUD</span></td><td class="desc-cell">User yang membuat record ini. Merujuk ke <strong>User._id</strong>. Null jika dibuat oleh sistem/seed.</td></tr>
+      <tr><td><span class="fn fk-name">updatedBy</span></td><td><span class="ftype ref">→ User</span></td><td><span class="kb kb-aud">AUD</span></td><td class="desc-cell">User yang terakhir mengupdate record ini.</td></tr>
+      <tr><td><span class="fn fk-name">deletedBy</span></td><td><span class="ftype ref">→ User</span></td><td><span class="kb kb-aud">AUD</span></td><td class="desc-cell">User yang menghapus (soft delete) record ini.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- SUBCATEGORY -->
+<section id="Subcategory" class="col-section" data-group="content">
+  <div class="col-header">
+    <div class="col-ico-wrap" style="background:rgba(13,45,27,.8);border:1px solid rgba(86,211,100,.2)">📂</div>
+    <div class="col-meta">
+      <div class="col-name">Subcategory <span class="col-cname">subcategories</span> <span class="col-group-tag" style="background:rgba(86,211,100,.1);color:#56d364">Content</span></div>
+      <div class="col-desc">Sub-kategori yang berada di bawah Category. Contoh: di bawah "Finance" ada "Banking", "Investment", "Budgeting". Setiap App bisa punya satu Subcategory.</div>
+    </div>
+  </div>
+  <table class="field-table">
+    <thead><tr><th>Field</th><th>Tipe</th><th>Key</th><th>Penjelasan</th></tr></thead>
+    <tbody>
+      <tr><td><span class="fn">_id</span></td><td><span class="ftype">ObjectId</span></td><td><span class="kb kb-pk">PK</span></td><td class="desc-cell">Primary key otomatis MongoDB.</td></tr>
+      <tr><td><span class="fn fk-name">categoryId</span></td><td><span class="ftype ref">→ Category</span></td><td><span class="kb kb-fk">FK</span> <span class="kb kb-req">REQ</span></td><td class="desc-cell">Kategori induk dari subcategory ini. Merujuk ke <strong>Category._id</strong>.</td></tr>
+      <tr><td><span class="fn">name</span></td><td><span class="ftype">String</span></td><td><span class="kb kb-req">REQ</span></td><td class="desc-cell">Nama subcategory. Contoh: "Banking", "Social", "E-Commerce".</td></tr>
+      <tr><td><span class="fn">createdAt / updatedAt / deletedAt</span></td><td><span class="ftype">Date</span></td><td><span class="kb kb-aud">AUD</span></td><td class="desc-cell">Lihat konvensi audit trail di Overview.</td></tr>
+      <tr><td><span class="fn fk-name">createdBy / updatedBy / deletedBy</span></td><td><span class="ftype ref">→ User</span></td><td><span class="kb kb-aud">AUD</span></td><td class="desc-cell">Audit trail — user yang melakukan operasi ini.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- APP -->
+<section id="App" class="col-section" data-group="content">
+  <div class="col-header">
+    <div class="col-ico-wrap" style="background:rgba(13,45,27,.8);border:1px solid rgba(86,211,100,.2)">📱</div>
+    <div class="col-meta">
+      <div class="col-name">App <span class="col-cname">apps</span> <span class="col-group-tag" style="background:rgba(86,211,100,.1);color:#56d364">Content</span></div>
+      <div class="col-desc">Entitas utama platform — merepresentasikan satu aplikasi mobile/web yang ada di katalog UIBite. Setiap App memiliki banyak Screen. Mendukung AI insights dari Gemini, data kompetitor, dan metadata platform.</div>
+    </div>
+  </div>
+  <table class="field-table">
+    <thead><tr><th>Field</th><th>Tipe</th><th>Key</th><th>Penjelasan</th></tr></thead>
+    <tbody>
+      <tr><td><span class="fn">_id</span></td><td><span class="ftype">ObjectId</span></td><td><span class="kb kb-pk">PK</span></td><td class="desc-cell">Primary key MongoDB. Digunakan sebagai referensi di Screen, Component, AppLike, AppView, Bookmark, dll.</td></tr>
+      <tr><td><span class="fn">name</span></td><td><span class="ftype">String</span></td><td><span class="kb kb-uq">UQ</span> <span class="kb kb-req">REQ</span></td><td class="desc-cell">Nama aplikasi. Harus unik. Contoh: "Gojek", "Tokopedia", "Notion".</td></tr>
+      <tr><td><span class="fn fk-name">category</span></td><td><span class="ftype ref">→ Category</span></td><td><span class="kb kb-fk">FK</span></td><td class="desc-cell">Kategori utama app ini. Merujuk ke <strong>Category._id</strong>. Digunakan untuk filter dan navigasi.</td></tr>
+      <tr><td><span class="fn fk-name">subcategory</span></td><td><span class="ftype ref">→ Subcategory</span></td><td><span class="kb kb-fk">FK</span></td><td class="desc-cell">Sub-kategori app ini. Merujuk ke <strong>Subcategory._id</strong>. Lebih spesifik dari category.</td></tr>
+      <tr><td><span class="fn">platform</span></td><td><span class="ftype enum-t">enum</span></td><td>—</td><td class="desc-cell">Platform target app: <code>"iOS"</code>, <code>"Android"</code>, <code>"Web"</code>, atau kombinasi. Digunakan untuk filter di frontend.</td></tr>
+      <tr><td><span class="fn">iconUrl</span></td><td><span class="ftype">String</span></td><td>—</td><td class="desc-cell">URL eksternal icon app (CDN / app store URL).</td></tr>
+      <tr><td><span class="fn">iconFile</span></td><td><span class="ftype">String</span></td><td>—</td><td class="desc-cell">Path file icon yang diupload ke server. Contoh: <code>/uploads/screenshot/gojek-icon.png</code>. Diprioritaskan untuk OG image.</td></tr>
+      <tr><td><span class="fn">screenshots[]</span></td><td><span class="ftype">String[]</span></td><td>—</td><td class="desc-cell">Array path gambar screenshot app (marketing screenshots). Berbeda dengan <strong>Screen</strong> collection yang berisi UI screens individual.</td></tr>
+      <tr><td><span class="fn">description</span></td><td><span class="ftype">String</span></td><td>—</td><td class="desc-cell">Deskripsi singkat tentang app. Digunakan juga di OG meta tag untuk social sharing.</td></tr>
+      <tr><td><span class="fn">downloads</span></td><td><span class="ftype">String</span></td><td>—</td><td class="desc-cell">Jumlah download app (display string). Contoh: "50M+", "100K+". Bukan Number — tidak bisa di-sort numerik.</td></tr>
+      <tr><td><span class="fn">rating</span></td><td><span class="ftype">Number</span></td><td>—</td><td class="desc-cell">Rating app (0–5). Default: 0. Diisi manual oleh admin.</td></tr>
+      <tr><td><span class="fn">tags[]</span></td><td><span class="ftype">String[]</span></td><td>—</td><td class="desc-cell">Tag label untuk pencarian dan filtrasi. Contoh: ["fintech", "payment", "dark-mode"].</td></tr>
+      <tr><td><span class="fn">color</span></td><td><span class="ftype">String</span></td><td>—</td><td class="desc-cell">Warna brand utama app dalam format hex. Digunakan untuk UI aksen di halaman detail app.</td></tr>
+      <tr><td><span class="fn">company</span></td><td><span class="ftype">String</span></td><td>—</td><td class="desc-cell">Nama perusahaan pembuat app. Contoh: "GoTo Group", "Tokopedia".</td></tr>
+      <tr><td><span class="fn">featured</span></td><td><span class="ftype">Boolean</span></td><td>—</td><td class="desc-cell">Jika <code>true</code>, app ditampilkan di bagian featured/highlight di homepage.</td></tr>
+      <tr><td><span class="fn">trending</span></td><td><span class="ftype">Boolean</span></td><td>—</td><td class="desc-cell">Jika <code>true</code>, app masuk daftar trending. Diisi manual oleh admin.</td></tr>
+      <tr><td><span class="fn">countries[]</span></td><td><span class="ftype">String[]</span></td><td>—</td><td class="desc-cell">Daftar negara tempat app tersedia. Contoh: ["ID", "SG", "MY"]. Format ISO 3166-1 alpha-2.</td></tr>
+      <tr><td><span class="fn">linkPlayStore</span></td><td><span class="ftype">String</span></td><td>—</td><td class="desc-cell">URL ke halaman app di Google Play Store.</td></tr>
+      <tr><td><span class="fn">linkAppStore</span></td><td><span class="ftype">String</span></td><td>—</td><td class="desc-cell">URL ke halaman app di Apple App Store.</td></tr>
+      <tr><td><span class="fn">linkWebsite</span></td><td><span class="ftype">String</span></td><td>—</td><td class="desc-cell">URL website resmi app/perusahaan.</td></tr>
+      <tr><td><span class="fn fk-name">competitors[]</span></td><td><span class="ftype ref">→ App[]</span></td><td><span class="kb kb-fk">FK</span></td><td class="desc-cell">Self-referencing array. Daftar app lain yang dianggap sebagai kompetitor. Digunakan di fitur AI Competitor Analysis.</td></tr>
+      <tr><td><span class="fn">aiInsights{}</span></td><td><span class="ftype embed">Embedded</span></td><td>—</td><td class="desc-cell">
+        Embedded object hasil analisis Gemini AI. Field-field di dalamnya:<br>
+        <span class="note">• <code>coreStrength</code> — Kekuatan utama app</span>
+        <span class="note">• <code>coreWeakness</code> — Kelemahan utama</span>
+        <span class="note">• <code>positioning</code> — Posisi di pasar</span>
+        <span class="note">• <code>strategicInsight</code> — Insight strategis</span>
+        <span class="note">• <code>marketReality{}</code> — Data kondisi pasar</span>
+        <span class="note">• <code>marketingSystem{}</code> — Sistem marketing app</span>
+        <span class="note">• <code>uxProblems[]</code> — Masalah UX yang teridentifikasi</span>
+      </td></tr>
+      <tr><td><span class="fn">createdAt / updatedAt / deletedAt</span></td><td><span class="ftype">Date</span></td><td><span class="kb kb-aud">AUD</span></td><td class="desc-cell">Lihat konvensi audit trail di Overview.</td></tr>
+      <tr><td><span class="fn fk-name">createdBy / updatedBy / deletedBy</span></td><td><span class="ftype ref">→ User</span></td><td><span class="kb kb-aud">AUD</span></td><td class="desc-cell">Audit trail admin yang melakukan operasi CRUD.</td></tr>
+    </tbody>
+  </table>
+  <div class="col-notes">
+    <div class="note-block note-info">
+      <span class="nt">Hierarki Konten</span>
+      Satu App memiliki banyak <strong>Screen</strong> (via Screen.app FK) dan banyak <strong>Component</strong> (via Component.appId FK). Screen-screen diorganisir dalam <strong>Modul</strong> (Screen.modul FK).
+    </div>
+    <div class="note-block note-warn">
+      <span class="nt">Peringatan: field downloads</span>
+      Field <code>downloads</code> bertipe <strong>String</strong> ("50M+"), bukan Number. Ini membuat sorting berdasarkan popularitas download tidak bisa dilakukan secara numerik di database.
+    </div>
+  </div>
+</section>
+
+<!-- SCREENCATEGORY -->
+<section id="ScreenCategory" class="col-section" data-group="content">
+  <div class="col-header">
+    <div class="col-ico-wrap" style="background:rgba(13,45,27,.8);border:1px solid rgba(86,211,100,.2)">🖼️</div>
+    <div class="col-meta">
+      <div class="col-name">ScreenCategory <span class="col-cname">screencategories</span> <span class="col-group-tag" style="background:rgba(86,211,100,.1);color:#56d364">Content</span></div>
+      <div class="col-desc">Kategori khusus untuk Screen (bukan untuk App). Digunakan untuk mengklasifikasikan tipe/flow UI sebuah screen. Contoh: Onboarding, Home, Login, Profile, Checkout, Settings. Terpisah dari Category/Subcategory yang mengklasifikasikan App.</div>
+    </div>
+  </div>
+  <table class="field-table">
+    <thead><tr><th>Field</th><th>Tipe</th><th>Key</th><th>Penjelasan</th></tr></thead>
+    <tbody>
+      <tr><td><span class="fn">_id</span></td><td><span class="ftype">ObjectId</span></td><td><span class="kb kb-pk">PK</span></td><td class="desc-cell">Primary key MongoDB.</td></tr>
+      <tr><td><span class="fn">name</span></td><td><span class="ftype">String</span></td><td><span class="kb kb-uq">UQ</span></td><td class="desc-cell">Nama kategori screen. Contoh: "Onboarding", "Home", "Profile", "Checkout".</td></tr>
+      <tr><td><span class="fn">createdAt / updatedAt / deletedAt</span></td><td><span class="ftype">Date</span></td><td><span class="kb kb-aud">AUD</span></td><td class="desc-cell">Audit timestamp.</td></tr>
+      <tr><td><span class="fn fk-name">createdBy / updatedBy / deletedBy</span></td><td><span class="ftype ref">→ User</span></td><td><span class="kb kb-aud">AUD</span></td><td class="desc-cell">Audit trail user.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- MODUL -->
+<section id="Modul" class="col-section" data-group="content">
+  <div class="col-header">
+    <div class="col-ico-wrap" style="background:rgba(13,45,27,.8);border:1px solid rgba(86,211,100,.2)">📦</div>
+    <div class="col-meta">
+      <div class="col-name">Modul <span class="col-cname">moduls</span> <span class="col-group-tag" style="background:rgba(86,211,100,.1);color:#56d364">Content</span></div>
+      <div class="col-desc">Merepresentasikan satu alur/flow atau section di dalam sebuah App. Contoh: "Authentication Flow", "Dashboard", "Settings", "Checkout". Screen-screen dikelompokkan ke dalam Modul untuk navigasi yang terstruktur.</div>
+    </div>
+  </div>
+  <table class="field-table">
+    <thead><tr><th>Field</th><th>Tipe</th><th>Key</th><th>Penjelasan</th></tr></thead>
+    <tbody>
+      <tr><td><span class="fn">_id</span></td><td><span class="ftype">ObjectId</span></td><td><span class="kb kb-pk">PK</span></td><td class="desc-cell">Primary key MongoDB.</td></tr>
+      <tr><td><span class="fn">name</span></td><td><span class="ftype">String</span></td><td><span class="kb kb-uq">UQ</span></td><td class="desc-cell">Nama modul. Contoh: "Authentication", "Home Flow", "Payment". Harus unik.</td></tr>
+      <tr><td><span class="fn">description</span></td><td><span class="ftype">String</span></td><td>—</td><td class="desc-cell">Deskripsi singkat tentang flow/tujuan modul ini.</td></tr>
+      <tr><td><span class="fn">createdAt / updatedAt / deletedAt</span></td><td><span class="ftype">Date</span></td><td><span class="kb kb-aud">AUD</span></td><td class="desc-cell">Audit timestamp.</td></tr>
+      <tr><td><span class="fn fk-name">createdBy / updatedBy / deletedBy</span></td><td><span class="ftype ref">→ User</span></td><td><span class="kb kb-aud">AUD</span></td><td class="desc-cell">Audit trail user admin yang mengelola modul.</td></tr>
+    </tbody>
+  </table>
+  <div class="col-notes">
+    <div class="note-block note-info">
+      <span class="nt">Catatan</span>
+      Modul tidak memiliki FK langsung ke App — relasi dilakukan dari sisi Screen (<code>Screen.modul</code> dan <code>Screen.app</code>). Artinya satu Modul bisa digunakan lintas App (misal modul "Onboarding" bisa dimiliki banyak app).
+    </div>
+  </div>
+</section>
+
+<!-- SCREEN -->
+<section id="Screen" class="col-section" data-group="content">
+  <div class="col-header">
+    <div class="col-ico-wrap" style="background:rgba(13,45,27,.8);border:1px solid rgba(86,211,100,.2)">🖥️</div>
+    <div class="col-meta">
+      <div class="col-name">Screen <span class="col-cname">screens</span> <span class="col-group-tag" style="background:rgba(86,211,100,.1);color:#56d364">Content</span></div>
+      <div class="col-desc">Entitas individual UI screen — satu gambar screenshot dari sebuah App dalam Modul tertentu. Inilah konten utama yang dilihat dan di-bookmark oleh user. Platform memiliki 20.000+ screen.</div>
+    </div>
+  </div>
+  <table class="field-table">
+    <thead><tr><th>Field</th><th>Tipe</th><th>Key</th><th>Penjelasan</th></tr></thead>
+    <tbody>
+      <tr><td><span class="fn">_id</span></td><td><span class="ftype">ObjectId</span></td><td><span class="kb kb-pk">PK</span></td><td class="desc-cell">Primary key MongoDB. Direferensikan di Bookmark.screens[].screenId.</td></tr>
+      <tr><td><span class="fn fk-name">app</span></td><td><span class="ftype ref">→ App</span></td><td><span class="kb kb-fk">FK</span> <span class="kb kb-req">REQ</span></td><td class="desc-cell">App yang memiliki screen ini. Merujuk ke <strong>App._id</strong>.</td></tr>
+      <tr><td><span class="fn fk-name">modul</span></td><td><span class="ftype ref">→ Modul</span></td><td><span class="kb kb-fk">FK</span></td><td class="desc-cell">Modul (flow/section) tempat screen ini berada. Merujuk ke <strong>Modul._id</strong>.</td></tr>
+      <tr><td><span class="fn fk-name">category</span></td><td><span class="ftype ref">→ ScreenCategory</span></td><td><span class="kb kb-fk">FK</span> <span class="kb kb-req">REQ</span></td><td class="desc-cell">Klasifikasi tipe UI screen ini. Merujuk ke <strong>ScreenCategory._id</strong>. Required — setiap screen harus punya kategori.</td></tr>
+      <tr><td><span class="fn">image</span></td><td><span class="ftype">String</span></td><td><span class="kb kb-req">REQ</span></td><td class="desc-cell">Path file gambar screen yang tersimpan di server. Contoh: <code>/uploads/screen/gojek-home-1.png</code>. Required.</td></tr>
+      <tr><td><span class="fn">name</span></td><td><span class="ftype">String</span></td><td>—</td><td class="desc-cell">Nama deskriptif screen. Contoh: "Home Dashboard", "Login Page".</td></tr>
+      <tr><td><span class="fn">description</span></td><td><span class="ftype">String</span></td><td>—</td><td class="desc-cell">Deskripsi detail isi/fungsi screen. Bisa digunakan untuk AI auto-categorization.</td></tr>
+      <tr><td><span class="fn">originalName</span></td><td><span class="ftype">String</span></td><td>—</td><td class="desc-cell">Nama file asli saat upload. Berguna untuk tracing file original.</td></tr>
+      <tr><td><span class="fn">tags[]</span></td><td><span class="ftype">String[]</span></td><td>—</td><td class="desc-cell">Tag untuk pencarian. Contoh: ["dark-mode", "bottom-nav", "card-ui"].</td></tr>
+      <tr><td><span class="fn">order</span></td><td><span class="ftype">Number</span></td><td>—</td><td class="desc-cell">Urutan tampil screen dalam sebuah Modul. Digunakan untuk sorting tampilan yang berurutan (misal step onboarding).</td></tr>
+      <tr><td><span class="fn">createdAt / updatedAt / deletedAt</span></td><td><span class="ftype">Date</span></td><td><span class="kb kb-aud">AUD</span></td><td class="desc-cell">Audit timestamp.</td></tr>
+      <tr><td><span class="fn fk-name">createdBy / updatedBy / deletedBy</span></td><td><span class="ftype ref">→ User</span></td><td><span class="kb kb-aud">AUD</span></td><td class="desc-cell">Audit trail admin yang upload/edit/hapus screen.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ══════════════════════════════════
+     GROUP: COMPONENT
+═══════════════════════════════════ -->
+
+<!-- COMPONENT -->
+<section id="Component" class="col-section" data-group="component">
+  <div class="col-header">
+    <div class="col-ico-wrap" style="background:rgba(13,47,63,.8);border:1px solid rgba(57,197,207,.2)">🧩</div>
+    <div class="col-meta">
+      <div class="col-name">Component <span class="col-cname">components</span> <span class="col-group-tag" style="background:rgba(57,197,207,.1);color:#39c5cf">Component</span></div>
+      <div class="col-desc">Komponen UI yang terikat ke satu App spesifik. Contoh: tombol, card, bottom navigation milik Tokopedia. Berbeda dengan GlobalComponent yang universal/tidak terikat app.</div>
+    </div>
+  </div>
+  <table class="field-table">
+    <thead><tr><th>Field</th><th>Tipe</th><th>Key</th><th>Penjelasan</th></tr></thead>
+    <tbody>
+      <tr><td><span class="fn">_id</span></td><td><span class="ftype">ObjectId</span></td><td><span class="kb kb-pk">PK</span></td><td class="desc-cell">Primary key MongoDB.</td></tr>
+      <tr><td><span class="fn fk-name">appId</span></td><td><span class="ftype ref">→ App</span></td><td><span class="kb kb-fk">FK</span></td><td class="desc-cell">App yang memiliki komponen ini. Merujuk ke <strong>App._id</strong>.</td></tr>
+      <tr><td><span class="fn">name</span></td><td><span class="ftype">String</span></td><td>—</td><td class="desc-cell">Nama komponen. Contoh: "Primary Button", "Bottom Navigation", "Product Card".</td></tr>
+      <tr><td><span class="fn">category</span></td><td><span class="ftype">String</span></td><td>—</td><td class="desc-cell">
+        Kategori komponen.
+        <span class="warn">⚠ Bertipe plain String, bukan ObjectId FK — tidak ada referential integrity ke collection manapun. Ini inkonsisten dengan pola model lain.</span>
+      </td></tr>
+      <tr><td><span class="fn">screens[]</span></td><td><span class="ftype">String[]</span></td><td>—</td><td class="desc-cell">Array path gambar komponen. Berbeda dengan Screen collection — ini langsung menyimpan path file, bukan referensi ke Screen._id.</td></tr>
+      <tr><td><span class="fn">notes</span></td><td><span class="ftype">String</span></td><td>—</td><td class="desc-cell">Catatan tambahan tentang komponen. Bisa berisi deskripsi desain, usage notes, dll.</td></tr>
+      <tr><td><span class="fn">createdAt / updatedAt / deletedAt</span></td><td><span class="ftype">Date</span></td><td><span class="kb kb-aud">AUD</span></td><td class="desc-cell">Audit timestamp.</td></tr>
+      <tr><td><span class="fn fk-name">createdBy / updatedBy / deletedBy</span></td><td><span class="ftype ref">→ User</span></td><td><span class="kb kb-aud">AUD</span></td><td class="desc-cell">Audit trail user admin.</td></tr>
+    </tbody>
+  </table>
+  <div class="col-notes">
+    <div class="note-block note-warn">
+      <span class="nt">Masalah Desain</span>
+      Field <code>category</code> bertipe String padahal semua model lain menggunakan ObjectId FK. Tidak ada validasi atau relasi ke collection manapun. Perlu direfactor ke FK → <strong>CategoryGlobalComponent</strong> atau buat collection "ComponentCategory" tersendiri.
+    </div>
+  </div>
+</section>
+
+<!-- CATEGORYGLOBALCOMPONENT -->
+<section id="CategoryGlobalComponent" class="col-section" data-group="component">
+  <div class="col-header">
+    <div class="col-ico-wrap" style="background:rgba(13,47,63,.8);border:1px solid rgba(57,197,207,.2)">🗂️</div>
+    <div class="col-meta">
+      <div class="col-name">CategoryGlobalComponent <span class="col-cname">categoryglobalcomponents</span> <span class="col-group-tag" style="background:rgba(57,197,207,.1);color:#39c5cf">Component</span></div>
+      <div class="col-desc">Kategori untuk GlobalComponent (komponen universal). Contoh: "Button", "Navigation", "Card", "Form Input". Analog dengan ScreenCategory tapi untuk komponen global.</div>
+    </div>
+  </div>
+  <table class="field-table">
+    <thead><tr><th>Field</th><th>Tipe</th><th>Key</th><th>Penjelasan</th></tr></thead>
+    <tbody>
+      <tr><td><span class="fn">_id</span></td><td><span class="ftype">ObjectId</span></td><td><span class="kb kb-pk">PK</span></td><td class="desc-cell">Primary key MongoDB.</td></tr>
+      <tr><td><span class="fn">name</span></td><td><span class="ftype">String</span></td><td>—</td><td class="desc-cell">Nama kategori komponen global. Contoh: "Button", "Card", "Navigation Bar".</td></tr>
+      <tr><td><span class="fn">createdAt / updatedAt / deletedAt</span></td><td><span class="ftype">Date</span></td><td><span class="kb kb-aud">AUD</span></td><td class="desc-cell">Audit timestamp.</td></tr>
+      <tr><td><span class="fn fk-name">createdBy / updatedBy / deletedBy</span></td><td><span class="ftype ref">→ User</span></td><td><span class="kb kb-aud">AUD</span></td><td class="desc-cell">Audit trail user admin.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- GLOBALCOMPONENT -->
+<section id="GlobalComponent" class="col-section" data-group="component">
+  <div class="col-header">
+    <div class="col-ico-wrap" style="background:rgba(13,47,63,.8);border:1px solid rgba(57,197,207,.2)">🔧</div>
+    <div class="col-meta">
+      <div class="col-name">GlobalComponent <span class="col-cname">globalcomponents</span> <span class="col-group-tag" style="background:rgba(57,197,207,.1);color:#39c5cf">Component</span></div>
+      <div class="col-desc">Library komponen UI universal yang tidak terikat ke satu App. Berisi pattern desain yang bisa digunakan sebagai referensi lintas app. Contoh: pattern bottom navigation terbaik, card design patterns, dll.</div>
+    </div>
+  </div>
+  <table class="field-table">
+    <thead><tr><th>Field</th><th>Tipe</th><th>Key</th><th>Penjelasan</th></tr></thead>
+    <tbody>
+      <tr><td><span class="fn">_id</span></td><td><span class="ftype">ObjectId</span></td><td><span class="kb kb-pk">PK</span></td><td class="desc-cell">Primary key MongoDB.</td></tr>
+      <tr><td><span class="fn">name</span></td><td><span class="ftype">String</span></td><td>—</td><td class="desc-cell">Nama komponen global. Contoh: "Floating Action Button Pattern", "Dark Mode Card".</td></tr>
+      <tr><td><span class="fn">description</span></td><td><span class="ftype">String</span></td><td>—</td><td class="desc-cell">Deskripsi detail tentang komponen, kapan digunakan, best practice, dll.</td></tr>
+      <tr><td><span class="fn fk-name">category</span></td><td><span class="ftype ref">→ CategoryGlobalComponent</span></td><td><span class="kb kb-fk">FK</span></td><td class="desc-cell">Kategori komponen ini. Merujuk ke <strong>CategoryGlobalComponent._id</strong>.</td></tr>
+      <tr><td><span class="fn">link</span></td><td><span class="ftype">String</span></td><td>—</td><td class="desc-cell">URL referensi eksternal komponen (misal link ke Figma community, Dribbble, dll).</td></tr>
+      <tr><td><span class="fn">tags[]</span></td><td><span class="ftype">String[]</span></td><td>—</td><td class="desc-cell">Tag pencarian. Contoh: ["dark-mode", "minimal", "material-design"].</td></tr>
+      <tr><td><span class="fn">screenshots[]</span></td><td><span class="ftype embed">Embedded[]</span></td><td>—</td><td class="desc-cell">
+        Array embedded object gambar komponen. Setiap item berisi:<br>
+        <span class="note">• <code>fileName</code> — nama file</span>
+        <span class="note">• <code>filePath</code> — path file di server</span>
+      </td></tr>
+      <tr><td><span class="fn">createdAt / updatedAt / deletedAt</span></td><td><span class="ftype">Date</span></td><td><span class="kb kb-aud">AUD</span></td><td class="desc-cell">Audit timestamp.</td></tr>
+      <tr><td><span class="fn fk-name">createdBy / updatedBy / deletedBy</span></td><td><span class="ftype ref">→ User</span></td><td><span class="kb kb-aud">AUD</span></td><td class="desc-cell">Audit trail user admin.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ══════════════════════════════════
+     GROUP: USER
+═══════════════════════════════════ -->
+
+<!-- USER -->
+<section id="User" class="col-section" data-group="user">
+  <div class="col-header">
+    <div class="col-ico-wrap" style="background:rgba(28,58,110,.8);border:1px solid rgba(121,192,255,.2)">👤</div>
+    <div class="col-meta">
+      <div class="col-name">User <span class="col-cname">users</span> <span class="col-group-tag" style="background:rgba(121,192,255,.1);color:#79c0ff">User</span></div>
+      <div class="col-desc">Collection central untuk semua pengguna platform — baik customer (subscriber) maupun administrator. Mendukung login via email/password dan Google (Firebase). Token JWT disimpan langsung di dokumen (stateful auth).</div>
+    </div>
+  </div>
+  <table class="field-table">
+    <thead><tr><th>Field</th><th>Tipe</th><th>Key</th><th>Penjelasan</th></tr></thead>
+    <tbody>
+      <tr><td><span class="fn">_id</span></td><td><span class="ftype">ObjectId</span></td><td><span class="kb kb-pk">PK</span></td><td class="desc-cell">Primary key MongoDB. Direferensikan di hampir semua collection (FK + audit trail).</td></tr>
+      <tr><td><span class="fn">username</span></td><td><span class="ftype">String</span></td><td>—</td><td class="desc-cell">Nama tampilan user. Untuk Google signup, diambil dari <code>name</code> dalam Firebase token, atau fallback ke bagian sebelum @ dari email.</td></tr>
+      <tr><td><span class="fn">email</span></td><td><span class="ftype">String</span></td><td><span class="kb kb-uq">UQ</span> <span class="kb kb-req">REQ</span></td><td class="desc-cell">Email unik user. Digunakan sebagai identifier utama untuk login, forgot password, dan plugin login.</td></tr>
+      <tr><td><span class="fn">userType</span></td><td><span class="ftype enum-t">enum</span></td><td><span class="kb kb-req">REQ</span></td><td class="desc-cell">Tipe akun: <code>"customer"</code> (pengguna biasa) atau <code>"administrator"</code> (admin platform). Digunakan untuk gate admin routes di WebApp dan middleware.</td></tr>
+      <tr><td><span class="fn">password</span></td><td><span class="ftype">String</span></td><td>—</td><td class="desc-cell">Hash bcrypt dari password. <code>null</code> untuk akun yang dibuat via Google OAuth (tidak memiliki password lokal). User Google tidak bisa menggunakan fitur forgot password.</td></tr>
+      <tr><td><span class="fn">token</span></td><td><span class="ftype">String</span></td><td>—</td><td class="desc-cell">
+        JWT token yang sedang aktif untuk sesi web. Disimpan di DB untuk validasi stateful.
+        <span class="note">Setiap login menimpa token lama → hanya 1 sesi web aktif per user.</span>
+        <span class="note">Logout mengosongkan field ini (<code>token: ""</code>).</span>
+      </td></tr>
+      <tr><td><span class="fn">role</span></td><td><span class="ftype">String</span></td><td>—</td><td class="desc-cell">Field tambahan untuk sub-role. Saat ini tidak digunakan secara aktif di logika bisnis — <code>userType</code> yang dipakai untuk auth.</td></tr>
+      <tr><td><span class="fn fk-name">appLikes[]</span></td><td><span class="ftype ref">→ App[]</span></td><td><span class="kb kb-fk">FK</span></td><td class="desc-cell">
+        Array App ID yang di-like user ini.
+        <span class="warn">⚠ Duplikasi data — data yang sama juga ada di collection <strong>AppLike</strong> sebagai junction table. Menyebabkan dua sumber kebenaran yang bisa tidak sinkron.</span>
+      </td></tr>
+      <tr><td><span class="fn">compareAppIds[]</span></td><td><span class="ftype">String[]</span></td><td>—</td><td class="desc-cell">Daftar App ID yang sedang dibandingkan user. Disimpan di DB agar persist lintas session/device. Di-sync dengan Redux compareSlice di WebApp.</td></tr>
+      <tr><td><span class="fn">firebaseUid</span></td><td><span class="ftype">String</span></td><td><span class="kb kb-ix">IX</span></td><td class="desc-cell">UID dari Firebase Authentication. Sparse index — hanya ada untuk akun yang pernah login via Google. Digunakan untuk linking akun email/password yang sudah ada dengan Google OAuth.</td></tr>
+      <tr><td><span class="fn">avatarUrl</span></td><td><span class="ftype">String</span></td><td>—</td><td class="desc-cell">URL foto profil. Untuk akun Google, diambil dari <code>picture</code> di Firebase token. Untuk akun email, bisa diupdate manual.</td></tr>
+      <tr><td><span class="fn">stripeCustomerId</span></td><td><span class="ftype">String</span></td><td><span class="kb kb-ix">IX</span></td><td class="desc-cell">ID customer di Stripe. Dibuat saat user pertama kali melakukan checkout. Sparse index — hanya ada untuk user yang pernah berinteraksi dengan Stripe.</td></tr>
+      <tr><td><span class="fn fk-name">currentSubscriptionId</span></td><td><span class="ftype ref">→ Subscription</span></td><td><span class="kb kb-fk">FK</span></td><td class="desc-cell">Referensi ke subscription aktif user. Merujuk ke <strong>Subscription._id</strong>. Auto-sync via <code>getUserActiveSubscription()</code> helper jika stale.</td></tr>
+      <tr><td><span class="fn">serialKey</span></td><td><span class="ftype">String</span></td><td><span class="kb kb-ix">IX</span></td><td class="desc-cell">Kunci serial untuk Figma plugin auth. Di-generate saat subscription aktif (webhook <code>checkout.session.completed</code>). Dihapus saat subscription cancel. Sparse index.</td></tr>
+      <tr><td><span class="fn">pluginToken</span></td><td><span class="ftype">String</span></td><td>—</td><td class="desc-cell">JWT khusus untuk sesi Figma plugin (terpisah dari <code>token</code> web). Di-generate saat plugin login berhasil. Dihapus saat subscription cancel.</td></tr>
+      <tr><td><span class="fn">lastActiveAt</span></td><td><span class="ftype">Date</span></td><td>—</td><td class="desc-cell">
+        Timestamp aktivitas terakhir user.
+        <span class="warn">⚠ Di-update di setiap authenticated request oleh middleware <code>isAuth()</code> → satu DB write per request → potensi bottleneck pada traffic tinggi.</span>
+      </td></tr>
+      <tr><td><span class="fn">createdAt / updatedAt / deletedAt</span></td><td><span class="ftype">Date</span></td><td><span class="kb kb-aud">AUD</span></td><td class="desc-cell">Audit timestamp. <span class="warn">⚠ Ada bug di model lama: <code>createdAt: { default: new Date() }</code> dievaluasi sekali saat server start, bukan saat insert. Semua user yang dibuat dalam satu uptime server akan punya createdAt yang sama.</span></td></tr>
+    </tbody>
+  </table>
+  <div class="col-notes">
+    <div class="note-block note-warn">
+      <span class="nt">Keamanan: Admin Check</span>
+      Middleware <code>isAuth()</code> tanpa parameter tidak memvalidasi <code>userType</code>. Admin routes yang memanggil <code>isAuth()</code> tanpa <code>'administrator'</code> bisa diakses oleh customer dengan token valid.
+    </div>
+    <div class="note-block note-warn">
+      <span class="nt">Duplikasi Likes</span>
+      Data likes disimpan di dua tempat: <code>User.appLikes[]</code> dan collection <strong>AppLike</strong>. Keduanya harus dijaga sinkron secara manual — ada risiko data tidak konsisten.
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════
+     GROUP: ENGAGEMENT
+═══════════════════════════════════ -->
+
+<!-- APPLIKE -->
+<section id="AppLike" class="col-section" data-group="engagement">
+  <div class="col-header">
+    <div class="col-ico-wrap" style="background:rgba(59,40,0,.8);border:1px solid rgba(227,179,65,.2)">❤️</div>
+    <div class="col-meta">
+      <div class="col-name">AppLike <span class="col-cname">applikes</span> <span class="col-group-tag" style="background:rgba(227,179,65,.1);color:#e3b341">Engagement</span></div>
+      <div class="col-desc">Junction table many-to-many antara User dan App untuk fitur "like". Setiap record merepresentasikan satu user yang me-like satu app. Menggunakan soft delete sehingga unlike tidak benar-benar menghapus record.</div>
+    </div>
+  </div>
+  <table class="field-table">
+    <thead><tr><th>Field</th><th>Tipe</th><th>Key</th><th>Penjelasan</th></tr></thead>
+    <tbody>
+      <tr><td><span class="fn">_id</span></td><td><span class="ftype">ObjectId</span></td><td><span class="kb kb-pk">PK</span></td><td class="desc-cell">Primary key MongoDB.</td></tr>
+      <tr><td><span class="fn fk-name">user</span></td><td><span class="ftype ref">→ User</span></td><td><span class="kb kb-fk">FK</span> <span class="kb kb-req">REQ</span></td><td class="desc-cell">User yang me-like. Merujuk ke <strong>User._id</strong>.</td></tr>
+      <tr><td><span class="fn fk-name">app</span></td><td><span class="ftype ref">→ App</span></td><td><span class="kb kb-fk">FK</span> <span class="kb kb-req">REQ</span></td><td class="desc-cell">App yang di-like. Merujuk ke <strong>App._id</strong>.</td></tr>
+      <tr><td><span class="fn">createdAt / updatedAt / deletedAt</span></td><td><span class="ftype">Date</span></td><td><span class="kb kb-aud">AUD</span></td><td class="desc-cell">Audit timestamp. <code>deletedAt</code> diisi saat unlike.</td></tr>
+    </tbody>
+  </table>
+  <div class="col-notes">
+    <div class="note-block note-info">
+      <span class="nt">Index</span>
+      Compound unique index <code>{user, app, deletedAt}</code> memastikan satu user hanya bisa like satu app sekali saat tidak ter-delete. Penggunaan <code>deletedAt</code> di compound index memungkinkan re-like setelah unlike.
+    </div>
+  </div>
+</section>
+
+<!-- APPVIEW -->
+<section id="AppView" class="col-section" data-group="engagement">
+  <div class="col-header">
+    <div class="col-ico-wrap" style="background:rgba(59,40,0,.8);border:1px solid rgba(227,179,65,.2)">👁️</div>
+    <div class="col-meta">
+      <div class="col-name">AppView <span class="col-cname">appviews</span> <span class="col-group-tag" style="background:rgba(227,179,65,.1);color:#e3b341">Engagement</span></div>
+      <div class="col-desc">Event tracking view/kunjungan ke halaman detail sebuah App. Digunakan untuk menghitung popularitas app dan fitur "Top Apps This Month". Minimal design — hanya menyimpan app dan waktu kunjungan.</div>
+    </div>
+  </div>
+  <table class="field-table">
+    <thead><tr><th>Field</th><th>Tipe</th><th>Key</th><th>Penjelasan</th></tr></thead>
+    <tbody>
+      <tr><td><span class="fn">_id</span></td><td><span class="ftype">ObjectId</span></td><td><span class="kb kb-pk">PK</span></td><td class="desc-cell">Primary key MongoDB.</td></tr>
+      <tr><td><span class="fn fk-name">app</span></td><td><span class="ftype ref">→ App</span></td><td><span class="kb kb-fk">FK</span> <span class="kb kb-req">REQ</span></td><td class="desc-cell">App yang dilihat. Merujuk ke <strong>App._id</strong>. Digunakan dalam aggregation pipeline untuk menghitung view count.</td></tr>
+      <tr><td><span class="fn">createdAt</span></td><td><span class="ftype">Date</span></td><td>—</td><td class="desc-cell">Waktu kunjungan. Digunakan untuk filter "this month" pada fitur Top Apps.</td></tr>
+    </tbody>
+  </table>
+  <div class="col-notes">
+    <div class="note-block note-warn">
+      <span class="nt">Gap Kritis: Tidak Ada userId</span>
+      Collection ini tidak menyimpan <code>userId</code>. Akibatnya:
+      tidak bisa mengetahui siapa yang melihat app, tidak bisa filter view hanya dari user terautentikasi, tidak bisa hitung unique visitors, tidak bisa membuat user journey analytics, dan tidak bisa deduplication (satu user bisa menghasilkan banyak record dalam satu kunjungan).
+    </div>
+  </div>
+</section>
+
+<!-- BOOKMARK -->
+<section id="Bookmark" class="col-section" data-group="engagement">
+  <div class="col-header">
+    <div class="col-ico-wrap" style="background:rgba(59,40,0,.8);border:1px solid rgba(227,179,65,.2)">🔖</div>
+    <div class="col-meta">
+      <div class="col-name">Bookmark <span class="col-cname">bookmarks</span> <span class="col-group-tag" style="background:rgba(227,179,65,.1);color:#e3b341">Engagement</span></div>
+      <div class="col-desc">Koleksi bookmark milik user — mirip "board" di Pinterest. Setiap user bisa membuat beberapa koleksi bernama, dan memasukkan Screen ke dalamnya. Screen disimpan sebagai snapshot denormalized (bukan FK ke Screen collection).</div>
+    </div>
+  </div>
+  <table class="field-table">
+    <thead><tr><th>Field</th><th>Tipe</th><th>Key</th><th>Penjelasan</th></tr></thead>
+    <tbody>
+      <tr><td><span class="fn">_id</span></td><td><span class="ftype">ObjectId</span></td><td><span class="kb kb-pk">PK</span></td><td class="desc-cell">Primary key MongoDB.</td></tr>
+      <tr><td><span class="fn fk-name">user</span></td><td><span class="ftype ref">→ User</span></td><td><span class="kb kb-fk">FK</span> <span class="kb kb-req">REQ</span></td><td class="desc-cell">Pemilik bookmark ini. Merujuk ke <strong>User._id</strong>.</td></tr>
+      <tr><td><span class="fn">name</span></td><td><span class="ftype">String</span></td><td><span class="kb kb-req">REQ</span></td><td class="desc-cell">Nama koleksi bookmark. Contoh: "Inspirasi Dark Mode", "Checkout Flows", "Reference Q1".</td></tr>
+      <tr><td><span class="fn">screens[]</span></td><td><span class="ftype embed">Embedded[]</span></td><td>—</td><td class="desc-cell">
+        Array screen yang disimpan. Setiap item adalah <strong>snapshot denormalized</strong> (bukan FK) sehingga data tetap tersedia meski screen asli dihapus. Field tiap item:
+        <span class="note">• <code>screenId</code> — String ID referensi ke screen asli</span>
+        <span class="note">• <code>image</code> — path gambar (snapshot saat disimpan)</span>
+        <span class="note">• <code>name</code> — nama screen saat disimpan</span>
+        <span class="note">• <code>appId</code> — ID app asal</span>
+        <span class="note">• <code>appName</code> — nama app saat disimpan</span>
+        <span class="note">• <code>moduleId</code> — ID modul asal</span>
+        <span class="note">• <code>moduleName</code> — nama modul saat disimpan</span>
+        <span class="note">• <code>note</code> — catatan personal user untuk screen ini</span>
+        <span class="note">• <code>tags[]</code> — custom tags dari user</span>
+        <span class="note">• <code>savedAt</code> — timestamp saat screen disimpan ke koleksi</span>
+      </td></tr>
+      <tr><td><span class="fn">createdAt / updatedAt / deletedAt</span></td><td><span class="ftype">Date</span></td><td><span class="kb kb-aud">AUD</span></td><td class="desc-cell">Audit timestamp. Soft delete — koleksi yang dihapus masih ada di DB.</td></tr>
+      <tr><td><span class="fn fk-name">createdBy / updatedBy / deletedBy</span></td><td><span class="ftype ref">→ User</span></td><td><span class="kb kb-aud">AUD</span></td><td class="desc-cell">Audit trail (umumnya sama dengan field <code>user</code>).</td></tr>
+    </tbody>
+  </table>
+  <div class="col-notes">
+    <div class="note-block note-ok">
+      <span class="nt">Desain yang Baik: Denormalized Snapshot</span>
+      Menyimpan data screen sebagai snapshot (bukan FK) adalah pilihan yang tepat untuk bookmark. Jika screen asli dihapus oleh admin, bookmark user tidak ikut rusak — data gambar dan nama tetap tersedia.
+    </div>
+    <div class="note-block note-info">
+      <span class="nt">Index</span>
+      Compound index <code>{user, name, deletedAt}</code> untuk memastikan nama koleksi unik per user (sebelum soft-deleted).
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════
+     GROUP: SUBSCRIPTION
+═══════════════════════════════════ -->
+
+<!-- SUBSCRIPTIONPLAN -->
+<section id="SubscriptionPlan" class="col-section" data-group="subscription">
+  <div class="col-header">
+    <div class="col-ico-wrap" style="background:rgba(45,31,82,.8);border:1px solid rgba(210,168,255,.2)">💎</div>
+    <div class="col-meta">
+      <div class="col-name">SubscriptionPlan <span class="col-cname">subscriptionplans</span> <span class="col-group-tag" style="background:rgba(210,168,255,.1);color:#d2a8ff">Subscription</span></div>
+      <div class="col-desc">Master data paket berlangganan yang tersedia. Ter-sync dengan Stripe Products/Prices. Saat ini ada 2 plan: <strong>Pro</strong> dan <strong>Business</strong>.</div>
+    </div>
+  </div>
+  <table class="field-table">
+    <thead><tr><th>Field</th><th>Tipe</th><th>Key</th><th>Penjelasan</th></tr></thead>
+    <tbody>
+      <tr><td><span class="fn">_id</span></td><td><span class="ftype">ObjectId</span></td><td><span class="kb kb-pk">PK</span></td><td class="desc-cell">Primary key MongoDB.</td></tr>
+      <tr><td><span class="fn">name</span></td><td><span class="ftype">String</span></td><td>—</td><td class="desc-cell">Nama plan untuk display. Contoh: "Pro Plan", "Business Plan".</td></tr>
+      <tr><td><span class="fn">slug</span></td><td><span class="ftype enum-t">enum</span></td><td><span class="kb kb-uq">UQ</span></td><td class="desc-cell">Identifier unik plan: <code>"pro"</code> atau <code>"business"</code>. Digunakan sebagai referensi kode di sistem.</td></tr>
+      <tr><td><span class="fn">description</span></td><td><span class="ftype">String</span></td><td>—</td><td class="desc-cell">Deskripsi plan untuk ditampilkan di halaman pricing.</td></tr>
+      <tr><td><span class="fn">price</span></td><td><span class="ftype">Number</span></td><td>—</td><td class="desc-cell">Harga plan dalam satuan terkecil mata uang (cents untuk USD). Contoh: 999 = $9.99.</td></tr>
+      <tr><td><span class="fn">currency</span></td><td><span class="ftype">String</span></td><td>—</td><td class="desc-cell">Kode mata uang ISO. Default: <code>"usd"</code>.</td></tr>
+      <tr><td><span class="fn">interval</span></td><td><span class="ftype enum-t">enum</span></td><td>—</td><td class="desc-cell">Interval billing: <code>"month"</code> atau <code>"year"</code>.</td></tr>
+      <tr><td><span class="fn">stripePriceId</span></td><td><span class="ftype">String</span></td><td><span class="kb kb-uq">UQ</span></td><td class="desc-cell">ID Price dari Stripe dashboard (format: <code>price_xxx</code>). Digunakan saat membuat Stripe Checkout Session.</td></tr>
+      <tr><td><span class="fn">stripeProductId</span></td><td><span class="ftype">String</span></td><td>—</td><td class="desc-cell">ID Product dari Stripe (format: <code>prod_xxx</code>). Referensi ke Stripe Product yang menaungi Price ini.</td></tr>
+      <tr><td><span class="fn">features[]</span></td><td><span class="ftype">String[]</span></td><td>—</td><td class="desc-cell">Daftar fitur yang termasuk dalam plan. Ditampilkan di halaman pricing. Contoh: ["Unlimited downloads", "Figma plugin access"].</td></tr>
+      <tr><td><span class="fn">isActive</span></td><td><span class="ftype">Boolean</span></td><td>—</td><td class="desc-cell">Jika <code>false</code>, plan tidak ditampilkan di halaman pricing dan tidak bisa dipilih untuk checkout baru.</td></tr>
+      <tr><td><span class="fn">deletedAt</span></td><td><span class="ftype">Date | null</span></td><td>—</td><td class="desc-cell">Soft delete timestamp.</td></tr>
+      <tr><td><span class="fn">createdAt / updatedAt</span></td><td><span class="ftype">Date</span></td><td><span class="kb kb-aud">AUD</span></td><td class="desc-cell">Audit timestamp (tanpa deletedBy — admin plan tidak butuh audit trail lengkap).</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- SUBSCRIPTION -->
+<section id="Subscription" class="col-section" data-group="subscription">
+  <div class="col-header">
+    <div class="col-ico-wrap" style="background:rgba(45,31,82,.8);border:1px solid rgba(210,168,255,.2)">📋</div>
+    <div class="col-meta">
+      <div class="col-name">Subscription <span class="col-cname">subscriptions</span> <span class="col-group-tag" style="background:rgba(210,168,255,.1);color:#d2a8ff">Subscription</span></div>
+      <div class="col-desc">Record subscription aktif milik user. Dibuat otomatis via Stripe webhook <code>checkout.session.completed</code>. Status di-sync via webhook events subsequent dari Stripe.</div>
+    </div>
+  </div>
+  <table class="field-table">
+    <thead><tr><th>Field</th><th>Tipe</th><th>Key</th><th>Penjelasan</th></tr></thead>
+    <tbody>
+      <tr><td><span class="fn">_id</span></td><td><span class="ftype">ObjectId</span></td><td><span class="kb kb-pk">PK</span></td><td class="desc-cell">Primary key MongoDB. Direferensikan di User.currentSubscriptionId dan PaymentHistory.subscriptionId.</td></tr>
+      <tr><td><span class="fn fk-name">userId</span></td><td><span class="ftype ref">→ User</span></td><td><span class="kb kb-fk">FK</span> <span class="kb kb-ix">IX</span></td><td class="desc-cell">User pemilik subscription. Merujuk ke <strong>User._id</strong>. Di-index untuk lookup cepat per user.</td></tr>
+      <tr><td><span class="fn fk-name">planId</span></td><td><span class="ftype ref">→ SubscriptionPlan</span></td><td><span class="kb kb-fk">FK</span></td><td class="desc-cell">Plan yang disubscribe. Merujuk ke <strong>SubscriptionPlan._id</strong>.</td></tr>
+      <tr><td><span class="fn">stripeSubscriptionId</span></td><td><span class="ftype">String</span></td><td><span class="kb kb-uq">UQ</span></td><td class="desc-cell">ID subscription dari Stripe (format: <code>sub_xxx</code>). Unique — satu Stripe subscription = satu record.</td></tr>
+      <tr><td><span class="fn">stripeCustomerId</span></td><td><span class="ftype">String</span></td><td><span class="kb kb-ix">IX</span></td><td class="desc-cell">ID customer Stripe yang sama dengan User.stripeCustomerId. Di-index untuk lookup via webhook.</td></tr>
+      <tr><td><span class="fn">status</span></td><td><span class="ftype enum-t">enum</span></td><td>—</td><td class="desc-cell">Status subscription yang di-sync dari Stripe: <code>"active"</code> | <code>"canceled"</code> | <code>"past_due"</code> | <code>"incomplete"</code> | <code>"trialing"</code> | <code>"unpaid"</code>.</td></tr>
+      <tr><td><span class="fn">currentPeriodStart</span></td><td><span class="ftype">Date</span></td><td>—</td><td class="desc-cell">Awal periode billing saat ini. Di-update setiap renewal.</td></tr>
+      <tr><td><span class="fn">currentPeriodEnd</span></td><td><span class="ftype">Date</span></td><td><span class="kb kb-ix">IX</span></td><td class="desc-cell">Akhir periode billing saat ini. Di-index untuk query subscription yang mendekati expired.</td></tr>
+      <tr><td><span class="fn">cancelAtPeriodEnd</span></td><td><span class="ftype">Boolean</span></td><td>—</td><td class="desc-cell"><code>true</code> jika user sudah request cancel tapi masih aktif sampai akhir periode. Status tetap <code>"active"</code> sampai tanggal tersebut.</td></tr>
+      <tr><td><span class="fn">canceledAt</span></td><td><span class="ftype">Date</span></td><td>—</td><td class="desc-cell">Timestamp saat subscription benar-benar dicancel (webhook <code>customer.subscription.deleted</code>).</td></tr>
+      <tr><td><span class="fn">trialStart / trialEnd</span></td><td><span class="ftype">Date</span></td><td>—</td><td class="desc-cell">Periode trial jika ada. <code>null</code> untuk subscription non-trial.</td></tr>
+      <tr><td><span class="fn">deletedAt</span></td><td><span class="ftype">Date | null</span></td><td><span class="kb kb-ix">IX</span></td><td class="desc-cell">Soft delete. Di-index karena digunakan di hampir semua query subscription aktif (<code>deletedAt: null</code>).</td></tr>
+      <tr><td><span class="fn">createdAt / updatedAt</span></td><td><span class="ftype">Date</span></td><td><span class="kb kb-aud">AUD</span></td><td class="desc-cell">Audit timestamp Mongoose.</td></tr>
+    </tbody>
+  </table>
+  <div class="col-notes">
+    <div class="note-block note-info">
+      <span class="nt">Alur Stripe Webhook</span>
+      <strong>checkout.session.completed</strong> → create Subscription + set User.serialKey<br>
+      <strong>customer.subscription.updated</strong> → sync status field<br>
+      <strong>customer.subscription.deleted</strong> → set canceledAt + clear User.serialKey + pluginToken<br>
+      <strong>invoice.paid</strong> → create PaymentHistory (succeeded)<br>
+      <strong>invoice.payment_failed</strong> → create PaymentHistory (failed) + set status past_due
+    </div>
+  </div>
+</section>
+
+<!-- PAYMENTHISTORY -->
+<section id="PaymentHistory" class="col-section" data-group="subscription">
+  <div class="col-header">
+    <div class="col-ico-wrap" style="background:rgba(45,31,82,.8);border:1px solid rgba(210,168,255,.2)">💳</div>
+    <div class="col-meta">
+      <div class="col-name">PaymentHistory <span class="col-cname">paymenthistories</span> <span class="col-group-tag" style="background:rgba(210,168,255,.1);color:#d2a8ff">Subscription</span></div>
+      <div class="col-desc">Riwayat pembayaran dari Stripe. Setiap invoice dari Stripe (baik berhasil maupun gagal) akan membuat satu record di sini. Digunakan untuk riwayat transaksi user.</div>
+    </div>
+  </div>
+  <table class="field-table">
+    <thead><tr><th>Field</th><th>Tipe</th><th>Key</th><th>Penjelasan</th></tr></thead>
+    <tbody>
+      <tr><td><span class="fn">_id</span></td><td><span class="ftype">ObjectId</span></td><td><span class="kb kb-pk">PK</span></td><td class="desc-cell">Primary key MongoDB.</td></tr>
+      <tr><td><span class="fn fk-name">userId</span></td><td><span class="ftype ref">→ User</span></td><td><span class="kb kb-fk">FK</span> <span class="kb kb-ix">IX</span></td><td class="desc-cell">User yang melakukan pembayaran. Merujuk ke <strong>User._id</strong>. Di-index untuk query riwayat per user.</td></tr>
+      <tr><td><span class="fn fk-name">subscriptionId</span></td><td><span class="ftype ref">→ Subscription</span></td><td><span class="kb kb-fk">FK</span></td><td class="desc-cell">Subscription terkait pembayaran ini. Merujuk ke <strong>Subscription._id</strong>.</td></tr>
+      <tr><td><span class="fn">stripeInvoiceId</span></td><td><span class="ftype">String</span></td><td><span class="kb kb-uq">UQ</span></td><td class="desc-cell">ID invoice dari Stripe (format: <code>in_xxx</code>). Unique untuk mencegah duplikasi jika webhook diterima lebih dari sekali (idempotency).</td></tr>
+      <tr><td><span class="fn">stripePaymentIntentId</span></td><td><span class="ftype">String</span></td><td>—</td><td class="desc-cell">ID PaymentIntent dari Stripe (format: <code>pi_xxx</code>). Untuk tracing pembayaran di Stripe dashboard.</td></tr>
+      <tr><td><span class="fn">amount</span></td><td><span class="ftype">Number</span></td><td>—</td><td class="desc-cell">Jumlah yang ditagih dalam satuan terkecil (cents). Contoh: 999 = $9.99 USD.</td></tr>
+      <tr><td><span class="fn">currency</span></td><td><span class="ftype">String</span></td><td>—</td><td class="desc-cell">Kode mata uang. Contoh: <code>"usd"</code>.</td></tr>
+      <tr><td><span class="fn">status</span></td><td><span class="ftype enum-t">enum</span></td><td>—</td><td class="desc-cell">Status pembayaran: <code>"succeeded"</code> | <code>"pending"</code> | <code>"failed"</code>.</td></tr>
+      <tr><td><span class="fn">paymentMethod</span></td><td><span class="ftype">String</span></td><td>—</td><td class="desc-cell">Metode pembayaran yang digunakan. Contoh: <code>"card"</code>.</td></tr>
+      <tr><td><span class="fn">invoiceUrl</span></td><td><span class="ftype">String</span></td><td>—</td><td class="desc-cell">URL invoice Stripe yang bisa diakses user untuk melihat detail tagihan.</td></tr>
+      <tr><td><span class="fn">receiptUrl</span></td><td><span class="ftype">String</span></td><td>—</td><td class="desc-cell">URL receipt (bukti pembayaran) dari Stripe.</td></tr>
+      <tr><td><span class="fn">paidAt</span></td><td><span class="ftype">Date</span></td><td>—</td><td class="desc-cell">Timestamp saat pembayaran berhasil. <code>null</code> untuk pembayaran yang gagal.</td></tr>
+      <tr><td><span class="fn">createdAt / updatedAt</span></td><td><span class="ftype">Date</span></td><td><span class="kb kb-aud">AUD</span></td><td class="desc-cell">Audit timestamp Mongoose.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ══════════════════════════════════
+     GROUP: AUTH
+═══════════════════════════════════ -->
+
+<!-- PASSWORDRESETTOKEN -->
+<section id="PasswordResetToken" class="col-section" data-group="auth">
+  <div class="col-header">
+    <div class="col-ico-wrap" style="background:rgba(39,13,59,.8);border:1px solid rgba(188,140,255,.2)">🔑</div>
+    <div class="col-meta">
+      <div class="col-name">PasswordResetToken <span class="col-cname">passwordresettokens</span> <span class="col-group-tag" style="background:rgba(188,140,255,.1);color:#bc8cff">Auth</span></div>
+      <div class="col-desc">Menyimpan OTP token sementara untuk alur forgot password. Token di-generate secara random (32-byte hex) saat user request reset password, dan dikirim via email sebagai link. TTL: 15 menit. Cooldown: 5 menit antar request.</div>
+    </div>
+  </div>
+  <table class="field-table">
+    <thead><tr><th>Field</th><th>Tipe</th><th>Key</th><th>Penjelasan</th></tr></thead>
+    <tbody>
+      <tr><td><span class="fn">_id</span></td><td><span class="ftype">ObjectId</span></td><td><span class="kb kb-pk">PK</span></td><td class="desc-cell">Primary key MongoDB.</td></tr>
+      <tr><td><span class="fn">email</span></td><td><span class="ftype">String</span></td><td><span class="kb kb-ix">IX</span></td><td class="desc-cell">Email user yang request reset password. Di-index untuk lookup saat cek cooldown (findOne by email) dan saat reset (via otp → email → findOne user).</td></tr>
+      <tr><td><span class="fn">otp</span></td><td><span class="ftype">String</span></td><td><span class="kb kb-uq">UQ</span></td><td class="desc-cell">Token reset password — 32-byte random hex string (64 karakter). Unik secara matematis. Dikirim sebagai query param di URL reset: <code>/reset-password?otp=xxx</code>.</td></tr>
+      <tr><td><span class="fn">expiredAt</span></td><td><span class="ftype">Date</span></td><td>—</td><td class="desc-cell">Waktu kedaluwarsa token. Di-set ke <code>requestedAt + 15 menit</code>. Dicek saat user submit password baru — token yang expired otomatis dihapus.</td></tr>
+      <tr><td><span class="fn">requestedAt</span></td><td><span class="ftype">Date</span></td><td>—</td><td class="desc-cell">Waktu request dikirim. Digunakan untuk enforce cooldown 5 menit — jika request baru datang dalam 5 menit, server return 429 dengan pesan berapa detik lagi user bisa request ulang.</td></tr>
+    </tbody>
+  </table>
+  <div class="col-notes">
+    <div class="note-block note-info">
+      <span class="nt">Alur Forgot Password</span>
+      1. User submit email → cek cooldown 5 menit → generate 32-byte hex OTP<br>
+      2. Simpan di collection ini → kirim email via Nodemailer dengan link reset<br>
+      3. User klik link → submit password baru + OTP → cek valid + belum expired<br>
+      4. Hash password baru dengan bcrypt → simpan ke User → hapus token ini
+    </div>
+    <div class="note-block note-info">
+      <span class="nt">Hanya untuk Email/Password</span>
+      User yang login via Google tidak punya <code>User.password</code> — jika mereka mencoba forgot password, server mengembalikan error: "This account uses Google Sign-In. Please sign in with Google."
+    </div>
+  </div>
+</section>
+
+</main>
+</div>
+
+<button id="btt" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑ Back to top</button>
+
+<script>
+// ── SIDEBAR ACTIVE STATE ────────────────
+const sections = document.querySelectorAll('.col-section[id]');
+const sbLinks  = document.querySelectorAll('#sidebar .sb-item');
+
+const io = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      sbLinks.forEach(l => {
+        l.classList.toggle('active', l.getAttribute('href') === '#' + e.target.id);
+      });
+    }
+  });
+}, { rootMargin: '-60px 0px -70% 0px', threshold: 0 });
+
+sections.forEach(s => io.observe(s));
+
+// ── BACK TO TOP BUTTON ──────────────────
+const btt = document.getElementById('btt');
+const wrap2 = document.documentElement;
+window.addEventListener('scroll', () => {
+  btt.classList.toggle('show', window.scrollY > 300);
+});
+
+// ── SEARCH ──────────────────────────────
+const searchInput = document.getElementById('search');
+
+function escapeRe(s) {
+  return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+function clearHighlights() {
+  document.querySelectorAll('.hl-search').forEach(el => {
+    el.outerHTML = el.textContent;
+  });
+}
+
+function highlightText(node, re) {
+  if (node.nodeType === 3) {
+    const m = node.textContent.match(re);
+    if (m) {
+      const span = document.createElement('span');
+      span.innerHTML = node.textContent.replace(re, '<span class="hl-search">$&</span>');
+      node.parentNode.replaceChild(span, node);
+    }
+  } else if (node.nodeType === 1 && !['SCRIPT','STYLE'].includes(node.tagName)) {
+    Array.from(node.childNodes).forEach(c => highlightText(c, re));
+  }
+}
+
+searchInput.addEventListener('input', function() {
+  clearHighlights();
+  const q = this.value.trim().toLowerCase();
+
+  document.querySelectorAll('.col-section').forEach(sec => {
+    if (!q) { sec.classList.remove('hidden'); return; }
+    const text = sec.textContent.toLowerCase();
+    sec.classList.toggle('hidden', !text.includes(q));
+  });
+
+  if (q.length >= 2) {
+    const re = new RegExp(escapeRe(q), 'gi');
+    document.querySelectorAll('.col-section:not(.hidden)').forEach(sec => {
+      highlightText(sec, re);
+    });
+  }
+
+  // Update sidebar visibility
+  sbLinks.forEach(l => {
+    const href = l.getAttribute('href');
+    if (!href || href === '#overview') return;
+    const sec = document.querySelector(href);
+    l.style.opacity = (!q || (sec && !sec.classList.contains('hidden'))) ? '' : '0.3';
+  });
+});
+
+// ── SIDEBAR SMOOTH SCROLL ───────────────
+sbLinks.forEach(link => {
+  link.addEventListener('click', function(e) {
+    const href = this.getAttribute('href');
+    if (!href || href === '#') return;
+    const target = document.querySelector(href);
+    if (target) {
+      e.preventDefault();
+      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  });
+});
+</script>
+</body>
+</html>

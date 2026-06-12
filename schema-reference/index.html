@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>UIBite — Database Schema Reference</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0d1117;--bg2:#161b22;--bg3:#1c2128;--bg4:#21262d;
+  --bdr:#30363d;--bdr2:#3d444d;
+  --tx:#c9d1d9;--tx2:#8b949e;--tx3:#484f58;
+  --blue:#388bfd;--green:#3fb950;--yellow:#e3b341;
+  --purple:#d2a8ff;--cyan:#39c5cf;
+}
+html,body{
+  height:100%;
+  background:var(--bg);color:var(--tx);
+  font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif;
+}
+body{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  min-height:100vh;padding:32px 20px;
+  background-image:radial-gradient(circle at 20% 30%,rgba(56,139,253,.06) 0%,transparent 50%),
+                   radial-gradient(circle at 80% 70%,rgba(63,185,80,.05) 0%,transparent 50%),
+                   radial-gradient(circle,#21262d 1px,transparent 1px);
+  background-size:auto,auto,22px 22px;
+}
+
+/* ── HEADER ─────────────────────────────── */
+.header{text-align:center;margin-bottom:52px}
+.logo{
+  display:inline-flex;align-items:center;gap:12px;
+  margin-bottom:20px;
+}
+.logo-icon{
+  width:52px;height:52px;background:linear-gradient(135deg,#161b22,#1c2128);
+  border:1.5px solid var(--bdr);border-radius:14px;
+  display:flex;align-items:center;justify-content:center;font-size:26px;
+  box-shadow:0 4px 20px rgba(0,0,0,.4);
+}
+.logo-text{text-align:left}
+.logo-text h1{font-size:22px;font-weight:800;letter-spacing:-.02em}
+.logo-text span{font-size:12px;color:var(--tx2)}
+.tagline{font-size:15px;color:var(--tx2);line-height:1.6;max-width:480px;margin:0 auto}
+.tagline strong{color:var(--tx)}
+
+/* ── STATS ROW ──────────────────────────── */
+.stats-row{
+  display:flex;gap:8px;justify-content:center;flex-wrap:wrap;
+  margin-bottom:48px;
+}
+.stat{
+  background:var(--bg2);border:1px solid var(--bdr);
+  border-radius:20px;padding:5px 14px;
+  font-size:12px;color:var(--tx2);display:flex;align-items:center;gap:6px;
+}
+.stat b{color:var(--tx)}
+.stat .dot{width:6px;height:6px;border-radius:50%;flex-shrink:0}
+
+/* ── CARDS GRID ─────────────────────────── */
+.cards{
+  display:grid;grid-template-columns:repeat(2,1fr);
+  gap:20px;width:100%;max-width:720px;
+}
+
+.card{
+  background:var(--bg2);border:1.5px solid var(--bdr);
+  border-radius:16px;padding:32px 28px;
+  text-decoration:none;color:var(--tx);
+  display:flex;flex-direction:column;gap:0;
+  position:relative;overflow:hidden;
+  transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease;
+  cursor:pointer;
+}
+.card:hover{
+  transform:translateY(-4px);
+  box-shadow:0 16px 40px rgba(0,0,0,.5);
+}
+.card.card-docs:hover  {border-color:var(--blue)}
+.card.card-diagram:hover{border-color:var(--green)}
+
+/* card glow */
+.card::before{
+  content:'';position:absolute;inset:0;border-radius:14px;
+  opacity:0;transition:opacity .18s;pointer-events:none;
+}
+.card.card-docs::before  {background:radial-gradient(ellipse at top left,rgba(56,139,253,.08),transparent 70%)}
+.card.card-diagram::before{background:radial-gradient(ellipse at top left,rgba(63,185,80,.08),transparent 70%)}
+.card:hover::before{opacity:1}
+
+/* card corner accent */
+.card::after{
+  content:'';position:absolute;top:0;left:0;right:0;height:2px;border-radius:14px 14px 0 0;
+  opacity:0;transition:opacity .18s;
+}
+.card.card-docs::after  {background:linear-gradient(90deg,var(--blue),rgba(56,139,253,0));opacity:.6}
+.card.card-diagram::after{background:linear-gradient(90deg,var(--green),rgba(63,185,80,0));opacity:.6}
+
+.card-ico{
+  width:52px;height:52px;border-radius:12px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:26px;margin-bottom:18px;flex-shrink:0;
+}
+.card-docs    .card-ico{background:rgba(56,139,253,.12);border:1px solid rgba(56,139,253,.2)}
+.card-diagram .card-ico{background:rgba(63,185,80,.12);border:1px solid rgba(63,185,80,.2)}
+
+.card-title{font-size:17px;font-weight:700;margin-bottom:8px;display:flex;align-items:center;gap:8px}
+.card-title .badge{
+  font-size:10px;font-weight:600;padding:2px 8px;border-radius:10px;
+  text-transform:uppercase;letter-spacing:.04em;
+}
+.card-docs     .badge{background:rgba(56,139,253,.15);color:var(--blue)}
+.card-diagram  .badge{background:rgba(63,185,80,.15);color:var(--green)}
+
+.card-desc{font-size:13px;color:var(--tx2);line-height:1.65;margin-bottom:22px;flex:1}
+
+/* feature list */
+.card-features{display:flex;flex-direction:column;gap:6px;margin-bottom:24px}
+.feat{display:flex;align-items:flex-start;gap:8px;font-size:12px;color:var(--tx2)}
+.feat-ico{font-size:12px;flex-shrink:0;margin-top:1px}
+
+.card-cta{
+  display:flex;align-items:center;justify-content:space-between;
+  padding-top:18px;border-top:1px solid var(--bdr);
+  font-size:13px;font-weight:600;
+  transition:gap .15s;
+}
+.card-docs    .card-cta{color:var(--blue)}
+.card-diagram .card-cta{color:var(--green)}
+.cta-arrow{font-size:16px;transition:transform .18s}
+.card:hover .cta-arrow{transform:translateX(4px)}
+
+/* ── FOOTER ─────────────────────────────── */
+.footer{
+  margin-top:52px;text-align:center;
+  font-size:11.5px;color:var(--tx3);line-height:1.8;
+}
+.footer a{color:var(--tx2);text-decoration:none}
+.footer a:hover{color:var(--tx)}
+
+/* ── RESPONSIVE ─────────────────────────── */
+@media(max-width:600px){
+  .cards{grid-template-columns:1fr}
+  .logo{flex-direction:column;gap:8px}
+  .logo-text{text-align:center}
+  .header{margin-bottom:36px}
+  .stats-row{margin-bottom:32px}
+}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="logo">
+    <div class="logo-icon">⚡</div>
+    <div class="logo-text">
+      <h1>UIBite</h1>
+      <span>Database Schema Reference</span>
+    </div>
+  </div>
+  <p class="tagline">
+    Dokumentasi lengkap <strong>17 MongoDB collections</strong> yang digunakan di backend UIBite —
+    relasi antar model, field definitions, dan data dictionary.
+  </p>
+</div>
+
+<!-- STATS -->
+<div class="stats-row">
+  <div class="stat"><div class="dot" style="background:#56d364"></div><b>17</b> Collections</div>
+  <div class="stat"><div class="dot" style="background:#388bfd"></div><b>23</b> Relations</div>
+  <div class="stat"><div class="dot" style="background:#e3b341"></div><b>6</b> Groups</div>
+  <div class="stat"><div class="dot" style="background:#d2a8ff"></div>MongoDB · Mongoose</div>
+  <div class="stat"><div class="dot" style="background:#39c5cf"></div>uibite.xyz</div>
+</div>
+
+<!-- CARDS -->
+<div class="cards">
+
+  <!-- SCHEMA DOCS -->
+  <a href="schema-docs.html" class="card card-docs">
+    <div class="card-ico">📋</div>
+    <div class="card-title">
+      Schema Documentation
+      <span class="badge">Docs</span>
+    </div>
+    <p class="card-desc">
+      Penjelasan detail setiap collection, field demi field — tipe data, constraint, fungsi, dan catatan penting.
+    </p>
+    <div class="card-features">
+      <div class="feat"><span class="feat-ico">🏷️</span>Deskripsi lengkap tiap field beserta fungsinya</div>
+      <div class="feat"><span class="feat-ico">⚠️</span>Warning & catatan desain (bug, issue, best practice)</div>
+      <div class="feat"><span class="feat-ico">🔍</span>Search real-time antar field dan collection</div>
+      <div class="feat"><span class="feat-ico">📑</span>Sidebar navigasi cepat per group</div>
+    </div>
+    <div class="card-cta">
+      Buka Schema Docs
+      <span class="cta-arrow">→</span>
+    </div>
+  </a>
+
+  <!-- SCHEMA DIAGRAM -->
+  <a href="schema-diagram.html" class="card card-diagram">
+    <div class="card-ico">🗺️</div>
+    <div class="card-title">
+      ER Diagram
+      <span class="badge">Visual</span>
+    </div>
+    <p class="card-desc">
+      Diagram visual seluruh collection dan relasinya dalam format Entity-Relationship — mirip phpMyAdmin table diagram.
+    </p>
+    <div class="card-features">
+      <div class="feat"><span class="feat-ico">🔗</span>Semua 23 relasi antar collection ditampilkan visual</div>
+      <div class="feat"><span class="feat-ico">✨</span>Hover untuk highlight relasi terkait</div>
+      <div class="feat"><span class="feat-ico">🖱️</span>Drag tabel, zoom, dan pan canvas</div>
+      <div class="feat"><span class="feat-ico">🖱️</span>Right-click untuk info detail per tabel</div>
+    </div>
+    <div class="card-cta">
+      Buka ER Diagram
+      <span class="cta-arrow">→</span>
+    </div>
+  </a>
+
+</div>
+
+<!-- FOOTER -->
+<div class="footer">
+  <div>Backend · Node.js + Express + TypeScript · MongoDB + Mongoose v6 · Stripe · Firebase</div>
+  <div style="margin-top:4px">
+    Generated for <a href="#">uibite.xyz</a> ·
+    <span style="color:var(--tx3)">be.uibite.xyz</span>
+  </div>
+</div>
+
+</body>
+</html>

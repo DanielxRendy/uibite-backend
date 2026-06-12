@@ -1,0 +1,821 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>UIBite — Database Schema Diagram</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;
+  background:#0d1117;color:#c9d1d9;
+  font-family:ui-monospace,'Cascadia Code','SF Mono',Menlo,monospace}
+body{display:flex;flex-direction:column}
+
+/* ── HEADER ─────────────────────────────── */
+#hdr{
+  flex-shrink:0;background:#161b22;border-bottom:1px solid #30363d;
+  padding:10px 20px;display:flex;align-items:center;gap:14px;z-index:200
+}
+#hdr h1{font-size:13.5px;font-weight:700;white-space:nowrap;letter-spacing:.03em}
+#hdr .sub{font-size:11px;color:#8b949e}
+.stats{margin-left:auto;display:flex;gap:18px;font-size:11px;color:#8b949e;white-space:nowrap}
+.stats b{color:#c9d1d9}
+
+/* ── TOOLBAR ────────────────────────────── */
+#tb{
+  flex-shrink:0;background:#1c2128;border-bottom:1px solid #30363d;
+  padding:6px 20px;display:flex;align-items:center;gap:10px;flex-wrap:wrap
+}
+.lgd{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.li{display:flex;align-items:center;gap:5px;font-size:10px;color:#8b949e;cursor:default;white-space:nowrap}
+.ldot{width:10px;height:10px;border-radius:2px;flex-shrink:0}
+.lline{width:22px;height:0;flex-shrink:0}
+.vsep{width:1px;height:16px;background:#30363d;flex-shrink:0}
+#zc{margin-left:auto;display:flex;gap:5px;align-items:center}
+#zc button{
+  background:#21262d;border:1px solid #30363d;color:#c9d1d9;
+  padding:3px 10px;border-radius:4px;cursor:pointer;font-size:12px;font-family:inherit
+}
+#zc button:hover{background:#30363d}
+#zlv{font-size:11px;color:#8b949e;min-width:38px;text-align:center}
+
+/* ── CANVAS ─────────────────────────────── */
+#wrap{
+  flex:1;overflow:auto;position:relative;cursor:grab;
+  background:#0d1117;
+  background-image:radial-gradient(circle,#21262d 1px,transparent 1px);
+  background-size:22px 22px
+}
+#wrap.grabbing{cursor:grabbing}
+#diagram{position:relative;width:1500px;height:1850px;transform-origin:top left}
+#svg-ov{position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+
+/* ── TABLE CARDS ────────────────────────── */
+.tbl{
+  position:absolute;width:230px;background:#161b22;
+  border:1.5px solid #30363d;border-radius:8px;overflow:hidden;
+  box-shadow:0 4px 20px rgba(0,0,0,.5);
+  transition:box-shadow .15s,border-color .15s;
+  z-index:10;user-select:none
+}
+.tbl:hover,.tbl.hl{box-shadow:0 6px 28px rgba(0,0,0,.7);border-color:#58a6ff;z-index:20}
+.tbl.dim{opacity:.3;transition:opacity .2s}
+
+.th{
+  padding:8px 10px;font-size:11px;font-weight:700;letter-spacing:.06em;
+  text-transform:uppercase;display:flex;align-items:center;gap:6px;
+  cursor:move;border-bottom:1px solid rgba(255,255,255,.07)
+}
+.th .ico{font-size:14px;line-height:1;flex-shrink:0}
+.th .cn{flex:1;letter-spacing:.04em}
+.th .gtag{
+  font-size:9px;font-weight:400;opacity:.75;
+  background:rgba(0,0,0,.3);padding:1px 5px;border-radius:3px
+}
+
+.tfields{padding:2px 0 5px}
+.tf{
+  padding:3px 10px;font-size:10.5px;display:flex;align-items:center;gap:5px;
+  border-left:2.5px solid transparent;transition:background .1s;min-height:22px
+}
+.tf:hover{background:rgba(255,255,255,.04)}
+/* key border colors */
+.tf.pk {border-left-color:#e3b341}
+.tf.fk {border-left-color:#388bfd}
+.tf.uq {border-left-color:#3fb950}
+.tf.ix {border-left-color:#39c5cf}
+.tf.aud{border-left-color:#3d444d;opacity:.45}
+
+.fkey{
+  font-size:8.5px;font-weight:700;width:20px;text-align:center;flex-shrink:0;
+  padding:1px 2px;border-radius:2px;letter-spacing:.01em
+}
+.fkey.kpk{background:rgba(227,179,65,.18);color:#e3b341}
+.fkey.kfk{background:rgba(56,139,253,.18);color:#388bfd}
+.fkey.kuq{background:rgba(63,185,80,.18);color:#3fb950}
+.fkey.kix{background:rgba(57,197,207,.18);color:#39c5cf}
+.fkey.kaud{color:#484f58;font-size:8px}
+.fkey.mt  {visibility:hidden}
+
+.fn{flex:1;color:#c9d1d9;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:10.5px}
+.fn.fkn{color:#79c0ff}
+.ft{color:#8b949e;font-size:9.5px;font-style:italic;flex-shrink:0;white-space:nowrap;max-width:88px;overflow:hidden;text-overflow:ellipsis}
+.tdiv{height:1px;background:#30363d;margin:3px 0;opacity:.5}
+
+/* ── SVG LINES ──────────────────────────── */
+.rline{stroke-width:1.5;fill:none;opacity:.55;transition:opacity .2s,stroke-width .2s}
+.rline.hl-line{opacity:1!important;stroke-width:2.5}
+.rline.dim-line{opacity:.06!important}
+.ln-main {stroke:#388bfd}
+.ln-self {stroke:#e3b341;stroke-dasharray:6 3}
+.ln-audit{stroke:#3d444d;stroke-dasharray:3 3}
+
+/* ── TOOLTIP ────────────────────────────── */
+#tip{
+  position:fixed;background:#161b22;border:1px solid #30363d;color:#c9d1d9;
+  font-size:11px;padding:8px 12px;border-radius:7px;pointer-events:none;
+  display:none;z-index:1000;max-width:260px;
+  box-shadow:0 6px 20px rgba(0,0,0,.6);line-height:1.6
+}
+#tip .tn{font-weight:700;color:#79c0ff;margin-bottom:3px;font-size:12px}
+#tip .td{color:#8b949e;font-size:10px}
+#tip .tr{font-size:9.5px;color:#8b949e;margin-top:3px}
+#tip .tr b{color:#c9d1d9}
+</style>
+</head>
+<body>
+
+<div id="hdr">
+  <span style="font-size:20px">⚡</span>
+  <h1>UIBite — Database Schema Diagram</h1>
+  <span class="sub">MongoDB · Mongoose · Express.js Backend</span>
+  <div class="stats">
+    <span>📦 <b>17</b> Collections</span>
+    <span>🔗 <b>23</b> Relations</span>
+    <span>🗄️ <b>MongoDB</b></span>
+    <span style="color:#484f58">uibite.xyz</span>
+    <a href="index.html" style="color:#8b949e;text-decoration:none;font-size:11px;border:1px solid #30363d;padding:2px 10px;border-radius:4px;margin-left:6px">← Home</a>
+    <a href="schema-docs.html" style="color:#8b949e;text-decoration:none;font-size:11px;border:1px solid #30363d;padding:2px 10px;border-radius:4px">↗ Docs</a>
+  </div>
+</div>
+
+<div id="tb">
+  <div class="lgd">
+    <span style="font-size:10px;color:#8b949e;font-weight:600">GROUP:</span>
+    <div class="li"><div class="ldot" style="background:#56d364"></div>Content</div>
+    <div class="li"><div class="ldot" style="background:#79c0ff"></div>User</div>
+    <div class="li"><div class="ldot" style="background:#d2a8ff"></div>Subscription</div>
+    <div class="li"><div class="ldot" style="background:#e3b341"></div>Engagement</div>
+    <div class="li"><div class="ldot" style="background:#39c5cf"></div>Component</div>
+    <div class="li"><div class="ldot" style="background:#bc8cff"></div>Auth</div>
+  </div>
+  <div class="vsep"></div>
+  <div class="lgd">
+    <span style="font-size:10px;color:#8b949e;font-weight:600">KEY:</span>
+    <div class="li"><span class="fkey kpk">PK</span>Primary</div>
+    <div class="li"><span class="fkey kfk">FK</span>Foreign Key</div>
+    <div class="li"><span class="fkey kuq">UQ</span>Unique</div>
+    <div class="li"><span class="fkey kix">IX</span>Index</div>
+    <div class="li"><span class="fkey kaud">AUD</span>Audit</div>
+  </div>
+  <div class="vsep"></div>
+  <div class="lgd">
+    <span style="font-size:10px;color:#8b949e;font-weight:600">LINE:</span>
+    <div class="li"><div class="lline" style="border-top:2px solid #388bfd"></div>FK Relation</div>
+    <div class="li"><div class="lline" style="border-top:2px dashed #e3b341"></div>Self-ref</div>
+    <div class="li"><div class="lline" style="border-top:2px dashed #3d444d"></div>Audit</div>
+  </div>
+  <div class="vsep"></div>
+  <span style="font-size:10px;color:#8b949e">Drag tables · Hover to highlight · Right-click for info · Ctrl+Wheel to zoom</span>
+  <div id="zc">
+    <button onclick="changeZoom(-.1)">−</button>
+    <span id="zlv">100%</span>
+    <button onclick="changeZoom(.1)">+</button>
+    <button onclick="resetZoom()">Reset</button>
+    <button onclick="fitAll()">Fit</button>
+  </div>
+</div>
+
+<div id="wrap">
+  <div id="diagram">
+    <svg id="svg-ov">
+      <defs>
+        <marker id="am" markerWidth="7" markerHeight="5" refX="6" refY="2.5" orient="auto">
+          <polygon points="0 0,7 2.5,0 5" fill="#388bfd" opacity=".75"/>
+        </marker>
+        <marker id="as" markerWidth="7" markerHeight="5" refX="6" refY="2.5" orient="auto">
+          <polygon points="0 0,7 2.5,0 5" fill="#e3b341" opacity=".75"/>
+        </marker>
+        <marker id="aa" markerWidth="7" markerHeight="5" refX="6" refY="2.5" orient="auto">
+          <polygon points="0 0,7 2.5,0 5" fill="#484f58" opacity=".9"/>
+        </marker>
+      </defs>
+    </svg>
+  </div>
+</div>
+
+<div id="tip"></div>
+
+<script>
+// ═══════════════════════════════════════════
+// DATA DEFINITIONS
+// ═══════════════════════════════════════════
+
+// group header bg / text colors
+const GRP = {
+  content:      { bg:'#0d2d1b', fg:'#56d364' },
+  user:         { bg:'#1c3a6e', fg:'#79c0ff' },
+  subscription: { bg:'#2d1f52', fg:'#d2a8ff' },
+  engagement:   { bg:'#3b2800', fg:'#e3b341' },
+  component:    { bg:'#0d2f3f', fg:'#39c5cf' },
+  auth:         { bg:'#270d3b', fg:'#bc8cff' },
+};
+
+// k: 'PK'|'FK'|'UQ'|'IX'|'AUD'
+const TABLES = [
+  // ─── CONTENT ─────────────────────────────
+  { id:'Category', g:'content', ico:'🏷️', desc:'App categories — Finance, Social, Productivity…',
+    x:40, y:50, fields:[
+      { n:'_id',  t:'ObjectId', k:'PK' },
+      { n:'name', t:'String',   k:'UQ', note:'unique' },
+      { n:'createdAt / updatedAt / deletedAt',      t:'Date',     k:'AUD' },
+      { n:'createdBy / updatedBy / deletedBy',      t:'→ User',   k:'AUD' },
+  ]},
+
+  { id:'Subcategory', g:'content', ico:'📂', desc:'Sub-categories linked to a Category.',
+    x:40, y:260, fields:[
+      { n:'_id',        t:'ObjectId', k:'PK' },
+      { n:'name',       t:'String' },
+      { n:'categoryId', t:'ObjectId', k:'FK', fkTo:'Category' },
+      { n:'createdAt / updatedAt / deletedAt',      t:'Date',     k:'AUD' },
+      { n:'createdBy / updatedBy / deletedBy',      t:'→ User',   k:'AUD' },
+  ]},
+
+  { id:'App', g:'content', ico:'📱', desc:'Mobile/web apps in the catalog. Core entity.',
+    x:300, y:50, fields:[
+      { n:'_id',           t:'ObjectId', k:'PK' },
+      { n:'name',          t:'String',   k:'UQ', note:'unique' },
+      { n:'category',      t:'ObjectId', k:'FK', fkTo:'Category' },
+      { n:'subcategory',   t:'ObjectId', k:'FK', fkTo:'Subcategory' },
+      { n:'platform',      t:'String',   note:'iOS|Android|Web' },
+      { n:'iconUrl',       t:'String' },
+      { n:'iconFile',      t:'String',   note:'local path' },
+      { n:'screenshots[]', t:'String[]' },
+      { n:'description',   t:'String' },
+      { n:'downloads',     t:'String' },
+      { n:'rating',        t:'Number',   note:'default 0' },
+      { n:'tags[]',        t:'String[]' },
+      { n:'color',         t:'String' },
+      { n:'company',       t:'String' },
+      { n:'featured',      t:'Boolean' },
+      { n:'trending',      t:'Boolean' },
+      { n:'countries[]',   t:'String[]' },
+      { n:'linkPlayStore', t:'String' },
+      { n:'linkAppStore',  t:'String' },
+      { n:'linkWebsite',   t:'String' },
+      { n:'competitors[]', t:'ObjectId[]', k:'FK', fkTo:'App', note:'self-ref' },
+      { n:'aiInsights{}',  t:'Embedded',   note:'Gemini AI output' },
+      { n:'createdAt / updatedAt / deletedAt',      t:'Date',     k:'AUD' },
+      { n:'createdBy / updatedBy / deletedBy',      t:'→ User',   k:'AUD' },
+  ]},
+
+  { id:'ScreenCategory', g:'content', ico:'🖼️', desc:'Screen categories — Onboarding, Home, Login…',
+    x:575, y:50, fields:[
+      { n:'_id',  t:'ObjectId', k:'PK' },
+      { n:'name', t:'String',   k:'UQ' },
+      { n:'createdAt / updatedAt / deletedAt',      t:'Date',     k:'AUD' },
+      { n:'createdBy / updatedBy / deletedBy',      t:'→ User',   k:'AUD' },
+  ]},
+
+  { id:'Modul', g:'content', ico:'📦', desc:'Module/flow inside an app — Auth, Dashboard, Settings…',
+    x:575, y:252, fields:[
+      { n:'_id',         t:'ObjectId', k:'PK' },
+      { n:'name',        t:'String',   k:'UQ' },
+      { n:'description', t:'String' },
+      { n:'createdAt / updatedAt / deletedAt',      t:'Date',     k:'AUD' },
+      { n:'createdBy / updatedBy / deletedBy',      t:'→ User',   k:'AUD' },
+  ]},
+
+  { id:'Screen', g:'content', ico:'🖥️', desc:'Individual UI screen within an App + Module.',
+    x:575, y:454, fields:[
+      { n:'_id',          t:'ObjectId', k:'PK' },
+      { n:'app',          t:'ObjectId', k:'FK', fkTo:'App' },
+      { n:'modul',        t:'ObjectId', k:'FK', fkTo:'Modul' },
+      { n:'category',     t:'ObjectId', k:'FK', fkTo:'ScreenCategory', note:'required' },
+      { n:'name',         t:'String' },
+      { n:'image',        t:'String',   note:'required — file path' },
+      { n:'description',  t:'String' },
+      { n:'originalName', t:'String' },
+      { n:'tags[]',       t:'String[]' },
+      { n:'order',        t:'Number' },
+      { n:'createdAt / updatedAt / deletedAt',      t:'Date',     k:'AUD' },
+      { n:'createdBy / updatedBy / deletedBy',      t:'→ User',   k:'AUD' },
+  ]},
+
+  // ─── COMPONENT ───────────────────────────
+  { id:'Component', g:'component', ico:'🧩', desc:'UI components scoped to a specific App.',
+    x:40, y:478, fields:[
+      { n:'_id',      t:'ObjectId', k:'PK' },
+      { n:'appId',    t:'ObjectId', k:'FK', fkTo:'App' },
+      { n:'name',     t:'String' },
+      { n:'category', t:'String',   note:'⚠ plain String — no FK' },
+      { n:'screens[]',t:'String[]', note:'image paths' },
+      { n:'notes',    t:'String' },
+      { n:'createdAt / updatedAt / deletedAt',      t:'Date',     k:'AUD' },
+      { n:'createdBy / updatedBy / deletedBy',      t:'→ User',   k:'AUD' },
+  ]},
+
+  { id:'CategoryGlobalComponent', g:'component', ico:'🗂️', desc:'Categories for GlobalComponents.',
+    x:880, y:50, fields:[
+      { n:'_id',  t:'ObjectId', k:'PK' },
+      { n:'name', t:'String' },
+      { n:'createdAt / updatedAt / deletedAt',      t:'Date',     k:'AUD' },
+      { n:'createdBy / updatedBy / deletedBy',      t:'→ User',   k:'AUD' },
+  ]},
+
+  { id:'GlobalComponent', g:'component', ico:'🔧', desc:'UI components not tied to a specific app (universal library).',
+    x:880, y:262, fields:[
+      { n:'_id',           t:'ObjectId', k:'PK' },
+      { n:'name',          t:'String' },
+      { n:'description',   t:'String' },
+      { n:'category',      t:'ObjectId', k:'FK', fkTo:'CategoryGlobalComponent' },
+      { n:'link',          t:'String' },
+      { n:'tags[]',        t:'String[]' },
+      { n:'screenshots[]', t:'Embedded', note:'{fileName, filePath}' },
+      { n:'createdAt / updatedAt / deletedAt',      t:'Date',     k:'AUD' },
+      { n:'createdBy / updatedBy / deletedBy',      t:'→ User',   k:'AUD' },
+  ]},
+
+  // ─── USER ────────────────────────────────
+  { id:'User', g:'user', ico:'👤', desc:'Platform users. customer + administrator. Auth via JWT (stateful) or Firebase.',
+    x:300, y:1040, fields:[
+      { n:'_id',                   t:'ObjectId', k:'PK' },
+      { n:'username',              t:'String' },
+      { n:'email',                 t:'String',   k:'UQ', note:'unique' },
+      { n:'userType',              t:'enum',     note:'customer|administrator' },
+      { n:'password',              t:'String',   note:'bcrypt hash' },
+      { n:'token',                 t:'String',   note:'current JWT — stateful' },
+      { n:'role',                  t:'String' },
+      { n:'appLikes[]',            t:'ObjectId[]', k:'FK', fkTo:'App', note:'⚠ dup of AppLike' },
+      { n:'compareAppIds[]',       t:'String[]',   note:'comparison list' },
+      { n:'firebaseUid',           t:'String',   k:'IX', note:'sparse index' },
+      { n:'avatarUrl',             t:'String' },
+      { n:'stripeCustomerId',      t:'String',   k:'IX', note:'sparse index' },
+      { n:'currentSubscriptionId', t:'ObjectId', k:'FK', fkTo:'Subscription' },
+      { n:'serialKey',             t:'String',   k:'IX', note:'sparse — plugin auth' },
+      { n:'pluginToken',           t:'String',   note:'Figma plugin JWT' },
+      { n:'lastActiveAt',          t:'Date' },
+      { n:'createdAt / updatedAt / deletedAt',      t:'Date',     k:'AUD' },
+      { n:'createdBy / updatedBy / deletedBy',      t:'→ User',   k:'AUD' },
+  ]},
+
+  // ─── ENGAGEMENT ──────────────────────────
+  { id:'AppLike', g:'engagement', ico:'❤️', desc:'User ↔ App like. Compound unique index {user, app, deletedAt}.',
+    x:40, y:740, fields:[
+      { n:'_id',  t:'ObjectId', k:'PK' },
+      { n:'user', t:'ObjectId', k:'FK', fkTo:'User' },
+      { n:'app',  t:'ObjectId', k:'FK', fkTo:'App' },
+      { n:'createdAt / updatedAt / deletedAt',      t:'Date',     k:'AUD' },
+      { n:'INDEX {user,app,deletedAt}',             t:'UNIQUE',   k:'IX' },
+  ]},
+
+  { id:'AppView', g:'engagement', ico:'👁️', desc:'Anonymous app view events. ⚠ No userId — cannot track per-user.',
+    x:40, y:990, fields:[
+      { n:'_id',       t:'ObjectId', k:'PK' },
+      { n:'app',       t:'ObjectId', k:'FK', fkTo:'App' },
+      { n:'createdAt', t:'Date',     note:'⚠ no userId — analytics gap' },
+  ]},
+
+  { id:'Bookmark', g:'engagement', ico:'🔖', desc:'User collections of bookmarked screens. Screens stored as denormalized snapshots.',
+    x:575, y:1250, fields:[
+      { n:'_id',           t:'ObjectId', k:'PK' },
+      { n:'user',          t:'ObjectId', k:'FK', fkTo:'User' },
+      { n:'name',          t:'String' },
+      { n:'screens[]',     t:'Embedded', note:'denormalized snapshot' },
+      { n:'  ↳ screenId',  t:'String' },
+      { n:'  ↳ image',     t:'String' },
+      { n:'  ↳ appId / appName',     t:'String' },
+      { n:'  ↳ note / tags[] / savedAt', t:'mixed' },
+      { n:'createdAt / updatedAt / deletedAt',      t:'Date',     k:'AUD' },
+      { n:'INDEX {user, name, deletedAt}',          t:'',         k:'IX' },
+  ]},
+
+  // ─── SUBSCRIPTION ────────────────────────
+  { id:'SubscriptionPlan', g:'subscription', ico:'💎', desc:'Available subscription plans. Synced with Stripe products.',
+    x:880, y:640, fields:[
+      { n:'_id',             t:'ObjectId', k:'PK' },
+      { n:'name',            t:'String' },
+      { n:'slug',            t:'enum',    k:'UQ', note:'pro | business' },
+      { n:'description',     t:'String' },
+      { n:'price',           t:'Number' },
+      { n:'currency',        t:'String',  note:'usd' },
+      { n:'interval',        t:'enum',    note:'month | year' },
+      { n:'stripePriceId',   t:'String',  k:'UQ' },
+      { n:'stripeProductId', t:'String' },
+      { n:'features[]',      t:'String[]' },
+      { n:'isActive',        t:'Boolean' },
+      { n:'deletedAt',       t:'Date' },
+      { n:'createdAt / updatedAt',    t:'Date',  k:'AUD' },
+  ]},
+
+  { id:'Subscription', g:'subscription', ico:'📋', desc:'Active user subscriptions. Synced via Stripe webhooks.',
+    x:880, y:980, fields:[
+      { n:'_id',                  t:'ObjectId', k:'PK' },
+      { n:'userId',               t:'ObjectId', k:'FK', fkTo:'User', note:'INDEX' },
+      { n:'planId',               t:'ObjectId', k:'FK', fkTo:'SubscriptionPlan' },
+      { n:'stripeSubscriptionId', t:'String',   k:'UQ' },
+      { n:'stripeCustomerId',     t:'String',   k:'IX' },
+      { n:'status',               t:'enum',     note:'active|canceled|past_due|…' },
+      { n:'currentPeriodStart',   t:'Date' },
+      { n:'currentPeriodEnd',     t:'Date',     k:'IX' },
+      { n:'cancelAtPeriodEnd',    t:'Boolean' },
+      { n:'canceledAt',           t:'Date' },
+      { n:'trialStart / trialEnd',t:'Date' },
+      { n:'deletedAt',            t:'Date',     k:'IX' },
+      { n:'createdAt / updatedAt',t:'Date',     k:'AUD' },
+  ]},
+
+  { id:'PaymentHistory', g:'subscription', ico:'💳', desc:'Invoice payment records from Stripe. Appended on each billing event.',
+    x:880, y:1420, fields:[
+      { n:'_id',                   t:'ObjectId', k:'PK' },
+      { n:'userId',                t:'ObjectId', k:'FK', fkTo:'User', note:'INDEX' },
+      { n:'subscriptionId',        t:'ObjectId', k:'FK', fkTo:'Subscription' },
+      { n:'stripeInvoiceId',       t:'String',   k:'UQ' },
+      { n:'stripePaymentIntentId', t:'String' },
+      { n:'amount',                t:'Number' },
+      { n:'currency',              t:'String' },
+      { n:'status',                t:'enum',     note:'succeeded|pending|failed' },
+      { n:'paymentMethod',         t:'String' },
+      { n:'invoiceUrl',            t:'String' },
+      { n:'receiptUrl',            t:'String' },
+      { n:'paidAt',                t:'Date' },
+      { n:'createdAt / updatedAt', t:'Date',     k:'AUD' },
+  ]},
+
+  // ─── AUTH ─────────────────────────────────
+  { id:'PasswordResetToken', g:'auth', ico:'🔑', desc:'OTP tokens for forgot-password flow. TTL: 15 min. Cooldown: 5 min.',
+    x:40, y:1180, fields:[
+      { n:'_id',         t:'ObjectId', k:'PK' },
+      { n:'email',       t:'String',   k:'IX' },
+      { n:'otp',         t:'String',   k:'UQ', note:'32-byte hex' },
+      { n:'expiredAt',   t:'Date',     note:'+15min from requestedAt' },
+      { n:'requestedAt', t:'Date',     note:'5min cooldown enforced' },
+  ]},
+];
+
+// ─── RELATIONSHIPS ──────────────────────────────────────────────
+// type: 'main' | 'self' | 'audit'   card: cardinality
+const RELS = [
+  // Content hierarchy
+  { from:'Subcategory',  ff:'categoryId',           to:'Category',               tf:'_id', type:'main',  card:'N:1', lbl:'belongs to' },
+  { from:'App',          ff:'category',              to:'Category',               tf:'_id', type:'main',  card:'N:1', lbl:'categorized' },
+  { from:'App',          ff:'subcategory',           to:'Subcategory',            tf:'_id', type:'main',  card:'N:1', lbl:'sub-classified' },
+  { from:'App',          ff:'competitors[]',         to:'App',                    tf:'_id', type:'self',  card:'N:N', lbl:'self-reference' },
+  { from:'Screen',       ff:'app',                   to:'App',                    tf:'_id', type:'main',  card:'N:1', lbl:'belongs to' },
+  { from:'Screen',       ff:'modul',                 to:'Modul',                  tf:'_id', type:'main',  card:'N:1', lbl:'belongs to' },
+  { from:'Screen',       ff:'category',              to:'ScreenCategory',         tf:'_id', type:'main',  card:'N:1', lbl:'categorized' },
+  // Component
+  { from:'Component',    ff:'appId',                 to:'App',                    tf:'_id', type:'main',  card:'N:1', lbl:'belongs to' },
+  { from:'GlobalComponent', ff:'category',           to:'CategoryGlobalComponent',tf:'_id', type:'main',  card:'N:1', lbl:'categorized' },
+  // Engagement
+  { from:'AppLike',      ff:'user',                  to:'User',                   tf:'_id', type:'main',  card:'N:1', lbl:'liked by' },
+  { from:'AppLike',      ff:'app',                   to:'App',                    tf:'_id', type:'main',  card:'N:1', lbl:'likes app' },
+  { from:'AppView',      ff:'app',                   to:'App',                    tf:'_id', type:'main',  card:'N:1', lbl:'view of' },
+  { from:'Bookmark',     ff:'user',                  to:'User',                   tf:'_id', type:'main',  card:'N:1', lbl:'owned by' },
+  // User ↔ Subscription
+  { from:'User',         ff:'currentSubscriptionId', to:'Subscription',           tf:'_id', type:'main',  card:'1:1', lbl:'current sub' },
+  { from:'User',         ff:'appLikes[]',            to:'App',                    tf:'_id', type:'main',  card:'N:N', lbl:'⚠ dup AppLike' },
+  { from:'Subscription', ff:'userId',                to:'User',                   tf:'_id', type:'main',  card:'N:1', lbl:'owned by' },
+  { from:'Subscription', ff:'planId',                to:'SubscriptionPlan',       tf:'_id', type:'main',  card:'N:1', lbl:'uses plan' },
+  { from:'PaymentHistory',ff:'userId',               to:'User',                   tf:'_id', type:'main',  card:'N:1', lbl:'paid by' },
+  { from:'PaymentHistory',ff:'subscriptionId',       to:'Subscription',           tf:'_id', type:'main',  card:'N:1', lbl:'for subscription' },
+  // Audit (dashed gray — showing representative ones)
+  { from:'App',          ff:'createdBy / updatedBy / deletedBy', to:'User', tf:'_id', type:'audit', card:'N:1', lbl:'audit trail' },
+  { from:'Screen',       ff:'createdBy / updatedBy / deletedBy', to:'User', tf:'_id', type:'audit', card:'N:1', lbl:'audit trail' },
+  { from:'Category',     ff:'createdBy / updatedBy / deletedBy', to:'User', tf:'_id', type:'audit', card:'N:1', lbl:'audit trail' },
+  { from:'Bookmark',     ff:'createdBy / updatedBy / deletedBy', to:'User', tf:'_id', type:'audit', card:'N:1', lbl:'audit trail' },
+];
+
+// ═══════════════════════════════════════════
+// RENDER TABLES
+// ═══════════════════════════════════════════
+
+const diagram = document.getElementById('diagram');
+const svgEl   = document.getElementById('svg-ov');
+const positions = {};  // tableId → {x,y}
+let zoomLevel = 1;
+
+TABLES.forEach(tbl => {
+  positions[tbl.id] = { x: tbl.x, y: tbl.y };
+  const grp = GRP[tbl.g] || GRP.content;
+
+  const card = document.createElement('div');
+  card.className = 'tbl';
+  card.id = 'T_' + tbl.id;
+  card.style.left = tbl.x + 'px';
+  card.style.top  = tbl.y + 'px';
+
+  // Header
+  const hdr = document.createElement('div');
+  hdr.className = 'th';
+  hdr.style.background = grp.bg;
+  hdr.style.color = grp.fg;
+  hdr.innerHTML =
+    `<span class="ico">${tbl.ico}</span>` +
+    `<span class="cn">${tbl.id}</span>` +
+    `<span class="gtag">${tbl.g}</span>`;
+  card.appendChild(hdr);
+
+  // Fields
+  const fwrap = document.createElement('div');
+  fwrap.className = 'tfields';
+
+  tbl.fields.forEach(f => {
+    // divider for empty-name rows
+    if (!f.n) {
+      const d = document.createElement('div');
+      d.className = 'tdiv';
+      fwrap.appendChild(d);
+      return;
+    }
+
+    const row = document.createElement('div');
+    const cls = f.k ? f.k.toLowerCase() : '';
+    row.className = 'tf' + (cls ? ' ' + cls : '');
+    row.dataset.field = f.n;
+
+    // Key badge
+    let badge = '';
+    if      (f.k === 'PK')  badge = '<span class="fkey kpk">PK</span>';
+    else if (f.k === 'FK')  badge = '<span class="fkey kfk">FK</span>';
+    else if (f.k === 'UQ')  badge = '<span class="fkey kuq">UQ</span>';
+    else if (f.k === 'IX')  badge = '<span class="fkey kix">IX</span>';
+    else if (f.k === 'AUD') badge = '<span class="fkey kaud">AUD</span>';
+    else                    badge = '<span class="fkey mt">·</span>';
+
+    const isFk = (f.k === 'FK');
+    const noteStr = f.note ? ` title="${f.note}"` : '';
+    row.innerHTML =
+      badge +
+      `<span class="fn${isFk ? ' fkn' : ''}"${noteStr}>${f.n}</span>` +
+      `<span class="ft">${f.t || ''}</span>`;
+
+    fwrap.appendChild(row);
+  });
+
+  card.appendChild(fwrap);
+  diagram.appendChild(card);
+
+  // Drag
+  makeDraggable(card, hdr, tbl.id);
+  // Hover highlight
+  card.addEventListener('mouseenter', () => hlTable(tbl.id));
+  card.addEventListener('mouseleave', clearHL);
+});
+
+// ═══════════════════════════════════════════
+// LINE DRAWING
+// ═══════════════════════════════════════════
+
+function getTableEl(id) { return document.getElementById('T_' + id); }
+
+function tableRect(id) {
+  const el = getTableEl(id);
+  if (!el) return null;
+  return {
+    x: parseInt(el.style.left),
+    y: parseInt(el.style.top),
+    w: el.offsetWidth,
+    h: el.offsetHeight,
+  };
+}
+
+// Y coordinate (in diagram-space) of a specific field within a table
+function fieldCenterY(tableId, fieldName) {
+  const el = getTableEl(tableId);
+  if (!el) return null;
+  const rows = el.querySelectorAll('.tf[data-field]');
+  const tblTop = parseInt(el.style.top);
+  for (const r of rows) {
+    if (r.dataset.field === fieldName) {
+      // r.offsetTop is relative to .tbl (the first positioned ancestor)
+      return tblTop + r.offsetTop + r.offsetHeight / 2;
+    }
+  }
+  return null;
+}
+
+// Y of first field in a table (usually _id / PK)
+function tablePkY(id) {
+  const el = getTableEl(id);
+  if (!el) return tableRect(id).y + el.querySelector('.th').offsetHeight + 13;
+  const firstField = el.querySelector('.tf[data-field]');
+  if (!firstField) return tableRect(id).y + 30;
+  return parseInt(el.style.top) + firstField.offsetTop + firstField.offsetHeight / 2;
+}
+
+function drawLines() {
+  svgEl.querySelectorAll('path.rline').forEach(p => p.remove());
+
+  RELS.forEach((rel, i) => {
+    const fr = tableRect(rel.from);
+    const tr = tableRect(rel.to);
+    if (!fr || !tr) return;
+
+    // Source Y: the FK field row center
+    let sy = fieldCenterY(rel.from, rel.ff);
+    if (sy === null) sy = fr.y + fr.h / 2;
+
+    // Target Y: the _id (PK) row center
+    let ty = tablePkY(rel.to);
+
+    const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    path.setAttribute('class', `rline ln-${rel.type}`);
+    path.setAttribute('data-rel', i);
+
+    const markerMap = { main:'url(#am)', self:'url(#as)', audit:'url(#aa)' };
+    path.setAttribute('marker-end', markerMap[rel.type] || 'url(#am)');
+
+    if (rel.type === 'self') {
+      // Loop on the right side of the card
+      const rx = fr.x + fr.w;
+      const ly1 = fr.y + fr.h * 0.52;
+      const ly2 = fr.y + fr.h * 0.68;
+      path.setAttribute('d', `M ${rx},${ly1} C ${rx+75},${ly1} ${rx+75},${ly2} ${rx},${ly2}`);
+    } else {
+      // Determine connection sides
+      let sx, dx, cp;
+
+      // Tables overlap horizontally — route out to the side
+      const noOverlap = (fr.x + fr.w + 8 < tr.x) || (tr.x + tr.w + 8 < fr.x);
+
+      if (noOverlap) {
+        if (fr.x + fr.w < tr.x) {
+          sx = fr.x + fr.w; dx = tr.x;
+        } else {
+          sx = fr.x; dx = tr.x + tr.w;
+        }
+        cp = Math.abs(dx - sx) * 0.45 + 20;
+        const signX = dx > sx ? 1 : -1;
+        path.setAttribute('d',
+          `M ${sx},${sy} C ${sx + signX*cp},${sy} ${dx - signX*cp},${ty} ${dx},${ty}`);
+      } else {
+        // Route around via right edge
+        const rightEdge = Math.max(fr.x + fr.w, tr.x + tr.w) + 40;
+        path.setAttribute('d',
+          `M ${fr.x + fr.w},${sy} C ${rightEdge},${sy} ${rightEdge},${ty} ${tr.x + tr.w},${ty}`);
+      }
+    }
+
+    // SVG title tooltip
+    const ttl = document.createElementNS('http://www.w3.org/2000/svg', 'title');
+    ttl.textContent = `${rel.from}.${rel.ff}  →  ${rel.to}.${rel.tf}   [${rel.card}]  ${rel.lbl}`;
+    path.appendChild(ttl);
+
+    svgEl.appendChild(path);
+  });
+}
+
+// ═══════════════════════════════════════════
+// HIGHLIGHT
+// ═══════════════════════════════════════════
+
+function hlTable(id) {
+  const related = new Set([id]);
+  RELS.forEach(r => {
+    if (r.from === id) related.add(r.to);
+    if (r.to   === id) related.add(r.from);
+  });
+  TABLES.forEach(t => {
+    const el = getTableEl(t.id);
+    if (related.has(t.id)) {
+      el.classList.add('hl'); el.classList.remove('dim');
+    } else {
+      el.classList.add('dim'); el.classList.remove('hl');
+    }
+  });
+  svgEl.querySelectorAll('.rline').forEach(p => {
+    const r = RELS[parseInt(p.dataset.rel)];
+    if (!r) return;
+    if (r.from === id || r.to === id) {
+      p.classList.add('hl-line'); p.classList.remove('dim-line');
+    } else {
+      p.classList.add('dim-line'); p.classList.remove('hl-line');
+    }
+  });
+}
+
+function clearHL() {
+  TABLES.forEach(t => {
+    const el = getTableEl(t.id);
+    el.classList.remove('hl', 'dim');
+  });
+  svgEl.querySelectorAll('.rline').forEach(p => p.classList.remove('hl-line', 'dim-line'));
+}
+
+// ═══════════════════════════════════════════
+// DRAG
+// ═══════════════════════════════════════════
+
+function makeDraggable(card, handle, tableId) {
+  let dragging = false, sm = {x:0,y:0}, sp = {x:0,y:0};
+
+  handle.addEventListener('mousedown', e => {
+    if (e.button !== 0) return;
+    dragging = true;
+    sm = { x: e.clientX, y: e.clientY };
+    sp = { x: positions[tableId].x, y: positions[tableId].y };
+    e.preventDefault();
+    e.stopPropagation();
+  });
+  document.addEventListener('mousemove', e => {
+    if (!dragging) return;
+    const nx = Math.max(0, sp.x + (e.clientX - sm.x) / zoomLevel);
+    const ny = Math.max(0, sp.y + (e.clientY - sm.y) / zoomLevel);
+    positions[tableId] = { x: nx, y: ny };
+    card.style.left = nx + 'px';
+    card.style.top  = ny + 'px';
+    drawLines();
+  });
+  document.addEventListener('mouseup', () => { dragging = false; });
+}
+
+// ═══════════════════════════════════════════
+// PAN CANVAS
+// ═══════════════════════════════════════════
+
+const wrap = document.getElementById('wrap');
+let panning = false, panOrigin = {x:0, y:0};
+
+wrap.addEventListener('mousedown', e => {
+  if (e.target !== wrap && e.target.id !== 'diagram' && e.target.id !== 'svg-ov') return;
+  panning = true;
+  panOrigin = { x: e.clientX + wrap.scrollLeft, y: e.clientY + wrap.scrollTop };
+  wrap.classList.add('grabbing');
+});
+document.addEventListener('mousemove', e => {
+  if (!panning) return;
+  wrap.scrollLeft = panOrigin.x - e.clientX;
+  wrap.scrollTop  = panOrigin.y - e.clientY;
+});
+document.addEventListener('mouseup', () => { panning = false; wrap.classList.remove('grabbing'); });
+
+// ═══════════════════════════════════════════
+// ZOOM
+// ═══════════════════════════════════════════
+
+function applyZoom() {
+  diagram.style.transform = `scale(${zoomLevel})`;
+  document.getElementById('zlv').textContent = Math.round(zoomLevel * 100) + '%';
+}
+function changeZoom(d) {
+  zoomLevel = Math.min(2, Math.max(0.25, zoomLevel + d));
+  applyZoom();
+}
+function resetZoom() {
+  zoomLevel = 1; wrap.scrollLeft = 0; wrap.scrollTop = 0; applyZoom();
+}
+function fitAll() {
+  zoomLevel = 0.55; wrap.scrollLeft = 0; wrap.scrollTop = 0; applyZoom();
+}
+wrap.addEventListener('wheel', e => {
+  if (!e.ctrlKey && !e.metaKey) return;
+  e.preventDefault();
+  changeZoom(e.deltaY < 0 ? 0.1 : -0.1);
+}, { passive: false });
+
+// ═══════════════════════════════════════════
+// RIGHT-CLICK INFO TOOLTIP
+// ═══════════════════════════════════════════
+
+const tipEl = document.getElementById('tip');
+
+document.addEventListener('contextmenu', e => {
+  const card = e.target.closest('.tbl');
+  if (!card) { tipEl.style.display = 'none'; return; }
+  e.preventDefault();
+  const id = card.id.replace('T_', '');
+  const tbl = TABLES.find(t => t.id === id);
+  if (!tbl) return;
+
+  const rels = RELS.filter(r => r.from === id || r.to === id);
+  const fkCount = tbl.fields.filter(f => f.k === 'FK').length;
+
+  const relLines = rels.map(r => {
+    const isFrom = r.from === id;
+    const col  = isFrom ? '#79c0ff' : '#56d364';
+    const side = isFrom
+      ? `<span style="color:${col}">${r.ff}</span> → <span style="color:#56d364">${r.to}</span>`
+      : `<span style="color:#e3b341">${r.from}</span> → <span style="color:${col}">this._id</span>`;
+    return `<div style="padding:2px 0;border-top:1px solid #21262d;margin-top:2px">
+      ${side} <span style="color:#484f58">[${r.card}]</span>
+      <span style="color:#3d444d;font-size:9px"> ${r.lbl}</span>
+    </div>`;
+  }).join('');
+
+  tipEl.innerHTML =
+    `<div class="tn">${tbl.ico} ${tbl.id}</div>` +
+    `<div class="td">${tbl.desc}</div>` +
+    `<div class="tr" style="margin-top:6px">
+      <b>${tbl.fields.length}</b> fields · <b>${fkCount}</b> FK · <b>${rels.length}</b> relations
+    </div>` +
+    (rels.length ? `<div style="margin-top:5px;font-size:9.5px">${relLines}</div>` : '');
+
+  tipEl.style.left = Math.min(e.clientX + 12, window.innerWidth - 280) + 'px';
+  tipEl.style.top  = Math.min(e.clientY + 12, window.innerHeight - 200) + 'px';
+  tipEl.style.display = 'block';
+});
+document.addEventListener('click', () => { tipEl.style.display = 'none'; });
+
+// ═══════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════
+
+// Wait for layout, then draw lines
+setTimeout(drawLines, 120);
+
+// Also redraw on window resize
+window.addEventListener('resize', drawLines);
+</script>
+</body>
+</html>
