@@ -195,9 +195,26 @@ const Download = async (req: Request, res: Response, next: NextFunction) => {
   }
 };
 
+const GetAiAnalysis = async (id: string, res: Response, next: NextFunction) => {
+  try {
+    const screen = await Screen.findOne({ _id: id, deletedAt: null })
+      .select("aiAnalysis")
+      .lean();
+
+    if (!screen) {
+      return sendResponse(res, 404, false, null, ERR_NOT_FOUND(MODULE_NAME.SCREEN));
+    }
+
+    return sendResponse(res, 200, true, screen.aiAnalysis ?? null, "AI analysis fetched");
+  } catch (e) {
+    next(e);
+  }
+};
+
 const ScreenUsecase = {
   GetById,
   GetList,
   Download,
+  GetAiAnalysis,
 };
 export default ScreenUsecase;

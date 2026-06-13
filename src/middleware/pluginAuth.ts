@@ -23,7 +23,7 @@ export const isPluginAuth = async (
 
   let user;
   try {
-    user = await User.findOne({ pluginToken: token });
+    user = await User.findOne({ pluginToken: token }).select("_id");
     if (!user) {
       return res.status(401).send({
         success: false,
@@ -64,8 +64,7 @@ export const isPluginAuth = async (
     });
   }
 
-  user.lastActiveAt = new Date();
-  await user.save();
+  await User.updateOne({ _id: user._id }, { $set: { lastActiveAt: new Date() } });
 
   return next();
 };

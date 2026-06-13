@@ -163,12 +163,25 @@ const GetList = async (req: Request, res: Response, next: NextFunction) => {
   }
 };
 
+const CompareApp = async (req: Request, res: Response, next: NextFunction) => {
+  try {
+    const { appId } = req.params;
+    if (!appId) {
+      return sendResponse(res, 400, false, null, ERR_NOT_FOUND(MODULE_NAME.APP));
+    }
+    await AppUsecase.CompareApp(appId, res, next);
+  } catch (e) {
+    next(e);
+  }
+};
+
 const AppController = {
   Create,
   Update,
   Delete,
   GetById,
   GetList,
+  CompareApp,
 };
 
 export default AppController;

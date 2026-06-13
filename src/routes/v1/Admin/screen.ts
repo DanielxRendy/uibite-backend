@@ -52,4 +52,10 @@ ScreenRouter.put(
 
 ScreenRouter.get("/get-list", asyncErrorHandler(ScreenController.GetList));
 
+ScreenRouter.post(
+  "/analyze/:screenId",
+  asyncErrorHandler(isAuth()),
+  asyncErrorHandler(ScreenController.AnalyzeScreen)
+);
+
 export default ScreenRouter;

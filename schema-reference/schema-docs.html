@@ -229,7 +229,7 @@ body{
   <div>
     <h1>UIBite — Schema Documentation</h1>
   </div>
-  <span class="nav-sub">17 Collections · MongoDB · Mongoose</span>
+  <span class="nav-sub">17 Collections · 24 Relations · MongoDB · Mongoose</span>
   <a class="nav-link" href="index.html" style="margin-left:12px">← Home</a>
   <a class="nav-link" href="schema-diagram.html" style="margin-left:8px">↗ ER Diagram</a>
   <div id="search-wrap">
@@ -248,10 +248,10 @@ body{
     <div class="sb-group-label" style="color:#56d364">Content</div>
     <a class="sb-item" href="#Category"><span class="sb-ico">🏷️</span>Category<span class="sb-cnt">5</span></a>
     <a class="sb-item" href="#Subcategory"><span class="sb-ico">📂</span>Subcategory<span class="sb-cnt">5</span></a>
-    <a class="sb-item" href="#App"><span class="sb-ico">📱</span>App<span class="sb-cnt">23</span></a>
+    <a class="sb-item" href="#App"><span class="sb-ico">📱</span>App<span class="sb-cnt">24</span></a>
     <a class="sb-item" href="#ScreenCategory"><span class="sb-ico">🖼️</span>ScreenCategory<span class="sb-cnt">5</span></a>
-    <a class="sb-item" href="#Modul"><span class="sb-ico">📦</span>Modul<span class="sb-cnt">5</span></a>
-    <a class="sb-item" href="#Screen"><span class="sb-ico">🖥️</span>Screen<span class="sb-cnt">12</span></a>
+    <a class="sb-item" href="#Modul"><span class="sb-ico">📦</span>Modul<span class="sb-cnt">6</span></a>
+    <a class="sb-item" href="#Screen"><span class="sb-ico">🖥️</span>Screen<span class="sb-cnt">14</span></a>
   </div>
 
   <div class="sb-group">
@@ -269,7 +269,7 @@ body{
   <div class="sb-group">
     <div class="sb-group-label" style="color:#e3b341">Engagement</div>
     <a class="sb-item" href="#AppLike"><span class="sb-ico">❤️</span>AppLike<span class="sb-cnt">5</span></a>
-    <a class="sb-item" href="#AppView"><span class="sb-ico">👁️</span>AppView<span class="sb-cnt">3</span></a>
+    <a class="sb-item" href="#AppView"><span class="sb-ico">👁️</span>AppView<span class="sb-cnt">4</span></a>
     <a class="sb-item" href="#Bookmark"><span class="sb-ico">🔖</span>Bookmark<span class="sb-cnt">11</span></a>
   </div>
 
@@ -409,6 +409,18 @@ body{
         <span class="note">• <code>marketingSystem{}</code> — Sistem marketing app</span>
         <span class="note">• <code>uxProblems[]</code> — Masalah UX yang teridentifikasi</span>
       </td></tr>
+      <tr><td><span class="fn">aiComparison{}</span></td><td><span class="ftype embed">Embedded</span></td><td>—</td><td class="desc-cell">
+        Hasil analisis kompetitor oleh Gemini AI (Step 3b — Competitor Comparison). Field-field di dalamnya:<br>
+        <span class="note">• <code>verdict</code> — Kesimpulan posisi app vs kompetitor</span>
+        <span class="note">• <code>marketPosition</code> — Posisi di pasar</span>
+        <span class="note">• <code>uniqueDifferentiators[]</code> — Pembeda unik vs kompetitor</span>
+        <span class="note">• <code>competitiveAdvantages[]</code> — Keunggulan kompetitif</span>
+        <span class="note">• <code>competitiveWeaknesses[]</code> — Kelemahan vs kompetitor</span>
+        <span class="note">• <code>opportunities[]</code> — Peluang pasar</span>
+        <span class="note">• <code>threats[]</code> — Ancaman dari kompetitor</span>
+        <span class="note">• <code>competitorInsights[]</code> — Array: {name, advantage, weakness} per kompetitor</span>
+        <span class="note">• <code>generatedAt</code> — Timestamp saat AI analysis di-generate</span>
+      </td></tr>
       <tr><td><span class="fn">createdAt / updatedAt / deletedAt</span></td><td><span class="ftype">Date</span></td><td><span class="kb kb-aud">AUD</span></td><td class="desc-cell">Lihat konvensi audit trail di Overview.</td></tr>
       <tr><td><span class="fn fk-name">createdBy / updatedBy / deletedBy</span></td><td><span class="ftype ref">→ User</span></td><td><span class="kb kb-aud">AUD</span></td><td class="desc-cell">Audit trail admin yang melakukan operasi CRUD.</td></tr>
     </tbody>
@@ -421,6 +433,13 @@ body{
     <div class="note-block note-warn">
       <span class="nt">Peringatan: field downloads</span>
       Field <code>downloads</code> bertipe <strong>String</strong> ("50M+"), bukan Number. Ini membuat sorting berdasarkan popularitas download tidak bisa dilakukan secara numerik di database.
+    </div>
+    <div class="note-block note-ok">
+      <span class="nt">Indexes Ditambahkan</span>
+      <code>{ deletedAt: 1, createdAt: -1 }</code> — compound index untuk query list apps (soft-delete + sort terbaru).<br>
+      <code>{ category: 1, deletedAt: 1 }</code> — compound index untuk filter by category.<br>
+      <code>{ subcategory: 1, deletedAt: 1 }</code> — compound index untuk filter by subcategory.<br>
+      <strong>Text Index</strong> pada <code>name</code> (weight 10), <code>company</code> (5), <code>tags</code> (3), <code>description</code> (2) — menggantikan regex search yang sebelumnya full collection scan.
     </div>
   </div>
 </section>
@@ -460,6 +479,10 @@ body{
       <tr><td><span class="fn">_id</span></td><td><span class="ftype">ObjectId</span></td><td><span class="kb kb-pk">PK</span></td><td class="desc-cell">Primary key MongoDB.</td></tr>
       <tr><td><span class="fn">name</span></td><td><span class="ftype">String</span></td><td><span class="kb kb-uq">UQ</span></td><td class="desc-cell">Nama modul. Contoh: "Authentication", "Home Flow", "Payment". Harus unik.</td></tr>
       <tr><td><span class="fn">description</span></td><td><span class="ftype">String</span></td><td>—</td><td class="desc-cell">Deskripsi singkat tentang flow/tujuan modul ini.</td></tr>
+      <tr><td><span class="fn">flowType</span></td><td><span class="ftype enum-t">enum | null</span></td><td>—</td><td class="desc-cell">
+        Klasifikasi tipe UX flow modul ini. Nilai yang tersedia: <code>"onboarding"</code>, <code>"auth"</code>, <code>"checkout"</code>, <code>"home"</code>, <code>"profile"</code>, <code>"settings"</code>, <code>"search"</code>, <code>"payment"</code>, <code>"discovery"</code>, <code>"other"</code>.
+        <span class="note">Digunakan untuk filter AI analysis dan pattern exploration. Default: <code>null</code>.</span>
+      </td></tr>
       <tr><td><span class="fn">createdAt / updatedAt / deletedAt</span></td><td><span class="ftype">Date</span></td><td><span class="kb kb-aud">AUD</span></td><td class="desc-cell">Audit timestamp.</td></tr>
       <tr><td><span class="fn fk-name">createdBy / updatedBy / deletedBy</span></td><td><span class="ftype ref">→ User</span></td><td><span class="kb kb-aud">AUD</span></td><td class="desc-cell">Audit trail user admin yang mengelola modul.</td></tr>
     </tbody>
@@ -494,10 +517,32 @@ body{
       <tr><td><span class="fn">originalName</span></td><td><span class="ftype">String</span></td><td>—</td><td class="desc-cell">Nama file asli saat upload. Berguna untuk tracing file original.</td></tr>
       <tr><td><span class="fn">tags[]</span></td><td><span class="ftype">String[]</span></td><td>—</td><td class="desc-cell">Tag untuk pencarian. Contoh: ["dark-mode", "bottom-nav", "card-ui"].</td></tr>
       <tr><td><span class="fn">order</span></td><td><span class="ftype">Number</span></td><td>—</td><td class="desc-cell">Urutan tampil screen dalam sebuah Modul. Digunakan untuk sorting tampilan yang berurutan (misal step onboarding).</td></tr>
+      <tr><td><span class="fn">uiPatterns[]</span></td><td><span class="ftype">String[]</span></td><td>—</td><td class="desc-cell">
+        Array tag UI pattern untuk Pattern Filter Engine. Contoh: <code>["Bottom Navigation", "Card Grid", "Hero Banner"]</code>.
+        <span class="note">Bisa diisi manual oleh admin, atau auto-populated via AI batch processing. Digunakan di filter screen by pattern di AppDetailV2.</span>
+      </td></tr>
+      <tr><td><span class="fn">aiAnalysis{}</span></td><td><span class="ftype embed">Embedded</span></td><td>—</td><td class="desc-cell">
+        Hasil analisis UX per screen oleh Gemini AI (Step 3a — AI UX Critic). Field-field di dalamnya:<br>
+        <span class="note">• <code>uxGoal</code> — Tujuan UX utama screen ini</span>
+        <span class="note">• <code>funnelStage</code> — Posisi dalam funnel: <code>awareness|consideration|decision|retention|reactivation</code></span>
+        <span class="note">• <code>designPatterns[]</code> — Pattern desain yang teridentifikasi</span>
+        <span class="note">• <code>weaknesses[]</code> — Kelemahan UX yang ditemukan</span>
+        <span class="note">• <code>psychologyPrinciples[]</code> — Prinsip psikologi yang diterapkan (misal: social proof, scarcity)</span>
+        <span class="note">• <code>conversionRisk</code> — Risiko konversi: <code>low|medium|high</code></span>
+        <span class="note">• <code>accessibilityIssues[]</code> — Masalah aksesibilitas yang teridentifikasi</span>
+        <span class="note">• <code>generatedAt</code> — Timestamp saat AI analysis di-generate</span>
+      </td></tr>
       <tr><td><span class="fn">createdAt / updatedAt / deletedAt</span></td><td><span class="ftype">Date</span></td><td><span class="kb kb-aud">AUD</span></td><td class="desc-cell">Audit timestamp.</td></tr>
       <tr><td><span class="fn fk-name">createdBy / updatedBy / deletedBy</span></td><td><span class="ftype ref">→ User</span></td><td><span class="kb kb-aud">AUD</span></td><td class="desc-cell">Audit trail admin yang upload/edit/hapus screen.</td></tr>
     </tbody>
   </table>
+  <div class="col-notes">
+    <div class="note-block note-ok">
+      <span class="nt">Indexes Ditambahkan</span>
+      <code>{ app: 1, deletedAt: 1, order: 1 }</code> — compound index untuk get screens per app dengan urutan yang benar (digunakan di hampir setiap halaman detail app dengan 20K+ screen).<br>
+      <code>{ deletedAt: 1 }</code> — general soft-delete filter index.
+    </div>
+  </div>
 </section>
 
 <!-- ══════════════════════════════════
@@ -607,8 +652,8 @@ body{
       <tr><td><span class="fn">email</span></td><td><span class="ftype">String</span></td><td><span class="kb kb-uq">UQ</span> <span class="kb kb-req">REQ</span></td><td class="desc-cell">Email unik user. Digunakan sebagai identifier utama untuk login, forgot password, dan plugin login.</td></tr>
       <tr><td><span class="fn">userType</span></td><td><span class="ftype enum-t">enum</span></td><td><span class="kb kb-req">REQ</span></td><td class="desc-cell">Tipe akun: <code>"customer"</code> (pengguna biasa) atau <code>"administrator"</code> (admin platform). Digunakan untuk gate admin routes di WebApp dan middleware.</td></tr>
       <tr><td><span class="fn">password</span></td><td><span class="ftype">String</span></td><td>—</td><td class="desc-cell">Hash bcrypt dari password. <code>null</code> untuk akun yang dibuat via Google OAuth (tidak memiliki password lokal). User Google tidak bisa menggunakan fitur forgot password.</td></tr>
-      <tr><td><span class="fn">token</span></td><td><span class="ftype">String</span></td><td>—</td><td class="desc-cell">
-        JWT token yang sedang aktif untuk sesi web. Disimpan di DB untuk validasi stateful.
+      <tr><td><span class="fn">token</span></td><td><span class="ftype">String</span></td><td><span class="kb kb-ix">IX</span></td><td class="desc-cell">
+        JWT token yang sedang aktif untuk sesi web. Disimpan di DB untuk validasi stateful. Sparse index ditambahkan untuk lookup cepat di auth middleware (tidak semua user punya token aktif).
         <span class="note">Setiap login menimpa token lama → hanya 1 sesi web aktif per user.</span>
         <span class="note">Logout mengosongkan field ini (<code>token: ""</code>).</span>
       </td></tr>
@@ -623,12 +668,12 @@ body{
       <tr><td><span class="fn">stripeCustomerId</span></td><td><span class="ftype">String</span></td><td><span class="kb kb-ix">IX</span></td><td class="desc-cell">ID customer di Stripe. Dibuat saat user pertama kali melakukan checkout. Sparse index — hanya ada untuk user yang pernah berinteraksi dengan Stripe.</td></tr>
       <tr><td><span class="fn fk-name">currentSubscriptionId</span></td><td><span class="ftype ref">→ Subscription</span></td><td><span class="kb kb-fk">FK</span></td><td class="desc-cell">Referensi ke subscription aktif user. Merujuk ke <strong>Subscription._id</strong>. Auto-sync via <code>getUserActiveSubscription()</code> helper jika stale.</td></tr>
       <tr><td><span class="fn">serialKey</span></td><td><span class="ftype">String</span></td><td><span class="kb kb-ix">IX</span></td><td class="desc-cell">Kunci serial untuk Figma plugin auth. Di-generate saat subscription aktif (webhook <code>checkout.session.completed</code>). Dihapus saat subscription cancel. Sparse index.</td></tr>
-      <tr><td><span class="fn">pluginToken</span></td><td><span class="ftype">String</span></td><td>—</td><td class="desc-cell">JWT khusus untuk sesi Figma plugin (terpisah dari <code>token</code> web). Di-generate saat plugin login berhasil. Dihapus saat subscription cancel.</td></tr>
+      <tr><td><span class="fn">pluginToken</span></td><td><span class="ftype">String</span></td><td><span class="kb kb-ix">IX</span></td><td class="desc-cell">JWT khusus untuk sesi Figma plugin (terpisah dari <code>token</code> web). Di-generate saat plugin login berhasil. Dihapus saat subscription cancel.</td></tr>
       <tr><td><span class="fn">lastActiveAt</span></td><td><span class="ftype">Date</span></td><td>—</td><td class="desc-cell">
         Timestamp aktivitas terakhir user.
-        <span class="warn">⚠ Di-update di setiap authenticated request oleh middleware <code>isAuth()</code> → satu DB write per request → potensi bottleneck pada traffic tinggi.</span>
+        <span class="note">✓ Dioptimasi: middleware kini menggunakan <code>User.updateOne({ $set: { lastActiveAt } })</code> — targeted write 1 field saja, bukan <code>user.save()</code> yang menulis seluruh dokumen. Jauh lebih efisien di traffic tinggi.</span>
       </td></tr>
-      <tr><td><span class="fn">createdAt / updatedAt / deletedAt</span></td><td><span class="ftype">Date</span></td><td><span class="kb kb-aud">AUD</span></td><td class="desc-cell">Audit timestamp. <span class="warn">⚠ Ada bug di model lama: <code>createdAt: { default: new Date() }</code> dievaluasi sekali saat server start, bukan saat insert. Semua user yang dibuat dalam satu uptime server akan punya createdAt yang sama.</span></td></tr>
+      <tr><td><span class="fn">createdAt / updatedAt / deletedAt</span></td><td><span class="ftype">Date</span></td><td><span class="kb kb-aud">AUD</span></td><td class="desc-cell">Audit timestamp. <span class="note">✓ FIXED: default sekarang menggunakan fungsi <code>() => new Date()</code> — dievaluasi saat tiap insert, bukan saat server start. Berlaku di semua 11 models.</span></td></tr>
     </tbody>
   </table>
   <div class="col-notes">
@@ -639,6 +684,10 @@ body{
     <div class="note-block note-warn">
       <span class="nt">Duplikasi Likes</span>
       Data likes disimpan di dua tempat: <code>User.appLikes[]</code> dan collection <strong>AppLike</strong>. Keduanya harus dijaga sinkron secara manual — ada risiko data tidak konsisten.
+    </div>
+    <div class="note-block note-ok">
+      <span class="nt">Auth Middleware Dioptimasi</span>
+      <code>userAuth.ts</code> dan <code>pluginAuth.ts</code> dioptimasi: sebelumnya load full User document tiap request + <code>user.save()</code> (full write). Sekarang: <code>.select("_id userType token")</code> (load 3 field saja) + <code>User.updateOne({ $set: { lastActiveAt } })</code> (targeted write). Impak besar karena middleware dipanggil di setiap authenticated request.
     </div>
   </div>
 </section>
@@ -687,14 +736,23 @@ body{
     <tbody>
       <tr><td><span class="fn">_id</span></td><td><span class="ftype">ObjectId</span></td><td><span class="kb kb-pk">PK</span></td><td class="desc-cell">Primary key MongoDB.</td></tr>
       <tr><td><span class="fn fk-name">app</span></td><td><span class="ftype ref">→ App</span></td><td><span class="kb kb-fk">FK</span> <span class="kb kb-req">REQ</span></td><td class="desc-cell">App yang dilihat. Merujuk ke <strong>App._id</strong>. Digunakan dalam aggregation pipeline untuk menghitung view count.</td></tr>
+      <tr><td><span class="fn fk-name">userId</span></td><td><span class="ftype ref">→ User</span></td><td><span class="kb kb-fk">FK</span> <span class="kb kb-ix">IX</span></td><td class="desc-cell">
+        User yang melihat app. Merujuk ke <strong>User._id</strong>. Sparse index — bernilai <code>null</code> untuk kunjungan anonymous (guest).
+        <span class="note">Ditambahkan untuk mendukung unique visitor tracking, per-user analytics, dan deduplication view count.</span>
+      </td></tr>
       <tr><td><span class="fn">createdAt</span></td><td><span class="ftype">Date</span></td><td>—</td><td class="desc-cell">Waktu kunjungan. Digunakan untuk filter "this month" pada fitur Top Apps.</td></tr>
     </tbody>
   </table>
   <div class="col-notes">
-    <div class="note-block note-warn">
-      <span class="nt">Gap Kritis: Tidak Ada userId</span>
-      Collection ini tidak menyimpan <code>userId</code>. Akibatnya:
-      tidak bisa mengetahui siapa yang melihat app, tidak bisa filter view hanya dari user terautentikasi, tidak bisa hitung unique visitors, tidak bisa membuat user journey analytics, dan tidak bisa deduplication (satu user bisa menghasilkan banyak record dalam satu kunjungan).
+    <div class="note-block note-ok">
+      <span class="nt">FIXED: userId Ditambahkan</span>
+      Field <code>userId</code> (FK → User, sparse index) kini ada di collection ini. Memungkinkan: tracking siapa yang melihat app, filter view dari user terautentikasi, penghitungan unique visitors, dan user journey analytics. Guest view tetap tersimpan dengan <code>userId: null</code>.
+    </div>
+    <div class="note-block note-ok">
+      <span class="nt">Indexes Ditambahkan</span>
+      <code>{ createdAt: 1 }</code> — untuk time-range analytics query.<br>
+      <code>{ app: 1, createdAt: 1 }</code> — compound index untuk per-app analytics (Top Apps This Month).<br>
+      <code>{ userId: 1 }</code> sparse — untuk unique visitor tracking per user.
     </div>
   </div>
 </section>

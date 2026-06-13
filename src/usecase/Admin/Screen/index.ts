@@ -12,9 +12,11 @@ import {
 import Modul from "../../../models/modul";
 import Screen from "../../../models/screen";
 import ScreenCategory from "../../../models/screenCategory";
+import App from "../../../models/app";
 import { sendResponse } from "../../../utils/express";
 import { convertToWebp } from "../../../utils/imageConverter";
 import { ObjectId } from "../../../utils/mongoose";
+import { analyzeScreenWithAI } from "../../../lib/geminiScreen";
 
 export const Create = async (
   data: {
@@ -24,6 +26,7 @@ export const Create = async (
     description: string;
     modul: string;
     tags: string[];
+    uiPatterns: string[];
   },
   image: any,
   userId: string,
@@ -31,7 +34,7 @@ export const Create = async (
   next: NextFunction
 ) => {
   try {
-    const { app, name, category, description, modul, tags } = data;
+    const { app, name, category, description, modul, tags, uiPatterns } = data;
     let imagePath = "";
     if (image) {
       const originalPath = path.join(process.cwd(), image.path);
@@ -46,6 +49,7 @@ export const Create = async (
       description,
       modul,
       tags,
+      uiPatterns: uiPatterns ?? [],
       originalName: image?.originalname ?? image?.filename ?? "",
       // ? sanitizeFilename(image.originalname)
       // : "",
@@ -76,6 +80,7 @@ const Update = async (
     modul: string;
     isImageChange: boolean;
     tags: string[];
+    uiPatterns: string[];
   },
   image: any,
   userId: string,
@@ -83,7 +88,7 @@ const Update = async (
   next: NextFunction
 ) => {
   try {
-    const { app, name, category, description, modul, isImageChange, tags } =
+    const { app, name, category, description, modul, isImageChange, tags, uiPatterns } =
       data;
 
     const existingData = await Screen.findById(screenId);
@@ -111,6 +116,7 @@ const Update = async (
     existingData.app = app as any;
     existingData.modul = modul as any;
     existingData.tags = tags;
+    existingData.uiPatterns = uiPatterns ?? [];
     existingData.name =
       name ?? image?.originalname ?? image?.filename ?? existingData.name ?? "";
     existingData.category = category as any;
@@ -242,6 +248,7 @@ export const BulkUpload = async (
     filesName: string[];
     tags: string[];
     description: string;
+    uiPatterns: string[];
   },
   screens: any,
   userId: string,
@@ -249,7 +256,7 @@ export const BulkUpload = async (
   next: NextFunction
 ) => {
   try {
-    const { app, category, modul, filesName, tags, description } = data;
+    const { app, category, modul, filesName, tags, description, uiPatterns } = data;
 
     const existingModul = await Modul.findById(modul);
     if (!existingModul) {
@@ -286,6 +293,7 @@ export const BulkUpload = async (
           category,
           modul,
           tags,
+          uiPatterns: uiPatterns ?? [],
           description,
           originalName: image?.originalname ?? image?.filename ?? "",
           // image?.originalname
@@ -402,6 +410,65 @@ const UpdateOrder = async (
   }
 };
 
+const AnalyzeScreen = async (
+  screenId: string,
+  res: Response,
+  next: NextFunction
+) => {
+  try {
+    const screen = await Screen.findOne({ _id: screenId, deletedAt: null })
+      .populate("modul", "name")
+      .populate("category", "name")
+      .populate("app", "name");
+
+    if (!screen) {
+      return sendResponse(res, 404, false, null, ERR_NOT_FOUND(MODULE_NAME.SCREEN));
+    }
+
+    const appName = (screen.app as any)?.name ?? "";
+    const modulName = (screen.modul as any)?.name ?? "";
+    const categoryName = (screen.category as any)?.name ?? "";
+
+    const result = await analyzeScreenWithAI({
+      name: screen.name,
+      description: screen.description,
+      tags: screen.tags,
+      imagePath: screen.image,
+      appName,
+      modulName,
+      categoryName,
+    });
+
+    if (!result) {
+      return sendResponse(res, 500, false, null, "AI analysis failed. Please try again.");
+    }
+
+    screen.aiAnalysis = {
+      uxGoal: result.ux_goal,
+      funnelStage: result.funnel_stage,
+      designPatterns: result.design_patterns,
+      weaknesses: result.weaknesses,
+      psychologyPrinciples: result.psychology_principles,
+      conversionRisk: result.conversion_risk,
+      accessibilityIssues: result.accessibility_issues,
+      generatedAt: new Date(),
+    } as any;
+
+    // Auto-sync AI design patterns → uiPatterns (merge, no duplicates)
+    if (result.design_patterns?.length) {
+      const existing = (screen.uiPatterns as string[]) ?? [];
+      const merged = Array.from(new Set([...existing, ...result.design_patterns]));
+      screen.uiPatterns = merged as any;
+    }
+
+    await screen.save();
+
+    return sendResponse(res, 200, true, screen.aiAnalysis, "AI analysis completed");
+  } catch (e) {
+    next(e);
+  }
+};
+
 const ScreenUsecase = {
   Create,
   Delete,
@@ -410,5 +477,6 @@ const ScreenUsecase = {
   Update,
   BulkUpload,
   UpdateOrder,
+  AnalyzeScreen,
 };
 export default ScreenUsecase;

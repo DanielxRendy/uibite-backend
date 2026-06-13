@@ -57,4 +57,19 @@ export interface IApp {
     marketSpecificInsight: string | null;
     generatedAt: Date | null;
   };
+  aiComparison: {
+    verdict: string | null;
+    marketPosition: string | null;
+    uniqueDifferentiators: string[];
+    competitiveAdvantages: string[];
+    competitiveWeaknesses: string[];
+    opportunities: string[];
+    threats: string[];
+    competitorInsights: Array<{
+      name: string;
+      advantage: string;
+      weakness: string;
+    }>;
+    generatedAt: Date | null;
+  } | null;
 }

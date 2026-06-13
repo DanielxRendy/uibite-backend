@@ -43,7 +43,7 @@ const UserSchema: Schema<UserDocument> = new Schema({
   ],
   createdAt: {
     type: Date,
-    default: new Date(),
+    default: () => new Date(),
   },
   deletedAt: {
     type: Date,
@@ -72,6 +72,10 @@ const UserSchema: Schema<UserDocument> = new Schema({
   pluginToken: { type: String, default: null },
   compareAppIds: [{ type: String }],
 });
+
+// Indexes
+UserSchema.index({ token: 1 }, { sparse: true });
+UserSchema.index({ pluginToken: 1 }, { sparse: true });
 
 // Methods
 UserSchema.methods.isValidPassword = async function (

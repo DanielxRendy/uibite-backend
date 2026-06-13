@@ -15,6 +15,7 @@ import { ObjectId } from "../../../utils/mongoose";
 import { convertToWebp } from "../../../utils/imageConverter";
 import path from "path";
 import { generateAppInsights } from "../../../lib/gemini";
+import { generateAppComparison } from "../../../lib/geminiAppComparison";
 
 export const Create = async (
   data: {
@@ -412,11 +413,62 @@ const GetList = async (res: Response, next: NextFunction) => {
   }
 };
 
+const CompareApp = async (
+  appId: string,
+  res: Response,
+  next: NextFunction
+) => {
+  try {
+    const app = await App.findOne({ _id: appId, deletedAt: { $eq: null } })
+      .populate("competitors", "_id name aiInsights");
+
+    if (!app) {
+      return sendResponse(res, 400, false, null, ERR_NOT_FOUND(MODULE_NAME.APP));
+    }
+
+    const competitors = (app.competitors as any[]).map((c: any) => ({
+      name: c.name,
+      positioning: c.aiInsights?.positioning ?? undefined,
+      coreStrength: c.aiInsights?.coreStrength ?? undefined,
+    }));
+
+    const comparison = await generateAppComparison(
+      app.name,
+      (app as any).aiInsights?.finalSummary ?? "",
+      (app as any).aiInsights?.positioning ?? "",
+      competitors
+    );
+
+    if (!comparison) {
+      return sendResponse(res, 500, false, null, "AI comparison generation failed");
+    }
+
+    const aiComparison = {
+      verdict: comparison.verdict,
+      marketPosition: comparison.market_position,
+      uniqueDifferentiators: comparison.unique_differentiators,
+      competitiveAdvantages: comparison.competitive_advantages,
+      competitiveWeaknesses: comparison.competitive_weaknesses,
+      opportunities: comparison.opportunities,
+      threats: comparison.threats,
+      competitorInsights: comparison.competitor_insights,
+      generatedAt: new Date(),
+    };
+
+    await App.findByIdAndUpdate(appId, { aiComparison });
+
+    return sendResponse(res, 200, true, aiComparison, "Competitor comparison generated");
+  } catch (e) {
+    next(e);
+  }
+};
+
 const AppUsecase = {
   Create,
   Delete,
   GetById,
   GetList,
   Update,
+  CompareApp,
 };
 export default AppUsecase;

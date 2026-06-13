@@ -17,7 +17,7 @@ export const isAuth =
       });
     }
     try {
-      user = await User.findOne({ token: token });
+      user = await User.findOne({ token: token }).select("_id userType token");
       if (!user) {
         return res.status(401).send({
           success: false,
@@ -51,8 +51,7 @@ export const isAuth =
       });
     }
     if (user) {
-      user.lastActiveAt = new Date();
-      await user.save();
+      await User.updateOne({ _id: user._id }, { $set: { lastActiveAt: new Date() } });
     }
     return next();
   };

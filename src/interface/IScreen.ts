@@ -1,5 +1,16 @@
 import { Types } from "mongoose";
 
+export interface IScreenAiAnalysis {
+  uxGoal: string | null;
+  funnelStage: "awareness" | "activation" | "retention" | "referral" | "revenue" | null;
+  designPatterns: string[];
+  weaknesses: string[];
+  psychologyPrinciples: string[];
+  conversionRisk: "low" | "medium" | "high" | null;
+  accessibilityIssues: string[];
+  generatedAt: Date | null;
+}
+
 export interface IScreen {
   _id: Types.ObjectId | Record<string, unknown>;
   app: Types.ObjectId | Record<string, unknown> | null;
@@ -17,4 +28,6 @@ export interface IScreen {
   updatedBy: Types.ObjectId | Record<string, unknown> | null; // Referencing User or null
   order?: number;
   tags: string[];
+  uiPatterns: string[];
+  aiAnalysis: IScreenAiAnalysis | null;
 }

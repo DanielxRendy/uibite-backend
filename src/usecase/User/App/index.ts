@@ -182,15 +182,7 @@ const GetList = async (
     const filter: Record<string, any> = { deletedAt: { $eq: null } };
 
     if (q && q.trim()) {
-      const regex = new RegExp(q.trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i");
-      filter.$or = [
-        { name: regex },
-        { company: regex },
-        { description: regex },
-        { platform: regex },
-        { tags: regex },
-        { countries: regex },
-      ];
+      filter.$text = { $search: q.trim() };
     }
 
     if (category) {

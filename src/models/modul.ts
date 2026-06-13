@@ -17,9 +17,14 @@ const ScreenSchema: Schema<ModulDocument> = new Schema({
     type: String,
     default: null,
   },
+  flowType: {
+    type: String,
+    enum: ["onboarding", "auth", "checkout", "home", "profile", "settings", "search", "payment", "discovery", "other", null],
+    default: null,
+  },
   createdAt: {
     type: Date,
-    default: new Date(),
+    default: () => new Date(),
   },
   deletedAt: {
     type: Date,

@@ -48,10 +48,23 @@ const Download = async (req: Request, res: Response, next: NextFunction) => {
   }
 };
 
+const GetAiAnalysis = async (req: Request, res: Response, next: NextFunction) => {
+  try {
+    const { screenId } = req.params;
+    if (!screenId) {
+      return sendResponse(res, 400, false, null, ERR_NOT_FOUND(MODULE_NAME.SCREEN));
+    }
+    await ScreenUsecase.GetAiAnalysis(screenId, res, next);
+  } catch (e) {
+    next(e);
+  }
+};
+
 const ScreenController = {
   GetById,
   GetList,
   Download,
+  GetAiAnalysis,
 };
 
 export default ScreenController;

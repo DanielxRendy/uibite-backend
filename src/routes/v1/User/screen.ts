@@ -10,5 +10,9 @@ ScreenRouter.get(
 );
 ScreenRouter.get("/get-list", asyncErrorHandler(ScreenController.GetList));
 ScreenRouter.get("/download", asyncErrorHandler(ScreenController.Download));
+ScreenRouter.get(
+  "/ai-analysis/:screenId",
+  asyncErrorHandler(ScreenController.GetAiAnalysis)
+);
 
 export default ScreenRouter;

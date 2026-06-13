@@ -46,7 +46,7 @@ const GlobalComponentSchema: Schema<GlobalComponentDocument> = new Schema({
   ],
   createdAt: {
     type: Date,
-    default: new Date(),
+    default: () => new Date(),
   },
   deletedAt: {
     type: Date,

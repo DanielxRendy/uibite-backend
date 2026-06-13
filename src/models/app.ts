@@ -78,7 +78,7 @@ const AppSchema: Schema<AppDocument> = new Schema({
   },
   createdAt: {
     type: Date,
-    default: new Date(),
+    default: () => new Date(),
   },
   deletedAt: {
     type: Date,
@@ -155,7 +155,32 @@ const AppSchema: Schema<AppDocument> = new Schema({
     marketSpecificInsight: { type: String, default: null },
     generatedAt: { type: Date, default: null },
   },
+  aiComparison: {
+    verdict: { type: String, default: null },
+    marketPosition: { type: String, default: null },
+    uniqueDifferentiators: [{ type: String }],
+    competitiveAdvantages: [{ type: String }],
+    competitiveWeaknesses: [{ type: String }],
+    opportunities: [{ type: String }],
+    threats: [{ type: String }],
+    competitorInsights: [
+      {
+        name: { type: String },
+        advantage: { type: String },
+        weakness: { type: String },
+      },
+    ],
+    generatedAt: { type: Date, default: null },
+  },
 });
+
+AppSchema.index({ deletedAt: 1, createdAt: -1 });
+AppSchema.index({ category: 1, deletedAt: 1 });
+AppSchema.index({ subcategory: 1, deletedAt: 1 });
+AppSchema.index(
+  { name: "text", company: "text", description: "text", tags: "text" },
+  { weights: { name: 10, company: 5, tags: 3, description: 2 }, name: "app_text_search" }
+);
 
 const App = model<AppDocument, IAppModel>("App", AppSchema);
 export default App;

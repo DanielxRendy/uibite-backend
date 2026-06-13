@@ -1,9 +1,22 @@
 import { Types } from "mongoose";
 
+export type FlowType =
+  | "onboarding"
+  | "auth"
+  | "checkout"
+  | "home"
+  | "profile"
+  | "settings"
+  | "search"
+  | "payment"
+  | "discovery"
+  | "other";
+
 export interface IModul {
   _id: Types.ObjectId | Record<string, unknown>;
   name: string;
   description: string | null;
+  flowType: FlowType | null;
   createdAt: Date;
   deletedAt: Date | null;
   updatedAt: Date | null;

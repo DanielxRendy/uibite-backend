@@ -131,7 +131,7 @@ body{display:flex;flex-direction:column}
   <span class="sub">MongoDB · Mongoose · Express.js Backend</span>
   <div class="stats">
     <span>📦 <b>17</b> Collections</span>
-    <span>🔗 <b>23</b> Relations</span>
+    <span>🔗 <b>24</b> Relations</span>
     <span>🗄️ <b>MongoDB</b></span>
     <span style="color:#484f58">uibite.xyz</span>
     <a href="index.html" style="color:#8b949e;text-decoration:none;font-size:11px;border:1px solid #30363d;padding:2px 10px;border-radius:4px;margin-left:6px">← Home</a>
@@ -253,8 +253,9 @@ const TABLES = [
       { n:'linkPlayStore', t:'String' },
       { n:'linkAppStore',  t:'String' },
       { n:'linkWebsite',   t:'String' },
-      { n:'competitors[]', t:'ObjectId[]', k:'FK', fkTo:'App', note:'self-ref' },
-      { n:'aiInsights{}',  t:'Embedded',   note:'Gemini AI output' },
+      { n:'competitors[]',  t:'ObjectId[]', k:'FK', fkTo:'App', note:'self-ref' },
+      { n:'aiInsights{}',   t:'Embedded',   note:'Gemini AI output' },
+      { n:'aiComparison{}', t:'Embedded',   note:'Competitor AI analysis' },
       { n:'createdAt / updatedAt / deletedAt',      t:'Date',     k:'AUD' },
       { n:'createdBy / updatedBy / deletedBy',      t:'→ User',   k:'AUD' },
   ]},
@@ -272,6 +273,7 @@ const TABLES = [
       { n:'_id',         t:'ObjectId', k:'PK' },
       { n:'name',        t:'String',   k:'UQ' },
       { n:'description', t:'String' },
+      { n:'flowType',    t:'enum',     note:'onboarding|checkout|auth|…' },
       { n:'createdAt / updatedAt / deletedAt',      t:'Date',     k:'AUD' },
       { n:'createdBy / updatedBy / deletedBy',      t:'→ User',   k:'AUD' },
   ]},
@@ -286,8 +288,10 @@ const TABLES = [
       { n:'image',        t:'String',   note:'required — file path' },
       { n:'description',  t:'String' },
       { n:'originalName', t:'String' },
-      { n:'tags[]',       t:'String[]' },
-      { n:'order',        t:'Number' },
+      { n:'tags[]',        t:'String[]' },
+      { n:'order',         t:'Number' },
+      { n:'uiPatterns[]',  t:'String[]', note:'Pattern Filter Engine' },
+      { n:'aiAnalysis{}',  t:'Embedded', note:'AI UX Critic output' },
       { n:'createdAt / updatedAt / deletedAt',      t:'Date',     k:'AUD' },
       { n:'createdBy / updatedBy / deletedBy',      t:'→ User',   k:'AUD' },
   ]},
@@ -334,7 +338,7 @@ const TABLES = [
       { n:'email',                 t:'String',   k:'UQ', note:'unique' },
       { n:'userType',              t:'enum',     note:'customer|administrator' },
       { n:'password',              t:'String',   note:'bcrypt hash' },
-      { n:'token',                 t:'String',   note:'current JWT — stateful' },
+      { n:'token',                 t:'String',   k:'IX', note:'sparse — current JWT' },
       { n:'role',                  t:'String' },
       { n:'appLikes[]',            t:'ObjectId[]', k:'FK', fkTo:'App', note:'⚠ dup of AppLike' },
       { n:'compareAppIds[]',       t:'String[]',   note:'comparison list' },
@@ -343,7 +347,7 @@ const TABLES = [
       { n:'stripeCustomerId',      t:'String',   k:'IX', note:'sparse index' },
       { n:'currentSubscriptionId', t:'ObjectId', k:'FK', fkTo:'Subscription' },
       { n:'serialKey',             t:'String',   k:'IX', note:'sparse — plugin auth' },
-      { n:'pluginToken',           t:'String',   note:'Figma plugin JWT' },
+      { n:'pluginToken',           t:'String',   k:'IX', note:'sparse — Figma JWT' },
       { n:'lastActiveAt',          t:'Date' },
       { n:'createdAt / updatedAt / deletedAt',      t:'Date',     k:'AUD' },
       { n:'createdBy / updatedBy / deletedBy',      t:'→ User',   k:'AUD' },
@@ -359,11 +363,12 @@ const TABLES = [
       { n:'INDEX {user,app,deletedAt}',             t:'UNIQUE',   k:'IX' },
   ]},
 
-  { id:'AppView', g:'engagement', ico:'👁️', desc:'Anonymous app view events. ⚠ No userId — cannot track per-user.',
+  { id:'AppView', g:'engagement', ico:'👁️', desc:'App view events. userId added for unique visitor tracking.',
     x:40, y:990, fields:[
       { n:'_id',       t:'ObjectId', k:'PK' },
       { n:'app',       t:'ObjectId', k:'FK', fkTo:'App' },
-      { n:'createdAt', t:'Date',     note:'⚠ no userId — analytics gap' },
+      { n:'userId',    t:'ObjectId', k:'FK', fkTo:'User', note:'sparse — null for guests' },
+      { n:'createdAt', t:'Date',     note:'INDEX: time-range analytics' },
   ]},
 
   { id:'Bookmark', g:'engagement', ico:'🔖', desc:'User collections of bookmarked screens. Screens stored as denormalized snapshots.',
@@ -461,6 +466,7 @@ const RELS = [
   { from:'AppLike',      ff:'user',                  to:'User',                   tf:'_id', type:'main',  card:'N:1', lbl:'liked by' },
   { from:'AppLike',      ff:'app',                   to:'App',                    tf:'_id', type:'main',  card:'N:1', lbl:'likes app' },
   { from:'AppView',      ff:'app',                   to:'App',                    tf:'_id', type:'main',  card:'N:1', lbl:'view of' },
+  { from:'AppView',      ff:'userId',                to:'User',                   tf:'_id', type:'main',  card:'N:1', lbl:'visited by' },
   { from:'Bookmark',     ff:'user',                  to:'User',                   tf:'_id', type:'main',  card:'N:1', lbl:'owned by' },
   // User ↔ Subscription
   { from:'User',         ff:'currentSubscriptionId', to:'Subscription',           tf:'_id', type:'main',  card:'1:1', lbl:'current sub' },

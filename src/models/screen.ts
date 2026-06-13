@@ -49,13 +49,37 @@ const ScreenSchema: Schema<ScreenDocument> = new Schema({
       required: false,
     },
   ],
+  uiPatterns: [
+    {
+      type: String,
+      required: false,
+    },
+  ],
   order: {
     type: Number,
     default: undefined,
   },
+  aiAnalysis: {
+    uxGoal: { type: String, default: null },
+    funnelStage: {
+      type: String,
+      enum: ["awareness", "activation", "retention", "referral", "revenue", null],
+      default: null,
+    },
+    designPatterns: [{ type: String }],
+    weaknesses: [{ type: String }],
+    psychologyPrinciples: [{ type: String }],
+    conversionRisk: {
+      type: String,
+      enum: ["low", "medium", "high", null],
+      default: null,
+    },
+    accessibilityIssues: [{ type: String }],
+    generatedAt: { type: Date, default: null },
+  },
   createdAt: {
     type: Date,
-    default: new Date(),
+    default: () => new Date(),
   },
   deletedAt: {
     type: Date,
@@ -69,6 +93,9 @@ const ScreenSchema: Schema<ScreenDocument> = new Schema({
   deletedBy: { type: Types.ObjectId, ref: "User", default: null },
   updatedBy: { type: Types.ObjectId, ref: "User", default: null },
 });
+
+ScreenSchema.index({ app: 1, deletedAt: 1, order: 1 });
+ScreenSchema.index({ deletedAt: 1 });
 
 const Screen = model<ScreenDocument, IUserModel>("Screen", ScreenSchema);
 export default Screen;

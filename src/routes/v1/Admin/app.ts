@@ -56,4 +56,10 @@ AppRouter.get(
   asyncErrorHandler(AppController.GetList)
 );
 
+AppRouter.post(
+  "/ai-compare/:appId",
+  asyncErrorHandler(isAuth()),
+  asyncErrorHandler(AppController.CompareApp)
+);
+
 export default AppRouter;

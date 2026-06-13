@@ -6,7 +6,7 @@ import { sendResponse } from "../../../utils/express";
 
 const Create = async (req: any, res: Response, next: NextFunction) => {
   try {
-    const { app, name, category, description, modul, tags } = req.body;
+    const { app, name, category, description, modul, tags, uiPatterns } = req.body;
     const reqAny: any = req;
     const userId = reqAny.user.userId;
 
@@ -18,6 +18,7 @@ const Create = async (req: any, res: Response, next: NextFunction) => {
         description,
         modul,
         tags: JSON.parse(tags),
+        uiPatterns: uiPatterns ? JSON.parse(uiPatterns) : [],
       },
       req.file,
       userId,
@@ -40,6 +41,7 @@ const Update = async (req: any, res: Response, next: NextFunction) => {
       screenId,
       modul,
       tags,
+      uiPatterns,
     } = req.body;
     const reqAny: any = req;
     const userId = reqAny.user.userId;
@@ -54,6 +56,7 @@ const Update = async (req: any, res: Response, next: NextFunction) => {
         modul,
         isImageChange: isImageChange === "true" ? true : false,
         tags: JSON.parse(tags),
+        uiPatterns: uiPatterns ? JSON.parse(uiPatterns) : [],
       },
       req.file,
       userId,
@@ -119,7 +122,7 @@ const GetList = async (req: Request, res: Response, next: NextFunction) => {
 
 const BulkUpload = async (req: any, res: Response, next: NextFunction) => {
   try {
-    const { app, category, modul, filesName, tags, description } = req.body;
+    const { app, category, modul, filesName, tags, description, uiPatterns } = req.body;
     const reqAny: any = req;
     const userId = reqAny.user.userId;
 
@@ -131,6 +134,7 @@ const BulkUpload = async (req: any, res: Response, next: NextFunction) => {
         filesName: JSON.parse(filesName),
         tags: JSON.parse(tags),
         description,
+        uiPatterns: uiPatterns ? JSON.parse(uiPatterns) : [],
       },
       req?.files?.screens ?? [],
       userId,
@@ -152,6 +156,18 @@ const UpdateOrder = async (req: any, res: Response, next: NextFunction) => {
     next(e);
   }
 };
+const AnalyzeScreen = async (req: Request, res: Response, next: NextFunction) => {
+  try {
+    const { screenId } = req.params;
+    if (!screenId) {
+      return sendResponse(res, 400, false, null, ERR_NOT_FOUND(MODULE_NAME.SCREEN));
+    }
+    await ScreenUsecase.AnalyzeScreen(screenId, res, next);
+  } catch (e) {
+    next(e);
+  }
+};
+
 const ScreenController = {
   Create,
   Update,
@@ -160,6 +176,7 @@ const ScreenController = {
   GetList,
   BulkUpload,
   UpdateOrder,
+  AnalyzeScreen,
 };
 
 export default ScreenController;
