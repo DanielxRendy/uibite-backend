@@ -8,8 +8,10 @@ import {
   SUCCESS_GET_LIST,
 } from "../../../constant/message";
 import { sendResponse } from "../../../utils/express";
+import { isUserPro } from "../../../utils/subscriptionHelper";
 
-const MAX_COMPARE = 2;
+const MAX_COMPARE_FREE = 2;
+const MAX_COMPARE_PRO = 5;
 
 const getAuthUser = async (req: Request, res: Response) => {
   const token = req.headers["screenboard-token"] || req.headers.authorization;
@@ -72,8 +74,11 @@ const AddToCompare = async (req: Request, res: Response, next: NextFunction) => 
       return sendResponse(res, 200, true, null, "App already in compare");
     }
 
-    if (currentIds.length >= MAX_COMPARE) {
-      return sendResponse(res, 400, false, null, `Maximum ${MAX_COMPARE} apps allowed in compare`);
+    const isPro = await isUserPro(String(user._id));
+    const maxCompare = isPro ? MAX_COMPARE_PRO : MAX_COMPARE_FREE;
+
+    if (currentIds.length >= maxCompare) {
+      return sendResponse(res, 400, false, null, `Maximum ${maxCompare} apps allowed in compare`);
     }
 
     user.compareAppIds = [...currentIds, appId];

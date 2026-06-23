@@ -12,6 +12,7 @@ export interface ISubscription extends Document {
   canceledAt?: Date;
   trialStart?: Date;
   trialEnd?: Date;
+  isLifetime: boolean;
   createdAt: Date;
   updatedAt: Date;
   deletedAt?: Date;
@@ -68,6 +69,10 @@ const SubscriptionSchema: Schema = new Schema(
     trialEnd: {
       type: Date,
       default: null,
+    },
+    isLifetime: {
+      type: Boolean,
+      default: false,
     },
     deletedAt: {
       type: Date,

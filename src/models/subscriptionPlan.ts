@@ -2,11 +2,11 @@ import mongoose, { Schema, Document } from 'mongoose';
 
 export interface ISubscriptionPlan extends Document {
   name: string;
-  slug: 'pro' | 'business';
+  slug: 'pro' | 'business' | 'lifetime';
   description: string;
   price: number;
   currency: string;
-  interval: 'month' | 'year';
+  interval: 'month' | 'year' | 'lifetime';
   stripePriceId: string;
   stripeProductId: string;
   features: string[];
@@ -26,7 +26,7 @@ const SubscriptionPlanSchema: Schema = new Schema(
     slug: {
       type: String,
       required: true,
-      enum: ['pro', 'business'],
+      enum: ['pro', 'business', 'lifetime'],
       unique: true,
     },
     description: {
@@ -45,7 +45,7 @@ const SubscriptionPlanSchema: Schema = new Schema(
     interval: {
       type: String,
       required: true,
-      enum: ['month', 'year'],
+      enum: ['month', 'year', 'lifetime'],
       default: 'month',
     },
     stripePriceId: {

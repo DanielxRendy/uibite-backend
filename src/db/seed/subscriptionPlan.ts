@@ -25,44 +25,61 @@ export const createSubscriptionPlanSeeds = async () => {
       return;
     }
 
+    // NOTE: 'pro' is the plan UIBite actually sells today (see WebApp/src/pages/Pricing).
+    // 'business' is a placeholder tier for future team/agency seats — not yet on the live
+    // pricing page. Update price/features here to match whatever is live before re-seeding.
     const plans = [
       {
-        name: 'Screenboard Pro',
+        name: 'UIBite Pro',
         slug: 'pro',
-        description: 'Perfect for individual designers and small teams',
-        price: 19.99, // $19.99/month
+        description: 'Unlimited access to the UIBite screen library, Figma plugin, and weekly design digest',
+        price: 8, // $8/month (promo) — see WebApp/src/pages/Pricing for current live price
         currency: 'usd',
         interval: 'month',
         stripePriceId: 'price_XXXXXXXXXXXXXXXXX', // Replace with actual Stripe Price ID
         stripeProductId: 'prod_XXXXXXXXXXXXXXXXX', // Replace with actual Stripe Product ID
         features: [
-          'Unlimited screen designs',
-          'Up to 10 projects',
-          'Component library',
-          'Export to PNG/SVG',
-          'Basic analytics',
-          'Email support',
+          'Unlimited app & screen browsing (no monthly cap)',
+          'Save unlimited screens per bookmark folder',
+          'Add notes to saved screens',
+          'Download screens in original resolution',
+          'Figma plugin access with your serial key',
+          'Compare up to 5 apps side-by-side',
+          '2 app screen requests per month with full flow',
+          'Weekly best app digest email',
         ],
         isActive: true,
       },
       {
-        name: 'Screenboard Business',
+        name: 'UIBite Business',
         slug: 'business',
-        description: 'For growing teams and agencies',
-        price: 49.99, // $49.99/month
+        description: 'Everything in Pro, built for design teams',
+        price: 49.99, // placeholder — not sold on the live pricing page yet
         currency: 'usd',
         interval: 'month',
         stripePriceId: 'price_YYYYYYYYYYYYYYYYY', // Replace with actual Stripe Price ID
         stripeProductId: 'prod_YYYYYYYYYYYYYYYYY', // Replace with actual Stripe Product ID
         features: [
           'Everything in Pro',
-          'Unlimited projects',
-          'Advanced component library',
-          'Team collaboration',
+          'Multiple team seats',
+          'Centralized billing',
           'Priority support',
-          'Advanced analytics',
-          'Custom branding',
-          'API access',
+        ],
+        isActive: true,
+      },
+      {
+        name: 'UIBite Lifetime',
+        slug: 'lifetime',
+        description: 'Pay once, own it forever — everything in Pro, no recurring billing',
+        price: 55, // one-time — see WebApp/src/pages/Pricing for current live price
+        currency: 'usd',
+        interval: 'lifetime',
+        stripePriceId: 'price_ZZZZZZZZZZZZZZZZZ', // Replace with a one-time (non-recurring) Stripe Price ID
+        stripeProductId: 'prod_ZZZZZZZZZZZZZZZZZ', // Replace with actual Stripe Product ID
+        features: [
+          'Everything in Pro',
+          'One-time payment, no renewal',
+          'All future updates included',
         ],
         isActive: true,
       },

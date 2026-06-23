@@ -9,6 +9,7 @@ import {
   SUCCESS_UPDATE,
 } from "../../constant/message";
 import User from "../../models/user";
+import Subscription from "../../models/subscription";
 import { sendResponse } from "../../utils/express";
 import { ObjectId } from "../../utils/mongoose";
 import { hashingPassword } from "../../utils/password";
@@ -151,11 +152,14 @@ const GetById = async (
 };
 
 const GetList = async (
-  pagination: { search: string },
+  pagination: { search: string; page?: number; limit?: number },
   res: Response,
   next: NextFunction
 ) => {
   try {
+    const page = pagination.page && pagination.page > 0 ? pagination.page : 1;
+    const limit = pagination.limit && pagination.limit > 0 ? pagination.limit : 20;
+
     // Build the search query
     const searchQuery = pagination.search
       ? {
@@ -163,12 +167,54 @@ const GetList = async (
         }
       : {};
 
-    const users = await User.find({
-      ...searchQuery,
-      deletedAt: { $eq: null },
+    const filter: Record<string, any> = { ...searchQuery, deletedAt: { $eq: null } };
+
+    const [users, total] = await Promise.all([
+      User.find(filter)
+        .sort({ createdAt: -1 })
+        .skip((page - 1) * limit)
+        .limit(limit),
+      User.countDocuments(filter),
+    ]);
+
+    const subscriptions = await Subscription.find({
+      userId: { $in: users.map((u) => u._id) },
+      status: { $in: ["active", "trialing"] },
+      deletedAt: null,
+    }).populate("planId");
+
+    const subscriptionByUserId = new Map(
+      subscriptions.map((s) => [s.userId.toString(), s])
+    );
+
+    const data = users.map((user) => {
+      const subscription: any = subscriptionByUserId.get(user._id.toString());
+      const plan: any = subscription?.planId;
+
+      return {
+        ...user.toJSON(),
+        isPremium: !!subscription,
+        subscription: subscription
+          ? {
+              planName: plan?.name,
+              planSlug: plan?.slug,
+              status: subscription.status,
+              currentPeriodEnd: subscription.currentPeriodEnd,
+              interval: plan?.interval,
+              isLifetime: !!subscription.isLifetime,
+            }
+          : undefined,
+      };
     });
 
-    return sendResponse(res, 200, true, users, SUCCESS_GET_LIST("User"));
+    return res.status(200).send({
+      success: true,
+      data,
+      total,
+      page,
+      limit,
+      message: SUCCESS_GET_LIST("User"),
+    });
   } catch (e) {
     next(e);
   }

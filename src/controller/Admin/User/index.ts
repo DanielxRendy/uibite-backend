@@ -94,11 +94,13 @@ const GetById = async (req: Request, res: Response, next: NextFunction) => {
 
 const GetList = async (req: Request, res: Response, next: NextFunction) => {
   try {
-    const { search } = req.query;
+    const { search, page, limit } = req.query;
 
     await UserUsecase.GetList(
       {
         search: search as string,
+        page: page ? parseInt(page as string, 10) : undefined,
+        limit: limit ? parseInt(limit as string, 10) : undefined,
       },
       res,
       next

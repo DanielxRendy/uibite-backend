@@ -1,6 +1,8 @@
 import User from '../models/user';
 import Subscription from '../models/subscription';
+import PaymentHistory from '../models/paymentHistory';
 import { Types } from 'mongoose';
+import { generateSerialKey } from './string';
 
 /**
  * Sync user's subscription state
@@ -99,6 +101,82 @@ export async function cleanupUserSubscriptionReferences(userId: string | Types.O
   } catch (error) {
     console.error('Error cleaning up subscription references:', error);
   }
+}
+
+/**
+ * Single source of truth for "is this user Pro" across the app.
+ * Yearly and monthly Pro billing are treated identically — only
+ * subscription status matters, not the interval.
+ */
+export async function isUserPro(userId: string | Types.ObjectId | null | undefined): Promise<boolean> {
+  if (!userId) return false;
+
+  const subscription = await Subscription.findOne({
+    userId: new Types.ObjectId(userId.toString()),
+    status: { $in: ['active', 'trialing'] },
+    deletedAt: null,
+  });
+
+  return !!subscription;
+}
+
+/**
+ * Create a non-expiring Subscription doc for a one-time Lifetime purchase
+ * (Stripe checkout mode 'payment' — no real Stripe Subscription object exists,
+ * so we synthesize a stripeSubscriptionId and never expire it). Used by both
+ * the webhook handler and the verify-session fallback so the two stay in sync.
+ * Idempotent: safe to call more than once for the same checkout session.
+ */
+export async function createLifetimeSubscription(params: {
+  userId: string;
+  planId: string;
+  stripeCustomerId: string;
+  checkoutSessionId: string;
+  amountTotal: number; // in cents, as Stripe reports it
+  currency: string;
+  paymentIntentId?: string | null;
+}) {
+  const stripeSubscriptionId = `lifetime_${params.checkoutSessionId}`;
+
+  const existing = await Subscription.findOne({ stripeSubscriptionId });
+  if (existing) return existing;
+
+  const now = new Date();
+  const neverExpires = new Date(now);
+  neverExpires.setFullYear(neverExpires.getFullYear() + 100);
+
+  const subscription = await Subscription.create({
+    userId: new Types.ObjectId(params.userId),
+    planId: new Types.ObjectId(params.planId),
+    stripeSubscriptionId,
+    stripeCustomerId: params.stripeCustomerId,
+    status: 'active',
+    currentPeriodStart: now,
+    currentPeriodEnd: neverExpires,
+    cancelAtPeriodEnd: false,
+    isLifetime: true,
+  });
+
+  const user = await User.findById(params.userId);
+  const updateData: any = { currentSubscriptionId: subscription._id, serialKey: generateSerialKey() };
+  if (user && !user.stripeCustomerId) {
+    updateData.stripeCustomerId = params.stripeCustomerId;
+  }
+  await User.findByIdAndUpdate(params.userId, updateData);
+
+  await PaymentHistory.create({
+    userId: new Types.ObjectId(params.userId),
+    subscriptionId: subscription._id,
+    stripeInvoiceId: stripeSubscriptionId, // no real invoice for one-time payments
+    stripePaymentIntentId: params.paymentIntentId ?? null,
+    amount: params.amountTotal / 100,
+    currency: params.currency,
+    status: 'succeeded',
+    paymentMethod: 'card',
+    paidAt: now,
+  });
+
+  return subscription;
 }
 
 /**

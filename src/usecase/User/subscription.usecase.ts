@@ -4,7 +4,7 @@ import Subscription from '../../models/subscription';
 import PaymentHistory from '../../models/paymentHistory';
 import User from '../../models/user';
 import { Types } from 'mongoose';
-import { getUserActiveSubscription, ensureStripeCustomerId } from '../../utils/subscriptionHelper';
+import { getUserActiveSubscription, ensureStripeCustomerId, createLifetimeSubscription } from '../../utils/subscriptionHelper';
 import { generateSerialKey } from '../../utils/string';
 
 export class SubscriptionUseCase {
@@ -77,10 +77,13 @@ export class SubscriptionUseCase {
       await ensureStripeCustomerId(userId, stripeCustomerId);
     }
 
+    // Lifetime plans are a one-time payment, not a recurring subscription
+    const isLifetime = plan.interval === 'lifetime';
+
     // Create Stripe checkout session
     const session = await stripe.checkout.sessions.create({
       customer: stripeCustomerId,
-      mode: 'subscription',
+      mode: isLifetime ? 'payment' : 'subscription',
       payment_method_types: ['card'],
       line_items: [
         {
@@ -139,6 +142,10 @@ export class SubscriptionUseCase {
         throw new Error('No active subscription found');
       }
 
+      if (subscription.isLifetime) {
+        throw new Error("Lifetime purchases don't need to be canceled");
+      }
+
       // Check if already scheduled for cancellation
       if (subscription.cancelAtPeriodEnd) {
         throw new Error('Subscription is already scheduled for cancellation');
@@ -189,6 +196,10 @@ export class SubscriptionUseCase {
 
       if (!subscription) {
         throw new Error('No subscription found to reactivate');
+      }
+
+      if (subscription.isLifetime) {
+        throw new Error('Lifetime purchases are always active');
       }
 
       console.log('Reactivating subscription:', {
@@ -318,6 +329,25 @@ export class SubscriptionUseCase {
             subscription = await Subscription.findById(newSubscription._id).populate('planId');
           }
         }
+      } else if (
+        session.mode === 'payment' &&
+        session.payment_status === 'paid' &&
+        session.metadata?.userId &&
+        session.metadata?.planId
+      ) {
+        // Lifetime (one-time payment) — no Stripe Subscription object exists.
+        // Fallback in case the webhook hasn't created it yet.
+        const created = await createLifetimeSubscription({
+          userId: session.metadata.userId,
+          planId: session.metadata.planId,
+          stripeCustomerId: typeof session.customer === 'string' ? session.customer : (session.customer as any)?.id,
+          checkoutSessionId: session.id,
+          amountTotal: session.amount_total ?? 0,
+          currency: session.currency ?? 'usd',
+          paymentIntentId: typeof session.payment_intent === 'string' ? session.payment_intent : null,
+        });
+
+        subscription = await Subscription.findById(created._id).populate('planId');
       }
 
       return {

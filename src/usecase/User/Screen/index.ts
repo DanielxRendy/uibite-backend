@@ -11,6 +11,7 @@ import archiver from "archiver";
 import path from "path";
 import fs from "fs";
 import User from "../../../models/user";
+import { isUserPro } from "../../../utils/subscriptionHelper";
 
 const GetById = async (id: string, res: Response, next: NextFunction) => {
   try {
@@ -76,7 +77,7 @@ const GetList = async (
   }
 };
 
-const Download = async (req: Request, res: Response, next: NextFunction) => {
+const Download = async (req: Request | any, res: Response, next: NextFunction) => {
   try {
     const { category, app } = req.query;
     console.log(" req.query", req.query);
@@ -87,6 +88,24 @@ const Download = async (req: Request, res: Response, next: NextFunction) => {
     if (user) {
       isUserAuthenticated = true;
       userId = user._id;
+    }
+
+    // Plugin requests already passed isPluginAuth (active subscription
+    // required); admins aren't customers, so neither is gated here.
+    const isPluginRequest = Boolean(req.user?.id);
+    const isAdmin = user?.userType === "administrator";
+
+    if (!isPluginRequest && !isAdmin) {
+      const isPro = await isUserPro(userId);
+      if (!isPro) {
+        return sendResponse(
+          res,
+          403,
+          false,
+          { blocked: true },
+          "DOWNLOAD_REQUIRES_PRO"
+        );
+      }
     }
 
     if (!app && !category) {

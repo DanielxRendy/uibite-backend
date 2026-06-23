@@ -14,6 +14,12 @@ import { sendResponse } from "../../utils/express";
 import { createJWTToken } from "../../utils/jwt";
 import { Types } from "mongoose";
 import sanitizedConfig from "../../config";
+import { isUserPro } from "../../utils/subscriptionHelper";
+
+const withPremiumStatus = async (user: any) => {
+  const isPremium = await isUserPro(user._id);
+  return { ...user.toJSON(), isPremium };
+};
 
 export const userAuthLoginusecase = async (
   data: {
@@ -66,7 +72,7 @@ export const userAuthLoginusecase = async (
 
     return res.send({
       success: true,
-      data: user,
+      data: await withPremiumStatus(user),
       message: "Success login",
     });
   } catch (e) {
@@ -92,7 +98,7 @@ export const userAuthChekUserLoginUsecase = async (
     jwt.verify(token, JWT_SECRET);
     return res.status(200).send({
       success: true,
-      data: user,
+      data: await withPremiumStatus(user),
       message: "Login success",
     });
   } catch (err: any) {
@@ -247,7 +253,7 @@ export const userAutGoogleLoginUsecase = async (
 
         return res.send({
           success: true,
-          data: existingByEmail,
+          data: await withPremiumStatus(existingByEmail),
           message: "Success login",
         });
       }
@@ -269,7 +275,7 @@ export const userAutGoogleLoginUsecase = async (
 
     return res.send({
       success: true,
-      data: user,
+      data: await withPremiumStatus(user),
       message: "Success login",
     });
   } catch (err: any) {
@@ -452,7 +458,7 @@ export const userAutGoogleSignupUsecase = async (
 
     return res.send({
       success: true,
-      data: user,
+      data: await withPremiumStatus(user),
       message: "Signup successful",
     });
   } catch (err: any) {

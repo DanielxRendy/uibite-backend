@@ -5,6 +5,7 @@ import PaymentHistory from '../../../models/paymentHistory';
 import User from '../../../models/user';
 import { Types } from 'mongoose';
 import { generateSerialKey } from '../../../utils/string';
+import { createLifetimeSubscription } from '../../../utils/subscriptionHelper';
 
 /**
  * Stripe webhook handler
@@ -73,9 +74,30 @@ export const stripeWebhookController = async (req: Request, res: Response) => {
  * Handle checkout session completed
  */
 async function handleCheckoutSessionCompleted(session: any) {
-  const { customer, subscription, metadata } = session;
+  const { customer, subscription, metadata, mode } = session;
 
-  if (!subscription || !metadata?.userId || !metadata?.planId) {
+  if (!metadata?.userId || !metadata?.planId) {
+    console.log('Missing required data in checkout session');
+    return;
+  }
+
+  if (mode === 'payment') {
+    // Lifetime (one-time payment) — Stripe never creates a Subscription
+    // object for this mode, so there's nothing to retrieve from `subscription`.
+    await createLifetimeSubscription({
+      userId: metadata.userId,
+      planId: metadata.planId,
+      stripeCustomerId: customer as string,
+      checkoutSessionId: session.id,
+      amountTotal: session.amount_total ?? 0,
+      currency: session.currency ?? 'usd',
+      paymentIntentId: typeof session.payment_intent === 'string' ? session.payment_intent : null,
+    });
+    console.log('Lifetime subscription created for user:', metadata.userId);
+    return;
+  }
+
+  if (!subscription) {
     console.log('Missing required data in checkout session');
     return;
   }

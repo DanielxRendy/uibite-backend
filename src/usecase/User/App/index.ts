@@ -12,9 +12,11 @@ import AppLike from "../../../models/appLike";
 import AppView from "../../../models/appView";
 import { sendResponse } from "../../../utils/express";
 import { PipelineStage, SortOrder, Types } from "mongoose";
+import { isUserPro } from "../../../utils/subscriptionHelper";
+import { checkFreeAppAccess, FREE_APPS_PER_MONTH } from "../../../utils/freeAppAccess";
 
 const GetById = async (
-  req: Request,
+  req: Request | any,
   id: string,
   res: Response,
   next: NextFunction
@@ -25,6 +27,50 @@ const GetById = async (
     const user = await User.findOne({ token: token });
     if (user) {
       userId = user._id;
+    }
+
+    // Requests coming through the Figma plugin route already passed
+    // isPluginAuth (active subscription required) — never quota-limit those.
+    // Admins browsing the public site shouldn't be capped either.
+    const isPluginRequest = Boolean(req.user?.id);
+    const isAdmin = user?.userType === "administrator";
+
+    if (!isPluginRequest && !isAdmin) {
+      const isPro = await isUserPro(userId);
+
+      if (!isPro) {
+        const anonId = req.headers["x-anon-id"];
+        const identityKey = userId
+          ? `user:${userId}`
+          : typeof anonId === "string" && anonId
+          ? `anon:${anonId}`
+          : null;
+
+        // No stable identity to track (e.g. direct API call without our
+        // frontend's anon-id header) — fail open rather than collapse
+        // every untracked caller into one shared bucket.
+        if (identityKey) {
+          const allowed = await checkFreeAppAccess(identityKey, id);
+          if (!allowed) {
+            const blockedApp: any = await App.findOne({ _id: id, deletedAt: { $eq: null } })
+              .select("name iconFile iconUrl");
+
+            return sendResponse(
+              res,
+              403,
+              false,
+              {
+                blocked: true,
+                limit: FREE_APPS_PER_MONTH,
+                app: blockedApp
+                  ? { name: blockedApp.name, iconFile: blockedApp.iconFile, iconUrl: blockedApp.iconUrl }
+                  : null,
+              },
+              "APP_LIMIT_REACHED"
+            );
+          }
+        }
+      }
     }
 
     const existingData: any = await App.findOne({
