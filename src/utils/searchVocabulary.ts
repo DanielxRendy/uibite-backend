@@ -1,0 +1,232 @@
+import Category from "../models/category";
+import Subcategory from "../models/Subcategory";
+import ScreenCategory from "../models/screenCategory";
+import App from "../models/app";
+import Screen from "../models/screen";
+import { SearchClassification, SearchMode } from "../lib/geminiSearch";
+
+export interface AppsVocabulary {
+  mode: "apps";
+  categories: { id: string; name: string }[];
+  subcategories: { id: string; name: string }[];
+  platforms: string[];
+  tags: string[];
+}
+
+export interface ScreensVocabulary {
+  mode: "screens";
+  categories: { id: string; name: string }[];
+  uiPatterns: string[];
+  designPatterns: string[];
+  funnelStages: string[];
+  conversionRisks: string[];
+}
+
+export interface ModulesVocabulary {
+  mode: "modules";
+  flowTypes: string[];
+}
+
+export type SearchVocabulary = AppsVocabulary | ScreensVocabulary | ModulesVocabulary;
+
+// These two are real Mongoose enums (see models/screen.ts, models/modul.ts) —
+// safe to hardcode rather than querying for them.
+const FUNNEL_STAGES = ["awareness", "activation", "retention", "referral", "revenue"];
+const CONVERSION_RISKS = ["low", "medium", "high"];
+const FLOW_TYPES = [
+  "onboarding", "auth", "checkout", "home", "profile",
+  "settings", "search", "payment", "discovery", "other",
+];
+
+// Free-text fields (tags, uiPatterns, designPatterns) have no schema-level
+// enum and could have very high cardinality — cap how many distinct values
+// we pull and hand to the LLM, ranked by frequency.
+const MAX_FREE_TEXT_VALUES = 200;
+const CACHE_TTL_MS = 10 * 60 * 1000;
+
+const cache = new Map<SearchMode, { value: SearchVocabulary; expiresAt: number }>();
+
+async function buildAppsVocabulary(): Promise<AppsVocabulary> {
+  const [categories, subcategories, platforms, tagRows] = await Promise.all([
+    Category.find({ deletedAt: { $eq: null } }).select("_id name").lean(),
+    Subcategory.find({ deletedAt: { $eq: null } }).select("_id name").lean(),
+    App.distinct("platform", { deletedAt: { $eq: null } }),
+    App.aggregate([
+      { $match: { deletedAt: { $eq: null } } },
+      { $unwind: "$tags" },
+      { $group: { _id: "$tags", count: { $sum: 1 } } },
+      { $sort: { count: -1 } },
+      { $limit: MAX_FREE_TEXT_VALUES },
+    ]),
+  ]);
+
+  return {
+    mode: "apps",
+    categories: (categories as any[]).map((c) => ({ id: c._id.toString(), name: c.name })),
+    subcategories: (subcategories as any[]).map((s) => ({ id: s._id.toString(), name: s.name })),
+    platforms: (platforms as any[]).filter((p) => typeof p === "string" && p.trim()),
+    tags: (tagRows as any[]).map((r) => r._id).filter((t) => typeof t === "string" && t.trim()),
+  };
+}
+
+async function buildScreensVocabulary(): Promise<ScreensVocabulary> {
+  const [categories, uiPatternRows, designPatternRows] = await Promise.all([
+    ScreenCategory.find({ deletedAt: { $eq: null } }).select("_id name").lean(),
+    Screen.aggregate([
+      { $match: { deletedAt: { $eq: null } } },
+      { $unwind: "$uiPatterns" },
+      { $group: { _id: "$uiPatterns", count: { $sum: 1 } } },
+      { $sort: { count: -1 } },
+      { $limit: MAX_FREE_TEXT_VALUES },
+    ]),
+    Screen.aggregate([
+      { $match: { deletedAt: { $eq: null } } },
+      { $unwind: "$aiAnalysis.designPatterns" },
+      { $group: { _id: "$aiAnalysis.designPatterns", count: { $sum: 1 } } },
+      { $sort: { count: -1 } },
+      { $limit: MAX_FREE_TEXT_VALUES },
+    ]),
+  ]);
+
+  return {
+    mode: "screens",
+    categories: (categories as any[]).map((c) => ({ id: c._id.toString(), name: c.name })),
+    uiPatterns: (uiPatternRows as any[]).map((r) => r._id).filter((v) => typeof v === "string" && v.trim()),
+    designPatterns: (designPatternRows as any[]).map((r) => r._id).filter((v) => typeof v === "string" && v.trim()),
+    funnelStages: FUNNEL_STAGES,
+    conversionRisks: CONVERSION_RISKS,
+  };
+}
+
+function buildModulesVocabulary(): ModulesVocabulary {
+  return { mode: "modules", flowTypes: FLOW_TYPES };
+}
+
+/** Cached per mode (~10 min) — rebuilt from real data, never hand-maintained. */
+export async function getSearchVocabulary(mode: SearchMode): Promise<SearchVocabulary> {
+  const cached = cache.get(mode);
+  if (cached && cached.expiresAt > Date.now()) {
+    return cached.value;
+  }
+
+  let value: SearchVocabulary;
+  if (mode === "apps") value = await buildAppsVocabulary();
+  else if (mode === "screens") value = await buildScreensVocabulary();
+  else value = buildModulesVocabulary();
+
+  cache.set(mode, { value, expiresAt: Date.now() + CACHE_TTL_MS });
+  return value;
+}
+
+export function vocabularyToPromptLines(vocab: SearchVocabulary): string[] {
+  if (vocab.mode === "apps") {
+    return [
+      `Valid category names: ${vocab.categories.map((c) => c.name).join(", ") || "(none)"}`,
+      `Valid subcategory names: ${vocab.subcategories.map((s) => s.name).join(", ") || "(none)"}`,
+      `Valid platform values: ${vocab.platforms.join(", ") || "(none)"}`,
+      `Valid tag values: ${vocab.tags.join(", ") || "(none)"}`,
+    ];
+  }
+  if (vocab.mode === "screens") {
+    return [
+      `Valid category names: ${vocab.categories.map((c) => c.name).join(", ") || "(none)"}`,
+      `Valid uiPatterns values: ${vocab.uiPatterns.join(", ") || "(none)"}`,
+      `Valid designPatterns values: ${vocab.designPatterns.join(", ") || "(none)"}`,
+      `Valid funnelStage values: ${vocab.funnelStages.join(", ")}`,
+      `Valid conversionRisk values: ${vocab.conversionRisks.join(", ")}`,
+    ];
+  }
+  return [`Valid flowType values: ${vocab.flowTypes.join(", ")}`];
+}
+
+export interface ValidatedAppsFilter {
+  mode: "apps";
+  categoryIds: string[];
+  tags: string[];
+  platform?: string;
+  keywords: string[];
+}
+
+export interface ValidatedScreensFilter {
+  mode: "screens";
+  categoryIds: string[];
+  uiPatterns: string[];
+  designPatterns: string[];
+  funnelStage?: string;
+  conversionRisk?: string;
+  keywords: string[];
+}
+
+export interface ValidatedModulesFilter {
+  mode: "modules";
+  flowType?: string;
+  keywords: string[];
+}
+
+export type ValidatedFilter = ValidatedAppsFilter | ValidatedScreensFilter | ValidatedModulesFilter;
+
+const norm = (s: string) => s.trim().toLowerCase();
+
+/** Returns only the candidates that case-insensitively match a real allowed value. Anything else is silently dropped. */
+function pickValidMany(candidates: string[] | undefined, allowed: string[]): string[] {
+  if (!Array.isArray(candidates) || candidates.length === 0) return [];
+  const allowedByNorm = new Map(allowed.map((a) => [norm(a), a]));
+  const out: string[] = [];
+  for (const c of candidates) {
+    if (typeof c !== "string") continue;
+    const match = allowedByNorm.get(norm(c));
+    if (match && !out.includes(match)) out.push(match);
+  }
+  return out;
+}
+
+function pickValidOne(candidate: string | undefined, allowed: string[]): string | undefined {
+  if (typeof candidate !== "string" || !candidate.trim()) return undefined;
+  return allowed.find((a) => norm(a) === norm(candidate));
+}
+
+/**
+ * The security/accuracy boundary: never trust Gemini's raw output. Every
+ * field is intersected against real DB-derived vocabulary here — anything
+ * not found (hallucinated, off-topic, or an injection attempt) is dropped
+ * silently rather than erroring, so the caller always gets a safe, typed
+ * filter back even from a garbage or adversarial `raw` input.
+ */
+export function validateClassification(
+  vocab: SearchVocabulary,
+  raw: SearchClassification | null
+): ValidatedFilter {
+  const keywords = Array.isArray(raw?.keywords)
+    ? raw!.keywords.filter((k): k is string => typeof k === "string" && k.trim().length > 0).slice(0, 10)
+    : [];
+
+  if (vocab.mode === "apps") {
+    const categoryNames = pickValidMany(raw?.categoryNames, vocab.categories.map((c) => c.name));
+    return {
+      mode: "apps",
+      categoryIds: vocab.categories.filter((c) => categoryNames.includes(c.name)).map((c) => c.id),
+      tags: pickValidMany(raw?.tags, vocab.tags),
+      platform: pickValidOne(raw?.platform, vocab.platforms),
+      keywords,
+    };
+  }
+
+  if (vocab.mode === "screens") {
+    const categoryNames = pickValidMany(raw?.categoryNames, vocab.categories.map((c) => c.name));
+    return {
+      mode: "screens",
+      categoryIds: vocab.categories.filter((c) => categoryNames.includes(c.name)).map((c) => c.id),
+      uiPatterns: pickValidMany(raw?.uiPatterns, vocab.uiPatterns),
+      designPatterns: pickValidMany(raw?.designPatterns, vocab.designPatterns),
+      funnelStage: pickValidOne(raw?.funnelStage, vocab.funnelStages),
+      conversionRisk: pickValidOne(raw?.conversionRisk, vocab.conversionRisks),
+      keywords,
+    };
+  }
+
+  return {
+    mode: "modules",
+    flowType: pickValidOne(raw?.flowType, vocab.flowTypes),
+    keywords,
+  };
+}

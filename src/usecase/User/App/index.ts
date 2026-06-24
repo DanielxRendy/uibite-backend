@@ -134,7 +134,7 @@ const SORT_MAP: Record<string, Record<string, SortOrder>> = {
   "z-a": { name: -1 },
 };
 
-const buildScreensAggregation = (appIds: any[]): PipelineStage[] => [
+export const buildScreensAggregation = (appIds: any[]): PipelineStage[] => [
   { $match: { app: { $in: appIds }, deletedAt: { $eq: null } } },
   { $sort: { order: 1 } },
   {
