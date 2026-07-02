@@ -92,6 +92,8 @@ export const Create = async (
         icons.push(relativePath);
       }
     }
+    const order = await App.countDocuments({ deletedAt: { $eq: null } });
+
     const existingData = await App.create({
       name,
       category,
@@ -110,6 +112,7 @@ export const Create = async (
       linkWebsite,
       iconFile: icons[0],
       screenshots: imagesSlideUrl,
+      order,
       createdAt: new Date(),
       createdBy: userId,
     });
@@ -398,6 +401,7 @@ const GetList = async (res: Response, next: NextFunction) => {
     const detailData = await App.find({
       deletedAt: { $eq: null },
     })
+      .sort({ order: 1, createdAt: -1 })
       .populate("category", "_id name")
       .populate("subcategory", "_id name");
 
@@ -463,6 +467,75 @@ const CompareApp = async (
   }
 };
 
+const UpdateOrder = async (
+  data: {
+    apps: {
+      id: string;
+      order: number;
+    }[];
+  },
+  userId: string,
+  res: Response,
+  next: NextFunction
+) => {
+  try {
+    const { apps } = data;
+    if (!apps || apps.length === 0) {
+      return sendResponse(res, 400, false, null, "No apps to update");
+    }
+
+    const orders = apps.map((a) => a.order);
+    if (orders.some((o) => o < 0)) {
+      return sendResponse(
+        res,
+        400,
+        false,
+        null,
+        "Order number cannot be negative"
+      );
+    }
+
+    const appIds = apps.map((a) => a.id);
+
+    const existingApps = await App.find({
+      _id: { $in: appIds },
+      deletedAt: { $eq: null },
+    });
+
+    if (existingApps.length !== appIds.length) {
+      const foundIds = existingApps.map((a) => a._id.toString());
+      const notFoundIds = appIds.filter((id) => !foundIds.includes(id));
+      return sendResponse(
+        res,
+        400,
+        false,
+        { notFoundIds },
+        `Apps not found: ${notFoundIds.join(", ")}`
+      );
+    }
+
+    for (const app of apps) {
+      const existing = await App.findById(app.id);
+      if (existing) {
+        existing.order = app.order;
+        existing.updatedAt = new Date();
+        existing.updatedBy = ObjectId(userId);
+        await existing.save();
+      }
+    }
+
+    return sendResponse(
+      res,
+      200,
+      true,
+      { updatedCount: existingApps.length },
+      SUCCESS_UPDATE(MODULE_NAME.APP)
+    );
+  } catch (e) {
+    next(e);
+  }
+};
+
 const AppUsecase = {
   Create,
   Delete,
@@ -470,5 +543,6 @@ const AppUsecase = {
   GetList,
   Update,
   CompareApp,
+  UpdateOrder,
 };
 export default AppUsecase;

@@ -76,6 +76,11 @@ const AppSchema: Schema<AppDocument> = new Schema({
     required: false,
     default: false,
   },
+  order: {
+    type: Number,
+    required: false,
+    default: 0,
+  },
   createdAt: {
     type: Date,
     default: () => new Date(),
@@ -175,6 +180,7 @@ const AppSchema: Schema<AppDocument> = new Schema({
 });
 
 AppSchema.index({ deletedAt: 1, createdAt: -1 });
+AppSchema.index({ order: 1, createdAt: -1 });
 AppSchema.index({ category: 1, deletedAt: 1 });
 AppSchema.index({ subcategory: 1, deletedAt: 1 });
 AppSchema.index(

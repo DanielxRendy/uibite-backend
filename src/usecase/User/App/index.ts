@@ -138,6 +138,7 @@ const GetById = async (
 };
 
 const SORT_MAP: Record<string, Record<string, SortOrder>> = {
+  featured: { order: 1, createdAt: -1 },
   newest: { createdAt: -1 },
   oldest: { createdAt: 1 },
   "a-z": { name: 1 },
@@ -192,6 +193,7 @@ const GetList = async (
     // Unauthenticated: return first 12 apps, no filters, no pagination
     if (!isUserAuthenticated) {
       const listData: any[] = await App.find({ deletedAt: { $eq: null } })
+        .sort(SORT_MAP.featured)
         .limit(12)
         .select("_id name category subcategory platform iconFile iconUrl description downloads rating tags color company screenshots featured trending updatedAt createdAt countries linkPlayStore linkAppStore linkWebsite")
         .populate("category", "_id name")
@@ -264,7 +266,7 @@ const GetList = async (
       if (list.length > 0) filter.countries = { $in: list };
     }
 
-    const sortQuery = SORT_MAP[sort] ?? { createdAt: -1 };
+    const sortQuery = SORT_MAP[sort] ?? SORT_MAP.featured;
 
     const [listData, total] = await Promise.all([
       App.find(filter)

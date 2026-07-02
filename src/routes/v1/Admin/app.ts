@@ -62,4 +62,10 @@ AppRouter.post(
   asyncErrorHandler(AppController.CompareApp)
 );
 
+AppRouter.put(
+  "/update-order",
+  asyncErrorHandler(isAuth()),
+  asyncErrorHandler(AppController.UpdateOrder)
+);
+
 export default AppRouter;

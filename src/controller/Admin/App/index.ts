@@ -175,6 +175,16 @@ const CompareApp = async (req: Request, res: Response, next: NextFunction) => {
   }
 };
 
+const UpdateOrder = async (req: any, res: Response, next: NextFunction) => {
+  try {
+    const { apps } = req.body;
+    const userId = req.user.userId;
+    await AppUsecase.UpdateOrder({ apps }, userId, res, next);
+  } catch (e) {
+    next(e);
+  }
+};
+
 const AppController = {
   Create,
   Update,
@@ -182,6 +192,7 @@ const AppController = {
   GetById,
   GetList,
   CompareApp,
+  UpdateOrder,
 };
 
 export default AppController;
