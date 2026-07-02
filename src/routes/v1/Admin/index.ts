@@ -10,6 +10,7 @@ import ComponentRouter from "./component";
 import PlansRouter from "./plans";
 import GlobalComponentRouter from "./globalComponent";
 import CategoryGlobalComponentRouter from "./categoryGlobalComponent";
+import Top10ConfigRouter from "./top10Config";
 
 const RouterV1Amin = express.Router();
 
@@ -24,5 +25,6 @@ RouterV1Amin.use("/component", ComponentRouter);
 RouterV1Amin.use("/plans", PlansRouter);
 RouterV1Amin.use("/global-component", GlobalComponentRouter);
 RouterV1Amin.use("/category-global-component", CategoryGlobalComponentRouter);
+RouterV1Amin.use("/top10-config", Top10ConfigRouter);
 
 export default RouterV1Amin;

@@ -21,4 +21,5 @@ export const MODULE_NAME = {
   CATEGORYGLOBALCOMPONENT: "Category Global Component",
   BOOKMARK: "Bookmark",
   SEARCH: "Search",
+  TOP10CONFIG: "Top 10 Config",
 };

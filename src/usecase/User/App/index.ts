@@ -10,10 +10,20 @@ import App from "../../../models/app";
 import Screen from "../../../models/screen";
 import AppLike from "../../../models/appLike";
 import AppView from "../../../models/appView";
+import Top10Config, {
+  TOP10_CONFIG_SINGLETON_KEY,
+} from "../../../models/top10Config";
 import { sendResponse } from "../../../utils/express";
 import { PipelineStage, SortOrder, Types } from "mongoose";
 import { isUserPro } from "../../../utils/subscriptionHelper";
 import { checkFreeAppAccess, FREE_APPS_PER_MONTH } from "../../../utils/freeAppAccess";
+import {
+  getCurrentMonthRange,
+  getViewRankedAppIds,
+  getViewCountsForApps,
+  getScreenCountPaddedAppIds,
+  fetchAppsWithScreensOrdered,
+} from "../../shared/top10Ranking";
 
 const GetById = async (
   req: Request | any,
@@ -467,118 +477,100 @@ const TrackView = async (appId: string, res: Response, next: NextFunction) => {
   }
 };
 
-// Fetch apps by IDs and attach their screens (up to 7 per app)
-const fetchAppsWithScreens = async (appIds: any[]) => {
-  const apps = await App.find({
-    _id: { $in: appIds },
-    deletedAt: { $eq: null },
-  })
-    .populate("category", "_id name")
-    .populate("subcategory", "_id name");
-
-  const allScreens = await Screen.aggregate([
-    { $match: { app: { $in: appIds }, deletedAt: { $eq: null } } },
-    { $sort: { order: 1 } },
-    { $group: { _id: "$app", screens: { $push: "$$ROOT" } } },
-    { $project: { screens: { $slice: ["$screens", 7] } } },
-    { $unwind: "$screens" },
-    { $replaceRoot: { newRoot: "$screens" } },
-    {
-      $lookup: {
-        from: "moduls",
-        localField: "modul",
-        foreignField: "_id",
-        as: "modul",
-      },
-    },
-    {
-      $lookup: {
-        from: "screencategories",
-        localField: "category",
-        foreignField: "_id",
-        as: "category",
-      },
-    },
-    { $unwind: { path: "$modul", preserveNullAndEmptyArrays: true } },
-    { $unwind: { path: "$category", preserveNullAndEmptyArrays: true } },
-    {
-      $project: {
-        "modul._id": 1,
-        "modul.name": 1,
-        "category._id": 1,
-        "category.name": 1,
-        app: 1,
-        name: 1,
-        order: 1,
-        image: 1,
-        description: 1,
-        originalName: 1,
-      },
-    },
-  ]);
-
-  const screensByAppId = allScreens.reduce((acc: any, screen: any) => {
-    const id = screen.app.toString();
-    if (!acc[id]) acc[id] = [];
-    acc[id].push(screen);
-    return acc;
-  }, {});
-
-  return { apps, screensByAppId };
-};
-
 const GetTop10Month = async (res: Response, next: NextFunction) => {
   try {
     const TOP = 10;
-    const now = new Date();
-    const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
-    const endOfMonth = new Date(
-      now.getFullYear(),
-      now.getMonth() + 1,
-      0,
-      23,
-      59,
-      59,
-      999
-    );
+    const { startOfMonth, endOfMonth } = getCurrentMonthRange();
 
-    // Step 1: top viewed apps this month
-    const topViews = await AppView.aggregate([
-      { $match: { createdAt: { $gte: startOfMonth, $lte: endOfMonth } } },
-      { $group: { _id: "$app", viewCount: { $sum: 1 } } },
-      { $sort: { viewCount: -1 } },
-      { $limit: TOP },
-    ]);
+    const config = await Top10Config.findOne({
+      key: TOP10_CONFIG_SINGLETON_KEY,
+    });
 
-    const viewedIds = topViews.map((v) => v._id);
-    const viewCountMap = new Map(
-      topViews.map((v) => [v._id.toString(), v.viewCount])
-    );
+    if (!config || config.mode === "auto") {
+      // Step 1: top viewed apps this month
+      const { ids: viewedIds, viewCountMap } = await getViewRankedAppIds(
+        startOfMonth,
+        endOfMonth,
+        TOP
+      );
 
-    // Step 2: if < TOP, pad with apps that have the most screens (exclude already included)
-    let padIds: any[] = [];
-    if (viewedIds.length < TOP) {
-      const needed = TOP - viewedIds.length;
-      const padResult = await Screen.aggregate([
-        { $match: { deletedAt: { $eq: null }, app: { $nin: viewedIds } } },
-        { $group: { _id: "$app", screenCount: { $sum: 1 } } },
-        { $sort: { screenCount: -1 } },
-        { $limit: needed },
-        {
-          $lookup: {
-            from: "apps",
-            localField: "_id",
-            foreignField: "_id",
-            as: "appData",
-          },
-        },
-        { $unwind: "$appData" },
-        { $match: { "appData.deletedAt": { $eq: null } } },
-      ]);
-      padIds = padResult.map((r) => r._id);
+      // Step 2: if < TOP, pad with apps that have the most screens (exclude already included)
+      const padIds = await getScreenCountPaddedAppIds(
+        viewedIds,
+        TOP - viewedIds.length
+      );
+
+      const allIds = [...viewedIds, ...padIds];
+      if (allIds.length === 0) {
+        return sendResponse(
+          res,
+          200,
+          true,
+          [],
+          SUCCESS_GET_LIST(MODULE_NAME.APP)
+        );
+      }
+
+      // Step 3: fetch full app data + screens, in ranked order
+      const apps = await fetchAppsWithScreensOrdered(allIds);
+      const appsMap = new Map(apps.map((a: any) => [a._id.toString(), a]));
+
+      const result = allIds
+        .map((id) => {
+          const app: any = appsMap.get(id.toString());
+          if (!app) return null;
+          return {
+            ...app,
+            viewCount: viewCountMap.get(id.toString()) ?? 0,
+          };
+        })
+        .filter(Boolean);
+
+      return sendResponse(
+        res,
+        200,
+        true,
+        result,
+        SUCCESS_GET_LIST(MODULE_NAME.APP)
+      );
     }
 
-    const allIds = [...viewedIds, ...padIds];
+    // Manual mode: admin-curated apps first (in rank order), padded with traffic ranking.
+    const rankedManualIds = [...config.manualApps]
+      .sort((a, b) => a.rank - b.rank)
+      .map((entry) => entry.app);
+
+    // Drop any deleted/missing apps, preserving the config's rank order, before computing padding.
+    const existingApps = await App.find({
+      _id: { $in: rankedManualIds },
+      deletedAt: { $eq: null },
+    }).select("_id");
+    const existingIdSet = new Set(existingApps.map((a) => a._id.toString()));
+    const manualIds = rankedManualIds
+      .filter((id: any) => existingIdSet.has(id.toString()))
+      .slice(0, TOP);
+
+    const needed = TOP - manualIds.length;
+    let viewPadIds: any[] = [];
+    let screenPadIds: any[] = [];
+    if (needed > 0) {
+      const { ids } = await getViewRankedAppIds(
+        startOfMonth,
+        endOfMonth,
+        needed,
+        manualIds
+      );
+      viewPadIds = ids;
+
+      if (viewPadIds.length < needed) {
+        screenPadIds = await getScreenCountPaddedAppIds(
+          [...manualIds, ...viewPadIds],
+          needed - viewPadIds.length
+        );
+      }
+    }
+
+    const allIds = [...manualIds, ...viewPadIds, ...screenPadIds];
     if (allIds.length === 0) {
       return sendResponse(
         res,
@@ -589,28 +581,23 @@ const GetTop10Month = async (res: Response, next: NextFunction) => {
       );
     }
 
-    // Step 3: fetch full app data + screens for all IDs
-    const { apps, screensByAppId } = await fetchAppsWithScreens(allIds);
+    const manualViewCountMap = await getViewCountsForApps(
+      manualIds,
+      startOfMonth,
+      endOfMonth
+    );
+
+    const apps = await fetchAppsWithScreensOrdered(allIds);
     const appsMap = new Map(apps.map((a: any) => [a._id.toString(), a]));
 
-    // Build result: viewed apps first (ranked), then pad apps
-    const buildEntry = (id: string, viewCount = 0) => {
-      const app: any = appsMap.get(id);
-      if (!app) return null;
-      const appId = app._id.toString();
-      return {
-        ...(app.toObject?.() ?? app),
-        screens: screensByAppId[appId] || [],
-        viewCount,
-      };
-    };
-
-    const result = [
-      ...viewedIds.map((id) =>
-        buildEntry(id.toString(), viewCountMap.get(id.toString()) ?? 0)
-      ),
-      ...padIds.map((id) => buildEntry(id.toString(), 0)),
-    ].filter(Boolean);
+    const result = allIds
+      .map((id) => {
+        const app: any = appsMap.get(id.toString());
+        if (!app) return null;
+        const viewCount = manualViewCountMap.get(id.toString()) ?? 0;
+        return { ...app, viewCount };
+      })
+      .filter(Boolean);
 
     return sendResponse(
       res,
