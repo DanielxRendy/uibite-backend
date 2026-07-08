@@ -163,6 +163,14 @@ const GetList = async (req: Request, res: Response, next: NextFunction) => {
   }
 };
 
+const GetListTable = async (req: Request, res: Response, next: NextFunction) => {
+  try {
+    await AppUsecase.GetListTable(res, next);
+  } catch (e) {
+    next(e);
+  }
+};
+
 const CompareApp = async (req: Request, res: Response, next: NextFunction) => {
   try {
     const { appId } = req.params;
@@ -191,6 +199,7 @@ const AppController = {
   Delete,
   GetById,
   GetList,
+  GetListTable,
   CompareApp,
   UpdateOrder,
 };

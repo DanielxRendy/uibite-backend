@@ -56,6 +56,12 @@ AppRouter.get(
   asyncErrorHandler(AppController.GetList)
 );
 
+AppRouter.get(
+  "/get-list-table",
+  asyncErrorHandler(isAuth()),
+  asyncErrorHandler(AppController.GetListTable)
+);
+
 AppRouter.post(
   "/ai-compare/:appId",
   asyncErrorHandler(isAuth()),

@@ -417,6 +417,35 @@ const GetList = async (res: Response, next: NextFunction) => {
   }
 };
 
+// Lightweight list for the App Management table — only fields the table
+// actually renders, skipping heavy AI-generated fields (aiInsights,
+// aiComparison, competitors). Kept separate from GetList so existing
+// consumers (Top10/Component/FlowDiagram/Screenshot pickers) are untouched.
+const GetListTable = async (res: Response, next: NextFunction) => {
+  try {
+    const detailData = await App.find({
+      deletedAt: { $eq: null },
+    })
+      .select(
+        "name category subcategory platform iconUrl iconFile screenshots description downloads rating tags color company countries linkPlayStore linkAppStore linkWebsite updatedAt order"
+      )
+      .sort({ order: 1, createdAt: -1 })
+      .populate("category", "_id name")
+      .populate("subcategory", "_id name")
+      .lean();
+
+    return sendResponse(
+      res,
+      200,
+      true,
+      detailData,
+      SUCCESS_GET_LIST(MODULE_NAME.APP)
+    );
+  } catch (e) {
+    next(e);
+  }
+};
+
 const CompareApp = async (
   appId: string,
   res: Response,
@@ -541,6 +570,7 @@ const AppUsecase = {
   Delete,
   GetById,
   GetList,
+  GetListTable,
   Update,
   CompareApp,
   UpdateOrder,

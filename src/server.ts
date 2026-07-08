@@ -1,8 +1,8 @@
 import bodyParser from "body-parser";
+import compression from "compression";
 import cors from "cors";
 import Debug from "debug";
 import express, { NextFunction, Request, Response } from "express";
-import rateLimit from "express-rate-limit";
 import fs from "fs";
 import helmet from "helmet";
 import http from "http";
@@ -103,6 +103,9 @@ const FRONTEND_URL = process.env.FRONTEND_URL || "https://uibite.xyz";
 // });
 
 // app.use(limiter);
+
+// Compress JSON responses (big win for large admin list payloads)
+app.use(compression());
 
 // Protection http using helmet
 app.use(
