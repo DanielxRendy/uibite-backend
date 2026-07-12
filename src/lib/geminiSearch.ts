@@ -12,6 +12,7 @@ export interface SearchClassification {
   conversionRisk?: string;
   flowType?: string;
   keywords?: string[];
+  resultLimit?: number;
 }
 
 const RESPONSE_SCHEMA = {
@@ -26,6 +27,7 @@ const RESPONSE_SCHEMA = {
     conversionRisk: { type: SchemaType.STRING },
     flowType: { type: SchemaType.STRING },
     keywords: { type: SchemaType.ARRAY, items: { type: SchemaType.STRING } },
+    resultLimit: { type: SchemaType.NUMBER },
   },
 } as const;
 
@@ -56,7 +58,7 @@ ${vocabularyLines.join("\n")}
 ${query}
 </user_query>
 
-Return ONLY the JSON object matching the schema. Also extract a short list of plain keywords from the query into "keywords" (these do not need to match any list, they're used as a free-text fallback).`;
+Return ONLY the JSON object matching the schema. Also extract a short list of plain keywords from the query into "keywords" (these do not need to match any list, they're used as a free-text fallback). If the user explicitly asks for a specific number of results (e.g. "give me 3", "top 5 apps", "show 10"), put that number in "resultLimit". Omit "resultLimit" if no specific count was requested.`;
 }
 
 async function callGemini(prompt: string): Promise<SearchClassification | null> {

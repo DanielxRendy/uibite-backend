@@ -240,7 +240,12 @@ const GetList = async (
     const filter: Record<string, any> = { deletedAt: { $eq: null } };
 
     if (q && q.trim()) {
-      filter.$text = { $search: q.trim() };
+      // Substring match (case-insensitive) instead of $text — $text only
+      // matches whole indexed words/stems, so a partial query like "Sp"
+      // would never match "Spotify".
+      const escaped = q.trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      const regex = new RegExp(escaped, "i");
+      filter.$or = [{ name: regex }, { company: regex }, { tags: regex }];
     }
 
     if (category) {

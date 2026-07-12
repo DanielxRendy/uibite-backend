@@ -134,6 +134,7 @@ function buildInterpretedSummary(filter: ValidatedFilter, vocab: SearchVocabular
   if (!parts.length && filter.keywords.length) {
     parts.push(`keyword match: ${filter.keywords.join(", ")}`);
   }
+  if (filter.limit) parts.push(`showing top ${filter.limit}`);
   return parts;
 }
 
@@ -161,6 +162,10 @@ const SmartSearch = async (req: Request, res: Response, next: NextFunction) => {
     const raw = await classifySearchQuery(searchMode, trimmedQuery, vocabularyToPromptLines(vocabulary));
     const validated = validateClassification(vocabulary, raw);
 
+    // Honor an explicit count from the query (e.g. "top 3") but never let it
+    // exceed the server-side ceiling — clamp rather than trust the AI-derived value.
+    const resultLimit = Math.min(validated.limit ?? RESULT_LIMIT, RESULT_LIMIT);
+
     let results: any[];
 
     if (validated.mode === "apps") {
@@ -170,7 +175,7 @@ const SmartSearch = async (req: Request, res: Response, next: NextFunction) => {
         .populate("category", "_id name")
         .populate("subcategory", "_id name")
         .sort({ createdAt: -1 })
-        .limit(RESULT_LIMIT)
+        .limit(resultLimit)
         .lean();
 
       // Attach a few representative screens per app, same shape App.GetList
@@ -192,13 +197,13 @@ const SmartSearch = async (req: Request, res: Response, next: NextFunction) => {
         .populate("app", "_id name iconUrl")
         .populate("category", "_id name")
         .sort({ createdAt: -1 })
-        .limit(RESULT_LIMIT)
+        .limit(resultLimit)
         .lean();
     } else {
       const filter = buildModulesFilter(validated, trimmedQuery);
       results = await Modul.find(filter)
         .sort({ createdAt: -1 })
-        .limit(RESULT_LIMIT)
+        .limit(resultLimit)
         .lean();
     }
 

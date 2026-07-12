@@ -145,6 +145,7 @@ export interface ValidatedAppsFilter {
   tags: string[];
   platform?: string;
   keywords: string[];
+  limit?: number;
 }
 
 export interface ValidatedScreensFilter {
@@ -155,12 +156,14 @@ export interface ValidatedScreensFilter {
   funnelStage?: string;
   conversionRisk?: string;
   keywords: string[];
+  limit?: number;
 }
 
 export interface ValidatedModulesFilter {
   mode: "modules";
   flowType?: string;
   keywords: string[];
+  limit?: number;
 }
 
 export type ValidatedFilter = ValidatedAppsFilter | ValidatedScreensFilter | ValidatedModulesFilter;
@@ -200,6 +203,18 @@ export function validateClassification(
     ? raw!.keywords.filter((k): k is string => typeof k === "string" && k.trim().length > 0).slice(0, 10)
     : [];
 
+  // Only trust a whole number the model explicitly extracted from the query
+  // (e.g. "top 3", "give me 5") — anything else (missing, fractional,
+  // zero/negative, non-finite) is dropped and the caller falls back to its
+  // own default cap.
+  const limit =
+    typeof raw?.resultLimit === "number" &&
+    Number.isFinite(raw.resultLimit) &&
+    Number.isInteger(raw.resultLimit) &&
+    raw.resultLimit > 0
+      ? raw.resultLimit
+      : undefined;
+
   if (vocab.mode === "apps") {
     const categoryNames = pickValidMany(raw?.categoryNames, vocab.categories.map((c) => c.name));
     return {
@@ -208,6 +223,7 @@ export function validateClassification(
       tags: pickValidMany(raw?.tags, vocab.tags),
       platform: pickValidOne(raw?.platform, vocab.platforms),
       keywords,
+      limit,
     };
   }
 
@@ -221,6 +237,7 @@ export function validateClassification(
       funnelStage: pickValidOne(raw?.funnelStage, vocab.funnelStages),
       conversionRisk: pickValidOne(raw?.conversionRisk, vocab.conversionRisks),
       keywords,
+      limit,
     };
   }
 
@@ -228,5 +245,6 @@ export function validateClassification(
     mode: "modules",
     flowType: pickValidOne(raw?.flowType, vocab.flowTypes),
     keywords,
+    limit,
   };
 }
