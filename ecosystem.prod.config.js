@@ -2,16 +2,14 @@ module.exports = {
   apps: [
     {
       name: "screenboard-backend",
-      script: "dist/server.js", // Enty File 
+      script: "dist/server.js",
       instances: "max",
       exec_mode: "cluster",
 
-      // Load env file
       env_file: "./config.prod.env",
 
       env: {
         NODE_ENV: "production"
-        // PORT akan otomatis terbaca dari env_file
       },
 
       watch: false,

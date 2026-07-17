@@ -2,7 +2,12 @@ import path from "path";
 import dotenv from "dotenv";
 
 const ENV = process.env.NODE_ENV || "development";
-const envFile = ENV === "production" ? "config.prod.env" : "config.env";
+const envFile =
+  ENV === "production"
+    ? "config.prod.env"
+    : ENV === "staging"
+    ? "config.staging.env"
+    : "config.env";
 // Parsing the env file.
 dotenv.config({
   path: path.resolve(__dirname, `../${envFile}`),
