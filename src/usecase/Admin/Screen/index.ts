@@ -452,14 +452,10 @@ const AnalyzeScreen = async (
       conversionRisk: result.conversion_risk,
       accessibilityIssues: result.accessibility_issues,
       generatedAt: new Date(),
+      screenType: result.screen_type ?? null,
+      uiElements: result.ui_elements ?? [],
+      visualStyle: result.visual_style ?? null,
     } as any;
-
-    // Auto-sync AI design patterns → uiPatterns (merge, no duplicates)
-    if (result.design_patterns?.length) {
-      const existing = (screen.uiPatterns as string[]) ?? [];
-      const merged = Array.from(new Set([...existing, ...result.design_patterns]));
-      screen.uiPatterns = merged as any;
-    }
 
     await screen.save();
 
