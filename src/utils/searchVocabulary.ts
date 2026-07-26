@@ -4,6 +4,7 @@ import ScreenCategory from "../models/screenCategory";
 import App from "../models/app";
 import Screen from "../models/screen";
 import { SearchClassification, SearchMode } from "../lib/geminiSearch";
+import { SCREEN_TYPE_CANONICAL, UI_ELEMENTS_CANONICAL, VISUAL_STYLE_CANONICAL } from "../lib/geminiScreen";
 
 export interface AppsVocabulary {
   mode: "apps";
@@ -20,6 +21,9 @@ export interface ScreensVocabulary {
   designPatterns: string[];
   funnelStages: string[];
   conversionRisks: string[];
+  screenTypes: string[];
+  uiElements: string[];
+  visualStyles: string[];
 }
 
 export interface ModulesVocabulary {
@@ -95,6 +99,9 @@ async function buildScreensVocabulary(): Promise<ScreensVocabulary> {
     designPatterns: (designPatternRows as any[]).map((r) => r._id).filter((v) => typeof v === "string" && v.trim()),
     funnelStages: FUNNEL_STAGES,
     conversionRisks: CONVERSION_RISKS,
+    screenTypes: SCREEN_TYPE_CANONICAL as string[],
+    uiElements: UI_ELEMENTS_CANONICAL,
+    visualStyles: VISUAL_STYLE_CANONICAL as string[],
   };
 }
 
@@ -130,6 +137,9 @@ export function vocabularyToPromptLines(vocab: SearchVocabulary): string[] {
   if (vocab.mode === "screens") {
     return [
       `Valid category names: ${vocab.categories.map((c) => c.name).join(", ") || "(none)"}`,
+      `Valid screenType values: ${vocab.screenTypes.join(", ")}`,
+      `Valid uiElements values: ${vocab.uiElements.join(", ")}`,
+      `Valid visualStyle values: ${vocab.visualStyles.join(", ")}`,
       `Valid uiPatterns values: ${vocab.uiPatterns.join(", ") || "(none)"}`,
       `Valid designPatterns values: ${vocab.designPatterns.join(", ") || "(none)"}`,
       `Valid funnelStage values: ${vocab.funnelStages.join(", ")}`,
@@ -155,6 +165,9 @@ export interface ValidatedScreensFilter {
   designPatterns: string[];
   funnelStage?: string;
   conversionRisk?: string;
+  screenType?: string;
+  uiElements: string[];
+  visualStyle?: string;
   keywords: string[];
   limit?: number;
 }
@@ -236,6 +249,9 @@ export function validateClassification(
       designPatterns: pickValidMany(raw?.designPatterns, vocab.designPatterns),
       funnelStage: pickValidOne(raw?.funnelStage, vocab.funnelStages),
       conversionRisk: pickValidOne(raw?.conversionRisk, vocab.conversionRisks),
+      screenType: pickValidOne(raw?.screenType, vocab.screenTypes),
+      uiElements: pickValidMany(raw?.uiElements, vocab.uiElements),
+      visualStyle: pickValidOne(raw?.visualStyle, vocab.visualStyles),
       keywords,
       limit,
     };
