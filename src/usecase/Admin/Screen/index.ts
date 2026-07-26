@@ -17,6 +17,7 @@ import { sendResponse } from "../../../utils/express";
 import { convertToWebp } from "../../../utils/imageConverter";
 import { ObjectId } from "../../../utils/mongoose";
 import { analyzeScreenWithAI } from "../../../lib/geminiScreen";
+import { extractOcrText } from "../../../lib/ocrScreen";
 
 export const Create = async (
   data: {
@@ -51,12 +52,19 @@ export const Create = async (
       tags,
       uiPatterns: uiPatterns ?? [],
       originalName: image?.originalname ?? image?.filename ?? "",
-      // ? sanitizeFilename(image.originalname)
-      // : "",
       image: imagePath,
       createdAt: new Date(),
       createdBy: userId,
     });
+
+    // Run OCR async — tidak block response ke user
+    if (imagePath) {
+      extractOcrText(imagePath).then((ocrText) => {
+        if (ocrText) {
+          Screen.updateOne({ _id: existingData._id }, { $set: { ocrText } }).catch(() => {});
+        }
+      }).catch(() => {});
+    }
 
     return sendResponse(
       res,
@@ -288,7 +296,7 @@ export const BulkUpload = async (
         const webpPath = await convertToWebp(originalPath);
         const imagePath = webpPath.replace(process.cwd(), "");
 
-        await Screen.create({
+        const created = await Screen.create({
           app,
           category,
           modul,
@@ -296,14 +304,20 @@ export const BulkUpload = async (
           uiPatterns: uiPatterns ?? [],
           description,
           originalName: image?.originalname ?? image?.filename ?? "",
-          // image?.originalname
-          //   ? sanitizeFilename(image.originalname)
-          //   : "",
-          name: filename ?? image?.originalname ?? image?.filename ?? "", //filename,
+          name: filename ?? image?.originalname ?? image?.filename ?? "",
           image: imagePath,
           createdAt: new Date(),
           createdBy: userId,
         });
+
+        // OCR async — tidak block bulk upload loop
+        if (imagePath) {
+          extractOcrText(imagePath).then((ocrText) => {
+            if (ocrText) {
+              Screen.updateOne({ _id: created._id }, { $set: { ocrText } }).catch(() => {});
+            }
+          }).catch(() => {});
+        }
         i++;
       }
     }
@@ -443,6 +457,12 @@ const AnalyzeScreen = async (
       return sendResponse(res, 500, false, null, "AI analysis failed. Please try again.");
     }
 
+    // Run AI analysis + OCR in parallel for speed
+    const [, ocrText] = await Promise.all([
+      Promise.resolve(), // placeholder — result already resolved above
+      extractOcrText(screen.image),
+    ]);
+
     screen.aiAnalysis = {
       uxGoal: result.ux_goal,
       funnelStage: result.funnel_stage,
@@ -456,6 +476,8 @@ const AnalyzeScreen = async (
       uiElements: result.ui_elements ?? [],
       visualStyle: result.visual_style ?? null,
     } as any;
+
+    if (ocrText) (screen as any).ocrText = ocrText;
 
     await screen.save();
 

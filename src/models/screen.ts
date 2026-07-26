@@ -117,6 +117,10 @@ const ScreenSchema: Schema<ScreenDocument> = new Schema({
   createdBy: { type: Types.ObjectId, ref: "User", default: null },
   deletedBy: { type: Types.ObjectId, ref: "User", default: null },
   updatedBy: { type: Types.ObjectId, ref: "User", default: null },
+  ocrText: {
+    type: String,
+    default: null,
+  },
 });
 
 ScreenSchema.index({ app: 1, deletedAt: 1, order: 1 });
@@ -128,8 +132,8 @@ ScreenSchema.index({ "aiAnalysis.funnelStage": 1, deletedAt: 1 });
 ScreenSchema.index({ "aiAnalysis.conversionRisk": 1, deletedAt: 1 });
 ScreenSchema.index({ "aiAnalysis.visualStyle": 1, deletedAt: 1 });
 ScreenSchema.index(
-  { name: "text", description: "text", tags: "text" },
-  { weights: { name: 10, tags: 3, description: 2 }, name: "screen_text_search" }
+  { name: "text", ocrText: "text", description: "text", tags: "text" },
+  { weights: { name: 10, ocrText: 8, tags: 3, description: 2 }, name: "screen_text_search" }
 );
 
 const Screen = model<ScreenDocument, IUserModel>("Screen", ScreenSchema);

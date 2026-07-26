@@ -170,6 +170,7 @@ export interface ValidatedScreensFilter {
   visualStyle?: string;
   keywords: string[];
   limit?: number;
+  ocrQuery?: string;
 }
 
 export interface ValidatedModulesFilter {
@@ -242,6 +243,10 @@ export function validateClassification(
 
   if (vocab.mode === "screens") {
     const categoryNames = pickValidMany(raw?.categoryNames, vocab.categories.map((c) => c.name));
+    const ocrQuery =
+      typeof raw?.ocrQuery === "string" && raw.ocrQuery.trim().length > 0
+        ? raw.ocrQuery.trim().slice(0, 100)
+        : undefined;
     return {
       mode: "screens",
       categoryIds: vocab.categories.filter((c) => categoryNames.includes(c.name)).map((c) => c.id),
@@ -254,6 +259,7 @@ export function validateClassification(
       visualStyle: pickValidOne(raw?.visualStyle, vocab.visualStyles),
       keywords,
       limit,
+      ocrQuery,
     };
   }
 
