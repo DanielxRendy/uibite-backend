@@ -1,5 +1,21 @@
 import { Types } from "mongoose";
 
+export type ScreenType =
+  | "login" | "signup" | "onboarding" | "home" | "search"
+  | "profile" | "settings" | "checkout" | "payment" | "dashboard"
+  | "detail" | "list" | "chat" | "feed" | "notification"
+  | "empty_state" | "error" | "loading" | "splash" | "modal"
+  | "form" | "map" | "camera" | "media_player" | "pricing"
+  | "referral" | "permission" | "confirmation" | "receipt"
+  | "review" | "filter" | "calendar" | "chart" | "inbox"
+  | "contact" | "faq" | "about" | "terms";
+
+export type VisualStyle =
+  | "dark_mode" | "light_mode" | "minimal" | "brutalist"
+  | "gradient" | "flat" | "neumorphism" | "glassmorphism"
+  | "editorial" | "playful" | "corporate" | "organic"
+  | "monochrome" | "colorful" | "illustration_heavy";
+
 export interface IScreenAiAnalysis {
   uxGoal: string | null;
   funnelStage: "awareness" | "activation" | "retention" | "referral" | "revenue" | null;
@@ -9,6 +25,9 @@ export interface IScreenAiAnalysis {
   conversionRisk: "low" | "medium" | "high" | null;
   accessibilityIssues: string[];
   generatedAt: Date | null;
+  screenType: ScreenType | null;
+  uiElements: string[];
+  visualStyle: VisualStyle | null;
 }
 
 export interface IScreen {

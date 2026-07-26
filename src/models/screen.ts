@@ -76,6 +76,31 @@ const ScreenSchema: Schema<ScreenDocument> = new Schema({
     },
     accessibilityIssues: [{ type: String }],
     generatedAt: { type: Date, default: null },
+    screenType: {
+      type: String,
+      enum: [
+        "login", "signup", "onboarding", "home", "search",
+        "profile", "settings", "checkout", "payment", "dashboard",
+        "detail", "list", "chat", "feed", "notification",
+        "empty_state", "error", "loading", "splash", "modal",
+        "form", "map", "camera", "media_player", "pricing",
+        "referral", "permission", "confirmation", "receipt",
+        "review", "filter", "calendar", "chart", "inbox",
+        "contact", "faq", "about", "terms", null,
+      ],
+      default: null,
+    },
+    uiElements: [{ type: String }],
+    visualStyle: {
+      type: String,
+      enum: [
+        "dark_mode", "light_mode", "minimal", "brutalist",
+        "gradient", "flat", "neumorphism", "glassmorphism",
+        "editorial", "playful", "corporate", "organic",
+        "monochrome", "colorful", "illustration_heavy", null,
+      ],
+      default: null,
+    },
   },
   createdAt: {
     type: Date,
@@ -96,6 +121,16 @@ const ScreenSchema: Schema<ScreenDocument> = new Schema({
 
 ScreenSchema.index({ app: 1, deletedAt: 1, order: 1 });
 ScreenSchema.index({ deletedAt: 1 });
+ScreenSchema.index({ category: 1, deletedAt: 1 });
+ScreenSchema.index({ uiPatterns: 1, deletedAt: 1 });
+ScreenSchema.index({ "aiAnalysis.screenType": 1, deletedAt: 1 });
+ScreenSchema.index({ "aiAnalysis.funnelStage": 1, deletedAt: 1 });
+ScreenSchema.index({ "aiAnalysis.conversionRisk": 1, deletedAt: 1 });
+ScreenSchema.index({ "aiAnalysis.visualStyle": 1, deletedAt: 1 });
+ScreenSchema.index(
+  { name: "text", description: "text", tags: "text" },
+  { weights: { name: 10, tags: 3, description: 2 }, name: "screen_text_search" }
+);
 
 const Screen = model<ScreenDocument, IUserModel>("Screen", ScreenSchema);
 export default Screen;

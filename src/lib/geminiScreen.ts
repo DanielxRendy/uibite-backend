@@ -1,6 +1,38 @@
 import { GoogleGenerativeAI } from "@google/generative-ai";
 import fs from "fs";
 import path from "path";
+import { ScreenType, VisualStyle } from "../interface/IScreen";
+
+export const SCREEN_TYPE_CANONICAL: ScreenType[] = [
+  "login", "signup", "onboarding", "home", "search",
+  "profile", "settings", "checkout", "payment", "dashboard",
+  "detail", "list", "chat", "feed", "notification",
+  "empty_state", "error", "loading", "splash", "modal",
+  "form", "map", "camera", "media_player", "pricing",
+  "referral", "permission", "confirmation", "receipt",
+  "review", "filter", "calendar", "chart", "inbox",
+  "contact", "faq", "about", "terms",
+];
+
+export const UI_ELEMENTS_CANONICAL: string[] = [
+  "bottom_nav", "top_nav", "tab_bar", "fab",
+  "card", "carousel", "toggle", "dropdown", "modal",
+  "toast", "badge", "avatar", "chip", "skeleton_loading",
+  "drawer", "stepper", "search_bar", "pull_refresh",
+  "segmented_control", "date_picker", "progress_bar",
+  "tooltip", "accordion", "rating", "map_view",
+  "image_gallery", "video_player", "social_login_buttons",
+  "otp_input", "pin_input", "biometric_prompt",
+  "bottom_sheet", "floating_label", "swipe_actions",
+  "stories_bar", "banner", "empty_illustration",
+];
+
+export const VISUAL_STYLE_CANONICAL: VisualStyle[] = [
+  "dark_mode", "light_mode", "minimal", "brutalist",
+  "gradient", "flat", "neumorphism", "glassmorphism",
+  "editorial", "playful", "corporate", "organic",
+  "monochrome", "colorful", "illustration_heavy",
+];
 
 export interface ScreenAnalysisResult {
   ux_goal: string;
@@ -10,6 +42,9 @@ export interface ScreenAnalysisResult {
   psychology_principles: string[];
   conversion_risk: "low" | "medium" | "high";
   accessibility_issues: string[];
+  screen_type: ScreenType | null;
+  ui_elements: string[];
+  visual_style: VisualStyle | null;
 }
 
 export const analyzeScreenWithAI = async (screenData: {
@@ -49,7 +84,10 @@ Analyze the screenshot carefully and return ONLY valid JSON with this exact stru
   "weaknesses": ["specific UX weakness 1", "specific UX weakness 2"],
   "psychology_principles": ["principle applied 1", "principle applied 2"],
   "conversion_risk": "one of exactly: low | medium | high",
-  "accessibility_issues": ["issue 1 if any, else empty array"]
+  "accessibility_issues": ["issue 1 if any, else empty array"],
+  "screen_type": "one of exactly: ${SCREEN_TYPE_CANONICAL.join(" | ")} — pick the single best match",
+  "ui_elements": ["pick from: ${UI_ELEMENTS_CANONICAL.join(", ")} — list only elements clearly visible"],
+  "visual_style": "one of exactly: ${VISUAL_STYLE_CANONICAL.join(" | ")} — pick the single best match"
 }`;
 
   try {
@@ -80,7 +118,22 @@ Analyze the screenshot carefully and return ONLY valid JSON with this exact stru
     const text = result.response.text();
     if (!text) return null;
 
-    return JSON.parse(text) as ScreenAnalysisResult;
+    const parsed = JSON.parse(text) as ScreenAnalysisResult;
+
+    // Validate and sanitize canonical fields — drop invalid values rather than trusting AI blindly
+    if (parsed.screen_type && !SCREEN_TYPE_CANONICAL.includes(parsed.screen_type)) {
+      parsed.screen_type = null;
+    }
+    if (parsed.visual_style && !VISUAL_STYLE_CANONICAL.includes(parsed.visual_style)) {
+      parsed.visual_style = null;
+    }
+    if (Array.isArray(parsed.ui_elements)) {
+      parsed.ui_elements = parsed.ui_elements.filter((e) => UI_ELEMENTS_CANONICAL.includes(e));
+    } else {
+      parsed.ui_elements = [];
+    }
+
+    return parsed;
   } catch (err: any) {
     console.error("[GeminiScreen] analyzeScreenWithAI error:", err?.message ?? err);
     return null;
