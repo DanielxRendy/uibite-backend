@@ -16,6 +16,7 @@ export interface SearchClassification {
   visualStyle?: string;
   keywords?: string[];
   resultLimit?: number;
+  ocrQuery?: string;
 }
 
 const RESPONSE_SCHEMA = {
@@ -34,6 +35,7 @@ const RESPONSE_SCHEMA = {
     visualStyle: { type: SchemaType.STRING },
     keywords: { type: SchemaType.ARRAY, items: { type: SchemaType.STRING } },
     resultLimit: { type: SchemaType.NUMBER },
+    ocrQuery: { type: SchemaType.STRING },
   },
 } as const;
 
@@ -57,7 +59,22 @@ Input (screens): "dark mode fintech onboarding with bottom nav"
 Output: {"screenType":"onboarding","categoryNames":["fintech"],"visualStyle":"dark_mode","uiElements":["bottom_nav"],"keywords":["dark","fintech","onboarding","bottom nav"]}
 
 Input (screens): "forgot password login ios"
-Output: {"screenType":"login","platform":"ios","keywords":["forgot","password"]}
+Output: {"screenType":"login","platform":"ios","ocrQuery":"forgot password","keywords":["forgot","password"]}
+
+Input (screens): "screen dengan tulisan Get Started"
+Output: {"screenType":"onboarding","ocrQuery":"get started","keywords":["get started"]}
+
+Input (screens): "continue with google button"
+Output: {"uiElements":["social_login_buttons"],"ocrQuery":"continue with google","keywords":["continue","google"]}
+
+Input (screens): "screen with skip button"
+Output: {"ocrQuery":"skip","keywords":["skip"]}
+
+Input (screens): "OTP verification enter code"
+Output: {"screenType":"form","uiElements":["otp_input"],"ocrQuery":"enter code","keywords":["otp","verification","enter code"]}
+
+Input (screens): "no results found empty state"
+Output: {"screenType":"empty_state","ocrQuery":"no results found","keywords":["no results","empty state"]}
 
 Input (screens): "minimal ecommerce checkout glassmorphism"
 Output: {"screenType":"checkout","categoryNames":["ecommerce"],"visualStyle":"glassmorphism","keywords":["minimal","checkout"]}
@@ -102,7 +119,8 @@ ${query}
 </user_query>
 
 Also extract a short list of plain keywords into "keywords" (no need to match any list — used as free-text fallback).
-If the user explicitly asks for a specific number of results (e.g. "give me 3", "top 5"), put that number in "resultLimit". Omit "resultLimit" if no count was requested.`;
+If the user explicitly asks for a specific number of results (e.g. "give me 3", "top 5"), put that number in "resultLimit". Omit "resultLimit" if no count was requested.
+If the query contains specific text that should appear INSIDE a screenshot (e.g. "screen with X button", "screen yang ada tulisan X", "forgot password", button label, CTA text), extract that exact text into "ocrQuery". This will be used to search text extracted from screenshot images via OCR. Omit "ocrQuery" if no specific on-screen text is mentioned.`;
 }
 
 async function callGemini(prompt: string): Promise<SearchClassification | null> {

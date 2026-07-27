@@ -81,13 +81,16 @@ function buildScreensFilter(
   if (f.conversionRisk) filter["aiAnalysis.conversionRisk"] = f.conversionRisk;
   if (f.screenType) filter["aiAnalysis.screenType"] = f.screenType;
   if (f.uiElements.length) filter["aiAnalysis.uiElements"] = { $in: f.uiElements };
-  // visualStyle dropped when relaxed=true to widen results
   if (!relaxed && f.visualStyle) filter["aiAnalysis.visualStyle"] = f.visualStyle;
 
-  if (!hasStructured) {
+  // OCR targeted search — regex on extracted screenshot text
+  if (f.ocrQuery) {
+    filter.ocrText = { $regex: escapeRegex(f.ocrQuery), $options: "i" };
+  }
+
+  if (!hasStructured && !f.ocrQuery) {
     const terms = (f.keywords.length ? f.keywords.join(" ") : rawQuery).trim();
     if (terms) {
-      // Use text index when available, fallback to regex
       filter.$text = { $search: terms };
     }
   }
@@ -137,6 +140,7 @@ function buildInterpretedSummary(filter: ValidatedFilter, vocab: SearchVocabular
     if (filter.designPatterns.length) parts.push(`design: ${filter.designPatterns.join(", ")}`);
     if (filter.funnelStage) parts.push(`funnel stage: ${filter.funnelStage}`);
     if (filter.conversionRisk) parts.push(`conversion risk: ${filter.conversionRisk}`);
+    if (filter.ocrQuery) parts.push(`on-screen text: "${filter.ocrQuery}"`);
   } else {
     if (filter.flowType) parts.push(`flow type: ${filter.flowType}`);
   }

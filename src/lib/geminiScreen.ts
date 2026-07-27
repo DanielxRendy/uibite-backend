@@ -94,8 +94,11 @@ Analyze the screenshot carefully and return ONLY valid JSON with this exact stru
     const genAI = new GoogleGenerativeAI(apiKey);
     const model = genAI.getGenerativeModel({
       model: "gemini-2.5-flash",
-      generationConfig: { responseMimeType: "application/json" },
-    });
+      generationConfig: {
+        responseMimeType: "application/json",
+        thinkingConfig: { thinkingBudget: 0 },
+      },
+    } as any);
 
     const parts: any[] = [];
 
