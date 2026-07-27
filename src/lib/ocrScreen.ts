@@ -66,8 +66,11 @@ export async function extractOcrText(imagePath: string): Promise<string | null> 
     const genAI = new GoogleGenerativeAI(apiKey);
     const model = genAI.getGenerativeModel({
       model: "gemini-2.5-flash",
-      generationConfig: { responseMimeType: "application/json" },
-    });
+      generationConfig: {
+        responseMimeType: "application/json",
+        thinkingConfig: { thinkingBudget: 0 },
+      },
+    } as any);
 
     const imageBuffer = fs.readFileSync(absolutePath);
     const base64Image = imageBuffer.toString("base64");
