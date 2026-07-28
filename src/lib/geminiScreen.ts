@@ -93,7 +93,7 @@ Analyze the screenshot carefully and return ONLY valid JSON with this exact stru
   try {
     const genAI = new GoogleGenerativeAI(apiKey);
     const model = genAI.getGenerativeModel({
-      model: "gemini-2.5-flash-lite",
+      model: "gemini-2.0-flash-lite",
       generationConfig: {
         responseMimeType: "application/json",
         thinkingConfig: { thinkingBudget: 0 },
