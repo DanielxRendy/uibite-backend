@@ -49,10 +49,18 @@ async function run() {
 
   console.log(`[Batch] Loaded: ${appMap.size} apps | ${modulMap.size} moduls | ${categoryMap.size} categories`);
 
-  const totalPending = await Screen.countDocuments({
+  const pendingQuery = {
     deletedAt: { $eq: null },
-    "aiAnalysis.generatedAt": { $eq: null },
-  });
+    $or: [
+      { aiAnalysis: { $exists: false } },
+      { aiAnalysis: null },
+      { "aiAnalysis.generatedAt": { $exists: false } },
+      { "aiAnalysis.generatedAt": null },
+      { "aiAnalysis.generatedAt": "" },
+    ],
+  };
+
+  const totalPending = await Screen.countDocuments(pendingQuery);
 
   console.log(`[Batch] Total screens to analyze: ${totalPending}`);
   console.log(`[Batch] Batch size: ${BATCH_SIZE} | Delay: ${BATCH_DELAY_MS}ms | Start from: ${START_FROM} | Dry run: ${DRY_RUN}`);
@@ -72,10 +80,7 @@ async function run() {
 
   while (true) {
     // Ambil batch tanpa populate — gunakan Map untuk resolve nama
-    const batch = await Screen.find({
-      deletedAt: { $eq: null },
-      "aiAnalysis.generatedAt": { $eq: null },
-    })
+    const batch = await Screen.find(pendingQuery)
       .select("_id name description tags image app modul category")
       .skip(offset)
       .limit(BATCH_SIZE)

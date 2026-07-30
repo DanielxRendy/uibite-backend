@@ -31,8 +31,8 @@ import {
 
 // ─── Harga per 1 Juta Token ─────────────────────────────────────────────────
 // Model: gemini-3.1-flash-lite (cek harga terkini di Google AI Studio)
-const PRICE_INPUT_PER_M = parseFloat(process.env.PRICE_INPUT ?? "0.075");
-const PRICE_OUTPUT_PER_M = parseFloat(process.env.PRICE_OUTPUT ?? "0.30");
+const PRICE_INPUT_PER_M = parseFloat(process.env.PRICE_INPUT ?? "0.25");
+const PRICE_OUTPUT_PER_M = parseFloat(process.env.PRICE_OUTPUT ?? "1.50");
 
 const MODEL_NAME = "gemini-3.1-flash-lite";
 
@@ -130,10 +130,27 @@ async function run() {
   console.log("✅  Connected to MongoDB\n");
 
   // ── 1. Hitung jumlah screen ────────────────────────────────────────────────
+  const pendingAnalyzeQuery = {
+    deletedAt: null,
+    image: { $ne: null },
+    $or: [
+      { aiAnalysis: { $exists: false } },
+      { aiAnalysis: null },
+      { "aiAnalysis.generatedAt": { $exists: false } },
+      { "aiAnalysis.generatedAt": null },
+      { "aiAnalysis.generatedAt": "" },
+    ],
+  };
+  const pendingOcrQuery = {
+    deletedAt: null,
+    image: { $ne: null },
+    ocrText: { $in: [null, ""] },
+  };
+
   const [totalScreens, pendingAnalyze, pendingOcr] = await Promise.all([
     Screen.countDocuments({ deletedAt: null }),
-    Screen.countDocuments({ deletedAt: null, "aiAnalysis.generatedAt": null }),
-    Screen.countDocuments({ deletedAt: null, ocrText: null }),
+    Screen.countDocuments(pendingAnalyzeQuery),
+    Screen.countDocuments(pendingOcrQuery),
   ]);
 
   console.log("┌─────────────────────────────────────────────┐");
@@ -148,9 +165,8 @@ async function run() {
 
   // ── 2. Ambil 1 sample screen yang punya image ──────────────────────────────
   const sampleScreen = await Screen.findOne({
-    deletedAt: null,
+    ...pendingAnalyzeQuery,
     image: { $ne: null },
-    "aiAnalysis.generatedAt": null,
   })
     .select("_id name description tags image app modul category")
     .lean();
@@ -227,7 +243,7 @@ async function run() {
   const grandTotal = totalAnalyzeCost.totalCost + totalOcrCost.totalCost;
 
   // IDR conversion (approx)
-  const usdToIdr = 16200;
+  const usdToIdr = 18000;
   const grandTotalIdr = grandTotal * usdToIdr;
 
   // ── 7. Print laporan lengkap ───────────────────────────────────────────────

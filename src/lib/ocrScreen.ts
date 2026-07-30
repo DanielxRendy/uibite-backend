@@ -94,6 +94,6 @@ export async function extractOcrText(imagePath: string): Promise<string | null> 
     return ocrText.length > 0 ? ocrText : null;
   } catch (err: any) {
     console.error("[OCR] extractOcrText error:", err?.message ?? err);
-    return null;
+    throw err;
   }
 }

@@ -36,7 +36,7 @@ async function run() {
 
   const query: Record<string, any> = REPROCESS
     ? { deletedAt: null, image: { $ne: null } }
-    : { deletedAt: null, image: { $ne: null }, ocrText: null };
+    : { deletedAt: null, image: { $ne: null }, ocrText: { $in: [null, ""] } };
 
   const totalPending = await Screen.countDocuments(query);
 
@@ -89,7 +89,6 @@ async function run() {
 
         if (!ocrText) {
           console.log(`  [${processed}] EMPTY ${screenId} — no text found in image`);
-          // Mark with empty string so we don't reprocess it
           await Screen.updateOne({ _id: screen._id }, { $set: { ocrText: "" } });
           empty++;
           continue;
