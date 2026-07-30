@@ -29,7 +29,7 @@ const PRICE_INPUT_PER_M = parseFloat(process.env.PRICE_INPUT ?? "0.075");
 const PRICE_OUTPUT_PER_M = parseFloat(process.env.PRICE_OUTPUT ?? "0.30");
 
 const MODEL_NAME = "gemini-3.1-flash-lite";
-const YEAR_MIN = 1980;
+const YEAR_MIN = 1800;
 const YEAR_MAX = 2026;
 const USD_TO_IDR = 16200;
 
