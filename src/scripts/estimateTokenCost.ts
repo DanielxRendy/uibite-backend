@@ -130,7 +130,7 @@ async function run() {
   console.log("✅  Connected to MongoDB\n");
 
   // ── 1. Hitung jumlah screen ────────────────────────────────────────────────
-  const pendingAnalyzeQuery = {
+  const pendingAnalyzeQuery: Record<string, any> = {
     deletedAt: null,
     image: { $ne: null },
     $or: [
@@ -141,7 +141,7 @@ async function run() {
       { "aiAnalysis.generatedAt": "" },
     ],
   };
-  const pendingOcrQuery = {
+  const pendingOcrQuery: Record<string, any> = {
     deletedAt: null,
     image: { $ne: null },
     ocrText: { $in: [null, ""] },
