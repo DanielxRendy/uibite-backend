@@ -9,6 +9,12 @@ interface OcrResult {
   form_labels: string[];
 }
 
+export interface OcrCallResult {
+  text: string | null;
+  inputTokens: number;
+  outputTokens: number;
+}
+
 const OCR_PROMPT = `You are an OCR engine specialized in mobile and web UI screenshots.
 
 Extract ALL visible text from this UI screenshot. Focus on text that a user would read or interact with.
@@ -49,17 +55,17 @@ function buildOcrText(result: OcrResult): string {
   )].join(" ");
 }
 
-export async function extractOcrText(imagePath: string): Promise<string | null> {
+export async function extractOcrText(imagePath: string): Promise<OcrCallResult> {
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) {
     console.warn("[OCR] GEMINI_API_KEY not set, skipping");
-    return null;
+    return { text: null, inputTokens: 0, outputTokens: 0 };
   }
 
   const absolutePath = path.join(process.cwd(), imagePath);
   if (!fs.existsSync(absolutePath)) {
     console.warn(`[OCR] Image not found: ${absolutePath}`);
-    return null;
+    return { text: null, inputTokens: 0, outputTokens: 0 };
   }
 
   try {
@@ -85,13 +91,16 @@ export async function extractOcrText(imagePath: string): Promise<string | null> 
       OCR_PROMPT,
     ]);
 
+    const usage = result.response.usageMetadata as any;
+    const inputTokens = usage?.promptTokenCount ?? 0;
+    const outputTokens = usage?.candidatesTokenCount ?? 0;
+
     const text = result.response.text();
-    if (!text) return null;
+    if (!text) return { text: null, inputTokens, outputTokens };
 
     const parsed: OcrResult = JSON.parse(text);
-
     const ocrText = buildOcrText(parsed);
-    return ocrText.length > 0 ? ocrText : null;
+    return { text: ocrText.length > 0 ? ocrText : null, inputTokens, outputTokens };
   } catch (err: any) {
     console.error("[OCR] extractOcrText error:", err?.message ?? err);
     throw err;
