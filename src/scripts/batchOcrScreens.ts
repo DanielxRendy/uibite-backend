@@ -1,16 +1,15 @@
 /**
  * Batch OCR Script
  *
- * Ekstrak teks dari semua screen yang belum punya ocrText (ocrText = null).
+ * Ekstrak teks dari semua screen yang belum punya ocrText (ocrText = null/"").
  * Jalankan SETELAH batchAnalyzeScreens selesai, atau bisa dijalankan paralel.
  *
  * Cara jalankan di server:
  *   npx ts-node src/scripts/batchOcrScreens.ts
  *
  * Optional env vars:
- *   BATCH_SIZE=10        (default: 10 — lebih kecil dari analyze karena OCR lebih ringan)
+ *   BATCH_SIZE=10        (default: 10)
  *   BATCH_DELAY_MS=5000  (default: 5000ms)
- *   START_FROM=0         (untuk resume jika putus)
  *   DRY_RUN=true         (preview tanpa update DB)
  *   REPROCESS=true       (proses ulang screen yang sudah punya ocrText)
  *   PRICE_INPUT=0.075    (harga input per 1M token, default: 0.075)
@@ -24,7 +23,6 @@ import { extractOcrText } from "../lib/ocrScreen";
 
 const BATCH_SIZE = parseInt(process.env.BATCH_SIZE ?? "10", 10);
 const BATCH_DELAY_MS = parseInt(process.env.BATCH_DELAY_MS ?? "5000", 10);
-const START_FROM = parseInt(process.env.START_FROM ?? "0", 10);
 const DRY_RUN = process.env.DRY_RUN === "true";
 const REPROCESS = process.env.REPROCESS === "true";
 const PRICE_INPUT_PER_M = parseFloat(process.env.PRICE_INPUT ?? "0.075");
@@ -43,14 +41,14 @@ async function run() {
   await mongoose.connect(config.MONGO_URI);
   console.log("[OCR Batch] Connected to MongoDB");
 
-  const query: Record<string, any> = REPROCESS
+  const baseQuery: Record<string, any> = REPROCESS
     ? { deletedAt: null, image: { $ne: null } }
     : { deletedAt: null, image: { $ne: null }, ocrText: { $in: [null, ""] } };
 
-  const totalPending = await Screen.countDocuments(query);
+  const totalPending = await Screen.countDocuments(baseQuery);
 
   console.log(`[OCR Batch] Screens to process: ${totalPending}`);
-  console.log(`[OCR Batch] Batch size: ${BATCH_SIZE} | Delay: ${BATCH_DELAY_MS}ms | Start from: ${START_FROM} | Dry run: ${DRY_RUN} | Reprocess: ${REPROCESS}`);
+  console.log(`[OCR Batch] Batch size: ${BATCH_SIZE} | Delay: ${BATCH_DELAY_MS}ms | Dry run: ${DRY_RUN} | Reprocess: ${REPROCESS}`);
 
   if (totalPending === 0) {
     console.log("[OCR Batch] Nothing to process.");
@@ -63,21 +61,25 @@ async function run() {
   let failed = 0;
   let skipped = 0;
   let empty = 0;
-  let offset = START_FROM;
+  let lastId: any = null;
   let totalInputTokens = 0;
   let totalOutputTokens = 0;
   const startTime = Date.now();
 
   while (true) {
+    const query = lastId ? { ...baseQuery, _id: { $gt: lastId } } : baseQuery;
+
     const batch = await Screen.find(query)
       .select("_id name image ocrText")
-      .skip(offset)
+      .sort({ _id: 1 })
       .limit(BATCH_SIZE)
       .lean();
 
     if (batch.length === 0) break;
 
-    console.log(`\n[OCR Batch] Processing batch offset=${offset}, count=${batch.length}`);
+    lastId = batch[batch.length - 1]._id;
+
+    console.log(`\n[OCR Batch] Processing batch lastId=${lastId}, count=${batch.length}`);
 
     let batchInputTokens = 0;
     let batchOutputTokens = 0;
@@ -124,14 +126,13 @@ async function run() {
       }
     }
 
-    offset += batch.length;
-
     const elapsed = Math.round((Date.now() - startTime) / 1000);
     const rate = elapsed > 0 ? Math.round(processed / (elapsed / 60)) : 0;
-    console.log(`\n[OCR Batch] Progress : ${succeeded} OK | ${empty} empty | ${failed} failed | ${skipped} skipped | ${processed} total | ~${rate}/min`);
+    const remaining = totalPending - processed;
+
+    console.log(`\n[OCR Batch] Progress : ${succeeded} OK | ${empty} empty | ${failed} failed | ${skipped} skipped | ${processed}/${totalPending} | ~${rate}/min`);
     console.log(`[OCR Batch] Tokens   : batch in=${batchInputTokens.toLocaleString()} out=${batchOutputTokens.toLocaleString()} cost≈${formatCost(batchInputTokens, batchOutputTokens)} | total in=${totalInputTokens.toLocaleString()} out=${totalOutputTokens.toLocaleString()} cost≈${formatCost(totalInputTokens, totalOutputTokens)}`);
 
-    const remaining = totalPending - START_FROM - processed;
     if (remaining > 0 && rate > 0) {
       console.log(`[OCR Batch] Remaining: ~${remaining} screens | ETA: ~${Math.ceil(remaining / rate)} min`);
     }

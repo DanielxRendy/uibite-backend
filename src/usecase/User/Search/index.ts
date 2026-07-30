@@ -37,7 +37,13 @@ function escapeRegex(input: string): string {
 
 function buildAppsFilter(f: Extract<ValidatedFilter, { mode: "apps" }>, rawQuery: string) {
   const filter: Record<string, any> = { deletedAt: { $eq: null } };
-  const hasStructured = f.categoryIds.length > 0 || f.tags.length > 0 || !!f.platform;
+  const hasStructured =
+    f.categoryIds.length > 0 ||
+    f.tags.length > 0 ||
+    !!f.platform ||
+    f.countries.length > 0 ||
+    !!f.launchYear ||
+    f.dominantColors.length > 0;
 
   if (f.categoryIds.length) {
     try {
@@ -46,6 +52,9 @@ function buildAppsFilter(f: Extract<ValidatedFilter, { mode: "apps" }>, rawQuery
   }
   if (f.tags.length) filter.tags = { $in: f.tags };
   if (f.platform) filter.platform = f.platform;
+  if (f.countries.length) filter.countries = { $in: f.countries };
+  if (f.launchYear) filter.launchYear = f.launchYear;
+  if (f.dominantColors.length) filter.dominantColors = { $in: f.dominantColors };
 
   if (!hasStructured) {
     const terms = (f.keywords.length ? f.keywords.join(" ") : rawQuery).trim();
@@ -116,6 +125,101 @@ function buildModulesFilter(f: Extract<ValidatedFilter, { mode: "modules" }>, ra
   return filter;
 }
 
+// Resolve app IDs that have at least one screen matching given screenTypes
+async function resolveAppIdsByScreenType(screenTypes: string[]): Promise<Types.ObjectId[]> {
+  if (!screenTypes.length) return [];
+  const rows = await Screen.distinct("app", {
+    deletedAt: { $eq: null },
+    "aiAnalysis.screenType": { $in: screenTypes },
+  });
+  return rows.map((id: any) => new Types.ObjectId(id.toString()));
+}
+
+// Compute quality score per app based on their target screens
+// score per screen = (conversionRisk=low→5, medium→2, high→0) - weaknesses.length - accessibilityIssues.length
+// rankBy=best/easiest → sort DESC, rankBy=worst → sort ASC, rankBy=fastest → sort by screenCount ASC
+async function buildRankedAppIds(
+  baseFilter: Record<string, any>,
+  screenTypes: string[],
+  rankBy: "best" | "fastest" | "easiest" | "worst",
+  limit: number
+): Promise<Types.ObjectId[]> {
+  const targetScreenTypes = screenTypes.length
+    ? screenTypes
+    : ["checkout", "payment", "onboarding", "home"]; // fallback if no screen type specified
+
+  if (rankBy === "fastest") {
+    // Fewest screens of the target type = fastest
+    const rows = await Screen.aggregate([
+      {
+        $match: {
+          deletedAt: { $eq: null },
+          "aiAnalysis.screenType": { $in: targetScreenTypes },
+          app: { $in: baseFilter._id?.$in ?? [] },
+        },
+      },
+      { $group: { _id: "$app", screenCount: { $sum: 1 } } },
+      { $sort: { screenCount: 1 } },
+      { $limit: limit },
+    ]);
+    return rows.map((r: any) => new Types.ObjectId(r._id.toString()));
+  }
+
+  // For best / easiest / worst — score each screen then avg per app
+  const sortDir = rankBy === "worst" ? 1 : -1;
+  const matchStage: Record<string, any> = {
+    deletedAt: { $eq: null },
+    "aiAnalysis.generatedAt": { $ne: null },
+  };
+  if (targetScreenTypes.length) {
+    matchStage["aiAnalysis.screenType"] = { $in: targetScreenTypes };
+  }
+  if (baseFilter._id?.$in?.length) {
+    matchStage.app = { $in: baseFilter._id.$in };
+  }
+
+  const rows = await Screen.aggregate([
+    { $match: matchStage },
+    {
+      $addFields: {
+        riskScore: {
+          $switch: {
+            branches: [
+              { case: { $eq: ["$aiAnalysis.conversionRisk", "low"] }, then: 5 },
+              { case: { $eq: ["$aiAnalysis.conversionRisk", "medium"] }, then: 2 },
+              { case: { $eq: ["$aiAnalysis.conversionRisk", "high"] }, then: 0 },
+            ],
+            default: 2,
+          },
+        },
+        weaknessPenalty: { $size: { $ifNull: ["$aiAnalysis.weaknesses", []] } },
+        accessibilityPenalty: { $size: { $ifNull: ["$aiAnalysis.accessibilityIssues", []] } },
+      },
+    },
+    {
+      $addFields: {
+        qualityScore: {
+          $subtract: [
+            "$riskScore",
+            { $add: ["$weaknessPenalty", "$accessibilityPenalty"] },
+          ],
+        },
+      },
+    },
+    {
+      $group: {
+        _id: "$app",
+        avgQuality: { $avg: "$qualityScore" },
+        screenCount: { $sum: 1 },
+      },
+    },
+    { $sort: { avgQuality: sortDir } },
+    { $limit: limit },
+  ]);
+
+  return rows.map((r: any) => new Types.ObjectId(r._id.toString()));
+}
+
 function buildInterpretedSummary(filter: ValidatedFilter, vocab: SearchVocabulary): string[] {
   const parts: string[] = [];
 
@@ -130,6 +234,11 @@ function buildInterpretedSummary(filter: ValidatedFilter, vocab: SearchVocabular
     if (cat) parts.push(`category: ${cat}`);
     if (filter.tags.length) parts.push(`tags: ${filter.tags.join(", ")}`);
     if (filter.platform) parts.push(`platform: ${filter.platform}`);
+    if (filter.countries.length) parts.push(`country: ${filter.countries.join(", ")}`);
+    if (filter.launchYear) parts.push(`launch year: ${filter.launchYear}`);
+    if (filter.dominantColors.length) parts.push(`color: ${filter.dominantColors.join(", ")}`);
+    if (filter.hasScreenTypes.length) parts.push(`has screen: ${filter.hasScreenTypes.join(", ")}`);
+    if (filter.rankBy) parts.push(`ranked by: ${filter.rankBy}`);
   } else if (filter.mode === "screens") {
     const cat = categoryNames(filter.categoryIds);
     if (cat) parts.push(`category: ${cat}`);
@@ -258,14 +367,51 @@ const SmartSearch = async (req: Request, res: Response, next: NextFunction) => {
     let results: any[];
 
     if (validated.mode === "apps") {
-      const filter = buildAppsFilter(validated, normalizedQuery);
-      const apps: any[] = await App.find(filter)
-        .select("_id name category subcategory platform iconFile iconUrl description downloads rating tags color company screenshots featured trending updatedAt createdAt countries linkPlayStore linkAppStore linkWebsite")
-        .populate("category", "_id name")
-        .populate("subcategory", "_id name")
-        .sort({ createdAt: -1 })
-        .limit(resultLimit)
-        .lean();
+      let baseFilter = buildAppsFilter(validated, normalizedQuery);
+      let shortCircuit = false;
+
+      // Resolve app IDs that have the required screen types
+      if (validated.hasScreenTypes.length > 0) {
+        const appIdsWithScreenType = await resolveAppIdsByScreenType(validated.hasScreenTypes);
+        if (appIdsWithScreenType.length === 0) {
+          shortCircuit = true;
+        } else {
+          baseFilter._id = { $in: appIdsWithScreenType };
+        }
+      }
+
+      let apps: any[] = [];
+
+      if (!shortCircuit) {
+        if (validated.rankBy) {
+          // Ranking mode: score and sort apps via aggregation
+          const rankedIds = await buildRankedAppIds(
+            baseFilter,
+            validated.hasScreenTypes,
+            validated.rankBy,
+            resultLimit
+          );
+
+          if (rankedIds.length > 0) {
+            const appMap = new Map<string, any>();
+            const fetched: any[] = await App.find({ _id: { $in: rankedIds } })
+              .select("_id name category subcategory platform iconFile iconUrl description downloads rating tags color company screenshots featured trending updatedAt createdAt countries launchYear dominantColors linkPlayStore linkAppStore linkWebsite")
+              .populate("category", "_id name")
+              .populate("subcategory", "_id name")
+              .lean();
+            for (const a of fetched) appMap.set(a._id.toString(), a);
+            apps = rankedIds.map((id) => appMap.get(id.toString())).filter(Boolean);
+          }
+        } else {
+          apps = await App.find(baseFilter)
+            .select("_id name category subcategory platform iconFile iconUrl description downloads rating tags color company screenshots featured trending updatedAt createdAt countries launchYear dominantColors linkPlayStore linkAppStore linkWebsite")
+            .populate("category", "_id name")
+            .populate("subcategory", "_id name")
+            .sort({ createdAt: -1 })
+            .limit(resultLimit)
+            .lean();
+        }
+      }
 
       const appIds = apps.map((a) => a._id);
       const allScreens = appIds.length > 0 ? await Screen.aggregate(buildScreensAggregation(appIds)) : [];

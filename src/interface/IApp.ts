@@ -25,6 +25,8 @@ export interface IApp {
   deletedBy: Types.ObjectId | Record<string, unknown> | null;
   updatedBy: Types.ObjectId | Record<string, unknown> | null;
   countries: string[];
+  launchYear: number | null;
+  dominantColors: string[];
   linkPlayStore?: string;
   linkAppStore?: string;
   linkWebsite?: string;

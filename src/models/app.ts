@@ -107,6 +107,17 @@ const AppSchema: Schema<AppDocument> = new Schema({
       required: false,
     },
   ],
+  launchYear: {
+    type: Number,
+    required: false,
+    default: null,
+  },
+  dominantColors: [
+    {
+      type: String,
+      required: false,
+    },
+  ],
   linkPlayStore: {
     type: String,
     default: null,
@@ -183,6 +194,9 @@ AppSchema.index({ deletedAt: 1, createdAt: -1 });
 AppSchema.index({ order: 1, createdAt: -1 });
 AppSchema.index({ category: 1, deletedAt: 1 });
 AppSchema.index({ subcategory: 1, deletedAt: 1 });
+AppSchema.index({ countries: 1, deletedAt: 1 });
+AppSchema.index({ launchYear: 1, deletedAt: 1 });
+AppSchema.index({ dominantColors: 1, deletedAt: 1 });
 AppSchema.index(
   { name: "text", company: "text", description: "text", tags: "text" },
   { weights: { name: 10, company: 5, tags: 3, description: 2 }, name: "app_text_search" }
