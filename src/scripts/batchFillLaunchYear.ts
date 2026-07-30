@@ -124,8 +124,8 @@ async function run() {
     ? { deletedAt: null }
     : { deletedAt: null, $or: [{ launchYear: null }, { launchYear: { $exists: false } }] };
 
-  const total = await App.countDocuments(query);
-  console.log(`📊  Apps to process : ${total.toLocaleString("id-ID")}`);
+  const estimatedTotal = await App.countDocuments(query);
+  console.log(`📊  Apps to process : ${estimatedTotal.toLocaleString("id-ID")}`);
   console.log(`    Model           : ${MODEL_NAME}`);
   console.log(`    Year range      : ${YEAR_MIN}–${YEAR_MAX}`);
   console.log(`    Batch size      : ${BATCH_SIZE} | Delay: ${BATCH_DELAY_MS}ms`);
@@ -133,7 +133,7 @@ async function run() {
   console.log(`    Harga input     : ${usd(PRICE_INPUT_PER_M)}/1M token`);
   console.log(`    Harga output    : ${usd(PRICE_OUTPUT_PER_M)}/1M token\n`);
 
-  if (total === 0) {
+  if (estimatedTotal === 0) {
     console.log("✅  Nothing to process.");
     await mongoose.disconnect();
     process.exit(0);
@@ -141,25 +141,31 @@ async function run() {
 
   const genAI = new GoogleGenerativeAI(apiKey);
 
+  // Ambil semua ID dulu sebelum proses — hindari cursor drift akibat
+  // data yang diupdate hilang dari query saat pakai skip/offset
+  const allIds: string[] = (await App.find(query).select("_id").lean())
+    .map((a: any) => a._id.toString());
+
+  const total = allIds.length;
+  console.log(`🗂️   IDs loaded       : ${total.toLocaleString("id-ID")}\n`);
+
   let processed = 0;
   let found = 0;
   let notFound = 0;
   let failed = 0;
-  let offset = 0;
   let totalInputTokens = 0;
   let totalOutputTokens = 0;
   const startTime = Date.now();
 
-  while (true) {
-    const batch = await App.find(query)
+  for (let i = 0; i < allIds.length; i += BATCH_SIZE) {
+    const batchIds = allIds.slice(i, i + BATCH_SIZE);
+    const batch = await App.find({ _id: { $in: batchIds } })
       .select("_id name description company tags")
-      .skip(offset)
-      .limit(BATCH_SIZE)
       .lean();
 
     if (batch.length === 0) break;
 
-    console.log(`\n[Batch] offset=${offset}, count=${batch.length}`);
+    console.log(`\n[Batch] ${i + 1}–${Math.min(i + BATCH_SIZE, total)} of ${total}`);
 
     for (const app of batch) {
       processed++;
@@ -195,18 +201,16 @@ async function run() {
       }
     }
 
-    offset += batch.length;
-
     const elapsed = Math.round((Date.now() - startTime) / 1000);
     const rate = elapsed > 0 ? Math.round(processed / (elapsed / 60)) : 0;
     const costSoFar = calcCost(totalInputTokens, totalOutputTokens);
     console.log(`\n[Progress] ${found} found | ${notFound} null | ${failed} error | ${processed}/${total} | ~${rate}/min`);
     console.log(`[Token]    input: ${totalInputTokens.toLocaleString("id-ID")} | output: ${totalOutputTokens.toLocaleString("id-ID")} | cost so far: ${usd(costSoFar)}`);
 
-    if (batch.length < BATCH_SIZE) break;
-
-    console.log(`[Batch] Waiting ${BATCH_DELAY_MS}ms...`);
-    await sleep(BATCH_DELAY_MS);
+    if (i + BATCH_SIZE < allIds.length) {
+      console.log(`[Batch] Waiting ${BATCH_DELAY_MS}ms...`);
+      await sleep(BATCH_DELAY_MS);
+    }
   }
 
   const elapsed = Math.round((Date.now() - startTime) / 1000);
