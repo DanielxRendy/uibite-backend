@@ -109,52 +109,52 @@ Output: {"flowType":"checkout","keywords":["checkout","ecommerce"]}
 Input (screens): "what is the weather today"
 Output: {}
 
-Input (apps): "app dari negara jepang"
+Input (apps): "app dari negara Japan"
 Output: {"countries":["Japan"],"keywords":["japan"]}
 
-Input (apps): "fintech app dari korea"
+Input (apps): "fintech app dari South Korea"
 Output: {"categoryNames":["fintech"],"countries":["South Korea"],"keywords":["fintech","korea"]}
 
 Input (apps): "app yang dibuild tahun 2016"
 Output: {"launchYear":2016,"keywords":["2016"]}
 
-Input (apps): "app dengan warna kuning"
+Input (apps): "app dengan yellow"
 Output: {"dominantColors":["yellow"],"keywords":["yellow"]}
 
-Input (apps): "cari app dengan style color biru"
+Input (apps): "search app dengan style color blue"
 Output: {"dominantColors":["blue"],"keywords":["blue"]}
 
 Input (apps): "app dengan flow onboarding"
 Output: {"hasScreenTypes":["onboarding"],"keywords":["onboarding"]}
 
-Input (apps): "app yang punya keranjang belanja"
-Output: {"hasScreenTypes":["checkout","payment"],"keywords":["cart","checkout"]}
+Input (apps): "app yang punya checkout"
+Output: {"hasScreenTypes":["checkout"],"keywords":["cart","checkout"]}
 
 Input (apps): "app dengan fitur chat"
 Output: {"hasScreenTypes":["chat"],"keywords":["chat"]}
 
-Input (apps): "cari app dengan onboarding terbaik"
+Input (apps): "search app dengan onboarding best"
 Output: {"hasScreenTypes":["onboarding"],"rankBy":"best","keywords":["onboarding","best"]}
 
-Input (apps): "app dengan flow onboarding tercepat"
+Input (apps): "app dengan flow onboarding fastest"
 Output: {"hasScreenTypes":["onboarding"],"rankBy":"fastest","keywords":["onboarding","fastest"]}
 
-Input (apps): "app keranjang paling mudah dipahami"
+Input (apps): "app checkout easiest"
 Output: {"hasScreenTypes":["checkout"],"rankBy":"easiest","keywords":["cart","easiest"]}
 
-Input (apps): "app keranjang paling mudah dari jepang"
+Input (apps): "app checkout easiest dari Japan"
 Output: {"hasScreenTypes":["checkout"],"rankBy":"easiest","countries":["Japan"],"keywords":["cart","easiest","japan"]}
 
-Input (screens): "temukan contoh screen yang jelek secara ux"
+Input (screens): "temukan contoh screen yang worst secara ux"
 Output: {"conversionRisk":"high","rankBy":"worst","keywords":["ux","bad","worst"]}
 
-Input (apps): "app dengan dark mode dari singapura"
-Output: {"hasScreenTypes":[],"dominantColors":[],"countries":["Singapore"],"visualStyle":"dark_mode","keywords":["dark","singapore"]}
+Input (apps): "app dengan dark_mode dari Singapore"
+Output: {"countries":["Singapore"],"visualStyle":"dark_mode","keywords":["dark","singapore"]}
 
 Input (apps): "temukan app yang cocok untuk ibu rumah tangga"
 Output: {"keywords":["household","family","homemaker"]}
 
-Input (apps): "app ecommerce dengan style minimal dari indonesia"
+Input (apps): "app ecommerce dengan style minimal dari Indonesia"
 Output: {"categoryNames":["ecommerce"],"countries":["Indonesia"],"keywords":["ecommerce","minimal","indonesia"]}
 `;
 

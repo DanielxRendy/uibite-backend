@@ -8,25 +8,32 @@
  *   npx ts-node src/scripts/batchOcrScreens.ts
  *
  * Optional env vars:
+ *   OCR_PROVIDER=gemini  (default: gemini | pilihan: gemini, openai)
  *   BATCH_SIZE=10        (default: 10)
  *   BATCH_DELAY_MS=5000  (default: 5000ms)
  *   DRY_RUN=true         (preview tanpa update DB)
  *   REPROCESS=true       (proses ulang screen yang sudah punya ocrText)
- *   PRICE_INPUT=0.075    (harga input per 1M token, default: 0.075)
- *   PRICE_OUTPUT=0.30    (harga output per 1M token, default: 0.30)
+ *   PRICE_INPUT=0.075    (harga input per 1M token, default gemini: 0.075 | openai: 0.15)
+ *   PRICE_OUTPUT=0.30    (harga output per 1M token, default gemini: 0.30 | openai: 0.60)
  */
 
 import mongoose from "mongoose";
 import config from "../config";
 import Screen from "../models/screen";
-import { extractOcrText } from "../lib/ocrScreen";
+import { extractOcrText as extractOcrTextGemini } from "../lib/ocrScreen";
+import { extractOcrText as extractOcrTextOpenAI } from "../lib/ocrScreenOpenAI";
+
+const OCR_PROVIDER = (process.env.OCR_PROVIDER ?? "gemini").toLowerCase();
+const extractOcrText = OCR_PROVIDER === "openai" ? extractOcrTextOpenAI : extractOcrTextGemini;
 
 const BATCH_SIZE = parseInt(process.env.BATCH_SIZE ?? "10", 10);
 const BATCH_DELAY_MS = parseInt(process.env.BATCH_DELAY_MS ?? "5000", 10);
 const DRY_RUN = process.env.DRY_RUN === "true";
 const REPROCESS = process.env.REPROCESS === "true";
-const PRICE_INPUT_PER_M = parseFloat(process.env.PRICE_INPUT ?? "0.075");
-const PRICE_OUTPUT_PER_M = parseFloat(process.env.PRICE_OUTPUT ?? "0.30");
+const DEFAULT_PRICE_INPUT = OCR_PROVIDER === "openai" ? "0.15" : "0.075";
+const DEFAULT_PRICE_OUTPUT = OCR_PROVIDER === "openai" ? "0.60" : "0.30";
+const PRICE_INPUT_PER_M = parseFloat(process.env.PRICE_INPUT ?? DEFAULT_PRICE_INPUT);
+const PRICE_OUTPUT_PER_M = parseFloat(process.env.PRICE_OUTPUT ?? DEFAULT_PRICE_OUTPUT);
 
 function sleep(ms: number) {
   return new Promise((resolve) => setTimeout(resolve, ms));
@@ -47,6 +54,7 @@ async function run() {
 
   const totalPending = await Screen.countDocuments(baseQuery);
 
+  console.log(`[OCR Batch] Provider    : ${OCR_PROVIDER.toUpperCase()}`);
   console.log(`[OCR Batch] Screens to process: ${totalPending}`);
   console.log(`[OCR Batch] Batch size: ${BATCH_SIZE} | Delay: ${BATCH_DELAY_MS}ms | Dry run: ${DRY_RUN} | Reprocess: ${REPROCESS}`);
 

@@ -7,7 +7,7 @@ import { buildScreensAggregation } from "../App";
 import { sendResponse } from "../../../utils/express";
 import { MODULE_NAME } from "../../../constant/app";
 import { SUCCESS_GET_LIST } from "../../../constant/message";
-import { classifySearchQuery, SearchMode } from "../../../lib/geminiSearch";
+import { classifySearchQuery, SearchClassification, SearchMode } from "../../../lib/geminiSearch";
 import {
   getSearchVocabulary,
   vocabularyToPromptLines,
@@ -35,7 +35,10 @@ function escapeRegex(input: string): string {
   return input.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 
-function buildAppsFilter(f: Extract<ValidatedFilter, { mode: "apps" }>, rawQuery: string) {
+// Build App-level only filter (no screen-level concerns)
+function buildAppLevelFilter(
+  f: Extract<ValidatedFilter, { mode: "apps" }>
+): { filter: Record<string, any>; hasStructured: boolean } {
   const filter: Record<string, any> = { deletedAt: { $eq: null } };
   const hasStructured =
     f.categoryIds.length > 0 ||
@@ -56,11 +59,7 @@ function buildAppsFilter(f: Extract<ValidatedFilter, { mode: "apps" }>, rawQuery
   if (f.launchYear) filter.launchYear = f.launchYear;
   if (f.dominantColors.length) filter.dominantColors = { $in: f.dominantColors };
 
-  if (!hasStructured) {
-    const terms = (f.keywords.length ? f.keywords.join(" ") : rawQuery).trim();
-    if (terms) filter.$text = { $search: terms };
-  }
-  return filter;
+  return { filter, hasStructured };
 }
 
 function buildScreensFilter(
@@ -125,39 +124,47 @@ function buildModulesFilter(f: Extract<ValidatedFilter, { mode: "modules" }>, ra
   return filter;
 }
 
-// Resolve app IDs that have at least one screen matching given screenTypes
-async function resolveAppIdsByScreenType(screenTypes: string[]): Promise<Types.ObjectId[]> {
-  if (!screenTypes.length) return [];
-  const rows = await Screen.distinct("app", {
+// Narrow eligibleAppIds to only those that have at least one screen of the given screenTypes.
+// If eligibleAppIds is null (no app-level constraint), searches across all apps.
+async function narrowByScreenTypes(
+  screenTypes: string[],
+  eligibleAppIds: Types.ObjectId[] | null
+): Promise<Types.ObjectId[]> {
+  const query: Record<string, any> = {
     deletedAt: { $eq: null },
     "aiAnalysis.screenType": { $in: screenTypes },
-  });
+  };
+  if (eligibleAppIds !== null) {
+    query.app = { $in: eligibleAppIds };
+  }
+  const rows = await Screen.distinct("app", query);
   return rows.map((id: any) => new Types.ObjectId(id.toString()));
 }
 
-// Compute quality score per app based on their target screens
-// score per screen = (conversionRisk=low→5, medium→2, high→0) - weaknesses.length - accessibilityIssues.length
-// rankBy=best/easiest → sort DESC, rankBy=worst → sort ASC, rankBy=fastest → sort by screenCount ASC
+// Rank apps by screen quality score or onboarding speed.
+// eligibleAppIds: pre-filtered app IDs respecting all App-level constraints (country, category, etc.)
+// null means no constraint — rank across all apps.
 async function buildRankedAppIds(
-  baseFilter: Record<string, any>,
+  eligibleAppIds: Types.ObjectId[] | null,
   screenTypes: string[],
   rankBy: "best" | "fastest" | "easiest" | "worst",
   limit: number
 ): Promise<Types.ObjectId[]> {
   const targetScreenTypes = screenTypes.length
     ? screenTypes
-    : ["checkout", "payment", "onboarding", "home"]; // fallback if no screen type specified
+    : ["checkout", "payment", "onboarding", "home"];
+
+  const baseMatch: Record<string, any> = {
+    deletedAt: { $eq: null },
+    "aiAnalysis.screenType": { $in: targetScreenTypes },
+  };
+  if (eligibleAppIds !== null && eligibleAppIds.length > 0) {
+    baseMatch.app = { $in: eligibleAppIds };
+  }
 
   if (rankBy === "fastest") {
-    // Fewest screens of the target type = fastest
     const rows = await Screen.aggregate([
-      {
-        $match: {
-          deletedAt: { $eq: null },
-          "aiAnalysis.screenType": { $in: targetScreenTypes },
-          app: { $in: baseFilter._id?.$in ?? [] },
-        },
-      },
+      { $match: baseMatch },
       { $group: { _id: "$app", screenCount: { $sum: 1 } } },
       { $sort: { screenCount: 1 } },
       { $limit: limit },
@@ -165,21 +172,12 @@ async function buildRankedAppIds(
     return rows.map((r: any) => new Types.ObjectId(r._id.toString()));
   }
 
-  // For best / easiest / worst — score each screen then avg per app
+  // best / easiest / worst — score each screen, average per app
   const sortDir = rankBy === "worst" ? 1 : -1;
-  const matchStage: Record<string, any> = {
-    deletedAt: { $eq: null },
-    "aiAnalysis.generatedAt": { $ne: null },
-  };
-  if (targetScreenTypes.length) {
-    matchStage["aiAnalysis.screenType"] = { $in: targetScreenTypes };
-  }
-  if (baseFilter._id?.$in?.length) {
-    matchStage.app = { $in: baseFilter._id.$in };
-  }
+  const qualityMatch = { ...baseMatch, "aiAnalysis.generatedAt": { $ne: null } };
 
   const rows = await Screen.aggregate([
-    { $match: matchStage },
+    { $match: qualityMatch },
     {
       $addFields: {
         riskScore: {
@@ -199,20 +197,11 @@ async function buildRankedAppIds(
     {
       $addFields: {
         qualityScore: {
-          $subtract: [
-            "$riskScore",
-            { $add: ["$weaknessPenalty", "$accessibilityPenalty"] },
-          ],
+          $subtract: ["$riskScore", { $add: ["$weaknessPenalty", "$accessibilityPenalty"] }],
         },
       },
     },
-    {
-      $group: {
-        _id: "$app",
-        avgQuality: { $avg: "$qualityScore" },
-        screenCount: { $sum: 1 },
-      },
-    },
+    { $group: { _id: "$app", avgQuality: { $avg: "$qualityScore" }, screenCount: { $sum: 1 } } },
     { $sort: { avgQuality: sortDir } },
     { $limit: limit },
   ]);
@@ -334,7 +323,7 @@ const SmartSearch = async (req: Request, res: Response, next: NextFunction) => {
 
     // ── STEP 3: Vocabulary + AI (conditional on coverage score) ───────────
     const vocabulary = await getSearchVocabulary(searchMode);
-    let raw = null;
+    let raw: SearchClassification | null = null;
 
     if (ruleResult.needsAI) {
       raw = await classifySearchQuery(searchMode, normalizedQuery, vocabularyToPromptLines(vocabulary));
@@ -357,6 +346,25 @@ const SmartSearch = async (req: Request, res: Response, next: NextFunction) => {
       classifierUsed = "rule";
     }
 
+    // Merge rule-based screen types into AI result for apps mode.
+    // Rules reliably detect canonical screen-type tokens after synonym normalization;
+    // AI may miss hasScreenTypes when the query is mostly Indonesian connective words.
+    if (searchMode === "apps" && raw !== null) {
+      if (!raw.hasScreenTypes?.length && (ruleResult.screenTypes.length || ruleResult.flowTypes.length)) {
+        raw.hasScreenTypes = [...new Set([...ruleResult.screenTypes, ...ruleResult.flowTypes])];
+      }
+    } else if (
+      searchMode === "apps" &&
+      raw === null &&
+      (ruleResult.screenTypes.length || ruleResult.flowTypes.length)
+    ) {
+      raw = {
+        hasScreenTypes: [...new Set([...ruleResult.screenTypes, ...ruleResult.flowTypes])],
+        keywords: [],
+      };
+      classifierUsed = "rule";
+    }
+
     const validated = validateClassification(vocabulary, raw);
 
     const resultLimit = Math.min(
@@ -367,26 +375,37 @@ const SmartSearch = async (req: Request, res: Response, next: NextFunction) => {
     let results: any[];
 
     if (validated.mode === "apps") {
-      let baseFilter = buildAppsFilter(validated, normalizedQuery);
+      const APP_SELECT = "_id name category subcategory platform iconFile iconUrl description downloads rating tags color company screenshots featured trending updatedAt createdAt countries launchYear dominantColors linkPlayStore linkAppStore linkWebsite";
       let shortCircuit = false;
-
-      // Resolve app IDs that have the required screen types
-      if (validated.hasScreenTypes.length > 0) {
-        const appIdsWithScreenType = await resolveAppIdsByScreenType(validated.hasScreenTypes);
-        if (appIdsWithScreenType.length === 0) {
-          shortCircuit = true;
-        } else {
-          baseFilter._id = { $in: appIdsWithScreenType };
-        }
-      }
-
       let apps: any[] = [];
 
+      // ── Step 1: App-level structural filters → eligibleAppIds ─────────────
+      // Country, category, platform, color, launchYear all live on the App document.
+      // Resolve them first so Steps 2-3 always operate on a pre-filtered set.
+      const { filter: appLevelFilter, hasStructured } = buildAppLevelFilter(validated);
+      let eligibleAppIds: Types.ObjectId[] | null = null;
+
+      if (hasStructured) {
+        const matched = await App.find(appLevelFilter).select("_id").lean();
+        eligibleAppIds = (matched as any[]).map((a) => new Types.ObjectId(a._id.toString()));
+        if (eligibleAppIds.length === 0) shortCircuit = true;
+      }
+
+      // ── Step 2: Screen-type filter → narrow eligibleAppIds ────────────────
+      // hasScreenTypes = ["onboarding"] means "app must contain ≥1 onboarding screen".
+      // We always intersect with eligibleAppIds from Step 1 (null = no constraint).
+      if (!shortCircuit && validated.hasScreenTypes.length > 0) {
+        eligibleAppIds = await narrowByScreenTypes(validated.hasScreenTypes, eligibleAppIds);
+        if (eligibleAppIds.length === 0) shortCircuit = true;
+      }
+
+      // ── Step 3: Rank or simple query ──────────────────────────────────────
       if (!shortCircuit) {
         if (validated.rankBy) {
-          // Ranking mode: score and sort apps via aggregation
+          // eligibleAppIds already enforces country/category/screenType constraints —
+          // ranking aggregation just scores and orders within that set.
           const rankedIds = await buildRankedAppIds(
-            baseFilter,
+            eligibleAppIds,
             validated.hasScreenTypes,
             validated.rankBy,
             resultLimit
@@ -395,16 +414,30 @@ const SmartSearch = async (req: Request, res: Response, next: NextFunction) => {
           if (rankedIds.length > 0) {
             const appMap = new Map<string, any>();
             const fetched: any[] = await App.find({ _id: { $in: rankedIds } })
-              .select("_id name category subcategory platform iconFile iconUrl description downloads rating tags color company screenshots featured trending updatedAt createdAt countries launchYear dominantColors linkPlayStore linkAppStore linkWebsite")
+              .select(APP_SELECT)
               .populate("category", "_id name")
               .populate("subcategory", "_id name")
               .lean();
             for (const a of fetched) appMap.set(a._id.toString(), a);
+            // Preserve ranking order
             apps = rankedIds.map((id) => appMap.get(id.toString())).filter(Boolean);
           }
+        } else if (eligibleAppIds !== null) {
+          // Structural filters resolved — fetch directly by ID
+          apps = await App.find({ deletedAt: { $eq: null }, _id: { $in: eligibleAppIds } })
+            .select(APP_SELECT)
+            .populate("category", "_id name")
+            .populate("subcategory", "_id name")
+            .sort({ createdAt: -1 })
+            .limit(resultLimit)
+            .lean();
         } else {
-          apps = await App.find(baseFilter)
-            .select("_id name category subcategory platform iconFile iconUrl description downloads rating tags color company screenshots featured trending updatedAt createdAt countries launchYear dominantColors linkPlayStore linkAppStore linkWebsite")
+          // No structural filters — fall back to text search
+          const terms = (validated.keywords.length ? validated.keywords.join(" ") : normalizedQuery).trim();
+          const textFilter: Record<string, any> = { deletedAt: { $eq: null } };
+          if (terms) textFilter.$text = { $search: terms };
+          apps = await App.find(textFilter)
+            .select(APP_SELECT)
             .populate("category", "_id name")
             .populate("subcategory", "_id name")
             .sort({ createdAt: -1 })

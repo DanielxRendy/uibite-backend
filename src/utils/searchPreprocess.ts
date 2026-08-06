@@ -157,11 +157,13 @@ const SYNONYM_MAP: Record<string, string | null> = {
 
   // Visual styles
   "dark theme": "dark_mode",
+  "dark mode": "dark_mode",
   "night mode": "dark_mode",
   "night": "dark_mode",
   "dark": "dark_mode",
   "black": "dark_mode",
   "light theme": "light_mode",
+  "light mode": "light_mode",
   "light": "light_mode",
   "white": "light_mode",
   "clean": "minimal",
