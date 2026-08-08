@@ -6,12 +6,21 @@ import Screen from "../models/screen";
 import { SearchClassification, SearchMode } from "../lib/geminiSearch";
 import { SCREEN_TYPE_CANONICAL, UI_ELEMENTS_CANONICAL, VISUAL_STYLE_CANONICAL } from "../lib/geminiScreen";
 
+const DOMINANT_COLORS_CANONICAL = [
+  "red", "orange", "yellow", "green", "teal", "blue",
+  "indigo", "purple", "pink", "white", "black", "gray", "dark_gray", "brown",
+];
+
+const RANK_BY_CANONICAL = ["best", "fastest", "easiest", "worst"];
+
 export interface AppsVocabulary {
   mode: "apps";
   categories: { id: string; name: string }[];
   subcategories: { id: string; name: string }[];
   platforms: string[];
   tags: string[];
+  countries: string[];
+  dominantColors: string[];
 }
 
 export interface ScreensVocabulary {
@@ -51,7 +60,7 @@ const CACHE_TTL_MS = 10 * 60 * 1000;
 const cache = new Map<SearchMode, { value: SearchVocabulary; expiresAt: number }>();
 
 async function buildAppsVocabulary(): Promise<AppsVocabulary> {
-  const [categories, subcategories, platforms, tagRows] = await Promise.all([
+  const [categories, subcategories, platforms, tagRows, countryRows] = await Promise.all([
     Category.find({ deletedAt: { $eq: null } }).select("_id name").lean(),
     Subcategory.find({ deletedAt: { $eq: null } }).select("_id name").lean(),
     App.distinct("platform", { deletedAt: { $eq: null } }),
@@ -62,6 +71,13 @@ async function buildAppsVocabulary(): Promise<AppsVocabulary> {
       { $sort: { count: -1 } },
       { $limit: MAX_FREE_TEXT_VALUES },
     ]),
+    App.aggregate([
+      { $match: { deletedAt: { $eq: null }, countries: { $exists: true, $ne: [] } } },
+      { $unwind: "$countries" },
+      { $group: { _id: "$countries", count: { $sum: 1 } } },
+      { $sort: { count: -1 } },
+      { $limit: 100 },
+    ]),
   ]);
 
   return {
@@ -70,6 +86,8 @@ async function buildAppsVocabulary(): Promise<AppsVocabulary> {
     subcategories: (subcategories as any[]).map((s) => ({ id: s._id.toString(), name: s.name })),
     platforms: (platforms as any[]).filter((p) => typeof p === "string" && p.trim()),
     tags: (tagRows as any[]).map((r) => r._id).filter((t) => typeof t === "string" && t.trim()),
+    countries: (countryRows as any[]).map((r) => r._id).filter((c) => typeof c === "string" && c.trim()),
+    dominantColors: DOMINANT_COLORS_CANONICAL,
   };
 }
 
@@ -132,6 +150,10 @@ export function vocabularyToPromptLines(vocab: SearchVocabulary): string[] {
       `Valid subcategory names: ${vocab.subcategories.map((s) => s.name).join(", ") || "(none)"}`,
       `Valid platform values: ${vocab.platforms.join(", ") || "(none)"}`,
       `Valid tag values: ${vocab.tags.join(", ") || "(none)"}`,
+      `Valid country values: ${vocab.countries.join(", ") || "(none)"}`,
+      `Valid dominantColor values: ${vocab.dominantColors.join(", ")}`,
+      `Valid rankBy values: ${RANK_BY_CANONICAL.join(", ")}`,
+      `Valid hasScreenTypes values (same as screenType): ${SCREEN_TYPE_CANONICAL.join(", ")}`,
     ];
   }
   if (vocab.mode === "screens") {
@@ -156,6 +178,11 @@ export interface ValidatedAppsFilter {
   platform?: string;
   keywords: string[];
   limit?: number;
+  countries: string[];
+  launchYear?: number;
+  dominantColors: string[];
+  hasScreenTypes: string[];
+  rankBy?: "best" | "fastest" | "easiest" | "worst";
 }
 
 export interface ValidatedScreensFilter {
@@ -170,6 +197,7 @@ export interface ValidatedScreensFilter {
   visualStyle?: string;
   keywords: string[];
   limit?: number;
+  ocrQuery?: string;
 }
 
 export interface ValidatedModulesFilter {
@@ -230,6 +258,21 @@ export function validateClassification(
 
   if (vocab.mode === "apps") {
     const categoryNames = pickValidMany(raw?.categoryNames, vocab.categories.map((c) => c.name));
+
+    const launchYear =
+      typeof raw?.launchYear === "number" &&
+      Number.isFinite(raw.launchYear) &&
+      Number.isInteger(raw.launchYear) &&
+      raw.launchYear >= 1990 &&
+      raw.launchYear <= new Date().getFullYear()
+        ? raw.launchYear
+        : undefined;
+
+    const rankBy =
+      raw?.rankBy && RANK_BY_CANONICAL.includes(raw.rankBy)
+        ? (raw.rankBy as "best" | "fastest" | "easiest" | "worst")
+        : undefined;
+
     return {
       mode: "apps",
       categoryIds: vocab.categories.filter((c) => categoryNames.includes(c.name)).map((c) => c.id),
@@ -237,11 +280,20 @@ export function validateClassification(
       platform: pickValidOne(raw?.platform, vocab.platforms),
       keywords,
       limit,
+      countries: pickValidMany(raw?.countries, vocab.countries),
+      launchYear,
+      dominantColors: pickValidMany(raw?.dominantColors, vocab.dominantColors),
+      hasScreenTypes: pickValidMany(raw?.hasScreenTypes, SCREEN_TYPE_CANONICAL as string[]),
+      rankBy,
     };
   }
 
   if (vocab.mode === "screens") {
     const categoryNames = pickValidMany(raw?.categoryNames, vocab.categories.map((c) => c.name));
+    const ocrQuery =
+      typeof raw?.ocrQuery === "string" && raw.ocrQuery.trim().length > 0
+        ? raw.ocrQuery.trim().slice(0, 100)
+        : undefined;
     return {
       mode: "screens",
       categoryIds: vocab.categories.filter((c) => categoryNames.includes(c.name)).map((c) => c.id),
@@ -254,6 +306,7 @@ export function validateClassification(
       visualStyle: pickValidOne(raw?.visualStyle, vocab.visualStyles),
       keywords,
       limit,
+      ocrQuery,
     };
   }
 

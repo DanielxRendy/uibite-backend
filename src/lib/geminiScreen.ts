@@ -47,6 +47,12 @@ export interface ScreenAnalysisResult {
   visual_style: VisualStyle | null;
 }
 
+export interface AnalyzeCallResult {
+  data: ScreenAnalysisResult | null;
+  inputTokens: number;
+  outputTokens: number;
+}
+
 export const analyzeScreenWithAI = async (screenData: {
   name: string;
   description: string;
@@ -55,11 +61,11 @@ export const analyzeScreenWithAI = async (screenData: {
   appName: string;
   modulName: string;
   categoryName: string;
-}): Promise<ScreenAnalysisResult | null> => {
+}): Promise<AnalyzeCallResult> => {
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) {
     console.warn("[GeminiScreen] GEMINI_API_KEY not set, skipping");
-    return null;
+    return { data: null, inputTokens: 0, outputTokens: 0 };
   }
 
   const { name, description, tags, imagePath, appName, modulName, categoryName } = screenData;
@@ -93,9 +99,12 @@ Analyze the screenshot carefully and return ONLY valid JSON with this exact stru
   try {
     const genAI = new GoogleGenerativeAI(apiKey);
     const model = genAI.getGenerativeModel({
-      model: "gemini-2.5-flash",
-      generationConfig: { responseMimeType: "application/json" },
-    });
+      model: "gemini-3.1-flash-lite",
+      generationConfig: {
+        responseMimeType: "application/json",
+        thinkingConfig: { thinkingBudget: 0 },
+      },
+    } as any);
 
     const parts: any[] = [];
 
@@ -115,8 +124,13 @@ Analyze the screenshot carefully and return ONLY valid JSON with this exact stru
     parts.push(prompt);
 
     const result = await model.generateContent(parts);
+
+    const usage = result.response.usageMetadata as any;
+    const inputTokens = usage?.promptTokenCount ?? 0;
+    const outputTokens = usage?.candidatesTokenCount ?? 0;
+
     const text = result.response.text();
-    if (!text) return null;
+    if (!text) return { data: null, inputTokens, outputTokens };
 
     const parsed = JSON.parse(text) as ScreenAnalysisResult;
 
@@ -133,9 +147,9 @@ Analyze the screenshot carefully and return ONLY valid JSON with this exact stru
       parsed.ui_elements = [];
     }
 
-    return parsed;
+    return { data: parsed, inputTokens, outputTokens };
   } catch (err: any) {
     console.error("[GeminiScreen] analyzeScreenWithAI error:", err?.message ?? err);
-    return null;
+    throw err;
   }
 };

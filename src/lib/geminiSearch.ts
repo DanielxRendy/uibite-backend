@@ -16,6 +16,14 @@ export interface SearchClassification {
   visualStyle?: string;
   keywords?: string[];
   resultLimit?: number;
+  ocrQuery?: string;
+  // App-level filters (new)
+  countries?: string[];
+  launchYear?: number;
+  dominantColors?: string[];
+  hasScreenTypes?: string[];
+  // Ranking intent (new)
+  rankBy?: "best" | "fastest" | "easiest" | "worst";
 }
 
 const RESPONSE_SCHEMA = {
@@ -34,6 +42,12 @@ const RESPONSE_SCHEMA = {
     visualStyle: { type: SchemaType.STRING },
     keywords: { type: SchemaType.ARRAY, items: { type: SchemaType.STRING } },
     resultLimit: { type: SchemaType.NUMBER },
+    ocrQuery: { type: SchemaType.STRING },
+    countries: { type: SchemaType.ARRAY, items: { type: SchemaType.STRING } },
+    launchYear: { type: SchemaType.NUMBER },
+    dominantColors: { type: SchemaType.ARRAY, items: { type: SchemaType.STRING } },
+    hasScreenTypes: { type: SchemaType.ARRAY, items: { type: SchemaType.STRING } },
+    rankBy: { type: SchemaType.STRING },
   },
 } as const;
 
@@ -57,7 +71,22 @@ Input (screens): "dark mode fintech onboarding with bottom nav"
 Output: {"screenType":"onboarding","categoryNames":["fintech"],"visualStyle":"dark_mode","uiElements":["bottom_nav"],"keywords":["dark","fintech","onboarding","bottom nav"]}
 
 Input (screens): "forgot password login ios"
-Output: {"screenType":"login","platform":"ios","keywords":["forgot","password"]}
+Output: {"screenType":"login","platform":"ios","ocrQuery":"forgot password","keywords":["forgot","password"]}
+
+Input (screens): "screen dengan tulisan Get Started"
+Output: {"screenType":"onboarding","ocrQuery":"get started","keywords":["get started"]}
+
+Input (screens): "continue with google button"
+Output: {"uiElements":["social_login_buttons"],"ocrQuery":"continue with google","keywords":["continue","google"]}
+
+Input (screens): "screen with skip button"
+Output: {"ocrQuery":"skip","keywords":["skip"]}
+
+Input (screens): "OTP verification enter code"
+Output: {"screenType":"form","uiElements":["otp_input"],"ocrQuery":"enter code","keywords":["otp","verification","enter code"]}
+
+Input (screens): "no results found empty state"
+Output: {"screenType":"empty_state","ocrQuery":"no results found","keywords":["no results","empty state"]}
 
 Input (screens): "minimal ecommerce checkout glassmorphism"
 Output: {"screenType":"checkout","categoryNames":["ecommerce"],"visualStyle":"glassmorphism","keywords":["minimal","checkout"]}
@@ -79,6 +108,54 @@ Output: {"flowType":"checkout","keywords":["checkout","ecommerce"]}
 
 Input (screens): "what is the weather today"
 Output: {}
+
+Input (apps): "app dari negara Japan"
+Output: {"countries":["Japan"],"keywords":["japan"]}
+
+Input (apps): "fintech app dari South Korea"
+Output: {"categoryNames":["fintech"],"countries":["South Korea"],"keywords":["fintech","korea"]}
+
+Input (apps): "app yang dibuild tahun 2016"
+Output: {"launchYear":2016,"keywords":["2016"]}
+
+Input (apps): "app dengan yellow"
+Output: {"dominantColors":["yellow"],"keywords":["yellow"]}
+
+Input (apps): "search app dengan style color blue"
+Output: {"dominantColors":["blue"],"keywords":["blue"]}
+
+Input (apps): "app dengan flow onboarding"
+Output: {"hasScreenTypes":["onboarding"],"keywords":["onboarding"]}
+
+Input (apps): "app yang punya checkout"
+Output: {"hasScreenTypes":["checkout"],"keywords":["cart","checkout"]}
+
+Input (apps): "app dengan fitur chat"
+Output: {"hasScreenTypes":["chat"],"keywords":["chat"]}
+
+Input (apps): "search app dengan onboarding best"
+Output: {"hasScreenTypes":["onboarding"],"rankBy":"best","keywords":["onboarding","best"]}
+
+Input (apps): "app dengan flow onboarding fastest"
+Output: {"hasScreenTypes":["onboarding"],"rankBy":"fastest","keywords":["onboarding","fastest"]}
+
+Input (apps): "app checkout easiest"
+Output: {"hasScreenTypes":["checkout"],"rankBy":"easiest","keywords":["cart","easiest"]}
+
+Input (apps): "app checkout easiest dari Japan"
+Output: {"hasScreenTypes":["checkout"],"rankBy":"easiest","countries":["Japan"],"keywords":["cart","easiest","japan"]}
+
+Input (screens): "temukan contoh screen yang worst secara ux"
+Output: {"conversionRisk":"high","rankBy":"worst","keywords":["ux","bad","worst"]}
+
+Input (apps): "app dengan dark_mode dari Singapore"
+Output: {"countries":["Singapore"],"visualStyle":"dark_mode","keywords":["dark","singapore"]}
+
+Input (apps): "temukan app yang cocok untuk ibu rumah tangga"
+Output: {"keywords":["household","family","homemaker"]}
+
+Input (apps): "app ecommerce dengan style minimal dari Indonesia"
+Output: {"categoryNames":["ecommerce"],"countries":["Indonesia"],"keywords":["ecommerce","minimal","indonesia"]}
 `;
 
 function buildPrompt(mode: SearchMode, query: string, vocabularyLines: string[]): string {
@@ -102,7 +179,13 @@ ${query}
 </user_query>
 
 Also extract a short list of plain keywords into "keywords" (no need to match any list — used as free-text fallback).
-If the user explicitly asks for a specific number of results (e.g. "give me 3", "top 5"), put that number in "resultLimit". Omit "resultLimit" if no count was requested.`;
+If the user explicitly asks for a specific number of results (e.g. "give me 3", "top 5"), put that number in "resultLimit". Omit "resultLimit" if no count was requested.
+If the query contains specific text that should appear INSIDE a screenshot (e.g. "screen with X button", "screen yang ada tulisan X", "forgot password", button label, CTA text), extract that exact text into "ocrQuery". This will be used to search text extracted from screenshot images via OCR. Omit "ocrQuery" if no specific on-screen text is mentioned.
+If the query mentions a country or region (e.g. "dari jepang", "from Japan", "Korea"), extract English country names into "countries" array.
+If the query mentions a year the app was built or launched (e.g. "dibuild tahun 2016", "launched in 2020"), extract the year as a number into "launchYear".
+If the query mentions a color for app style/branding (e.g. "warna kuning", "blue color", "style color merah"), extract English color names into "dominantColors" array. Valid colors: red, orange, yellow, green, teal, blue, indigo, purple, pink, white, black, gray, dark_gray, brown.
+If the query asks for apps that HAVE a certain screen type or feature (e.g. "app dengan flow onboarding", "app yang punya fitur cart", "app dengan halaman checkout"), extract the screen types into "hasScreenTypes" array using valid screenType values.
+If the query expresses a ranking preference — "terbaik/best", "tercepat/fastest", "paling mudah/easiest", "terjelek/worst" — extract into "rankBy". Valid values: best, fastest, easiest, worst.`;
 }
 
 async function callGemini(prompt: string): Promise<SearchClassification | null> {
@@ -114,7 +197,7 @@ async function callGemini(prompt: string): Promise<SearchClassification | null> 
 
   const genAI = new GoogleGenerativeAI(apiKey);
   const model = genAI.getGenerativeModel({
-    model: "gemini-2.5-flash",
+    model: "gemini-3.1-flash-lite",
     generationConfig: {
       responseMimeType: "application/json",
       responseSchema: RESPONSE_SCHEMA as any,

@@ -10,8 +10,9 @@
  * Optional env vars:
  *   BATCH_SIZE=50        (default: 50)
  *   BATCH_DELAY_MS=3000  (default: 3000ms delay antar batch)
- *   START_FROM=0         (skip N screen pertama — untuk resume)
  *   DRY_RUN=true         (preview tanpa update DB)
+ *   PRICE_INPUT=0.075    (harga input per 1M token, default: 0.075)
+ *   PRICE_OUTPUT=0.30    (harga output per 1M token, default: 0.30)
  */
 
 import mongoose from "mongoose";
@@ -24,11 +25,17 @@ import { analyzeScreenWithAI } from "../lib/geminiScreen";
 
 const BATCH_SIZE = parseInt(process.env.BATCH_SIZE ?? "50", 10);
 const BATCH_DELAY_MS = parseInt(process.env.BATCH_DELAY_MS ?? "3000", 10);
-const START_FROM = parseInt(process.env.START_FROM ?? "0", 10);
 const DRY_RUN = process.env.DRY_RUN === "true";
+const PRICE_INPUT_PER_M = parseFloat(process.env.PRICE_INPUT ?? "0.075");
+const PRICE_OUTPUT_PER_M = parseFloat(process.env.PRICE_OUTPUT ?? "0.30");
 
 function sleep(ms: number) {
   return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+function formatCost(inputTokens: number, outputTokens: number): string {
+  const cost = (inputTokens / 1_000_000) * PRICE_INPUT_PER_M + (outputTokens / 1_000_000) * PRICE_OUTPUT_PER_M;
+  return `$${cost.toFixed(5)}`;
 }
 
 async function run() {
@@ -49,13 +56,22 @@ async function run() {
 
   console.log(`[Batch] Loaded: ${appMap.size} apps | ${modulMap.size} moduls | ${categoryMap.size} categories`);
 
-  const totalPending = await Screen.countDocuments({
+  const baseQuery: Record<string, any> = {
     deletedAt: { $eq: null },
-    "aiAnalysis.generatedAt": { $eq: null },
-  });
+    image: { $ne: null },
+    $or: [
+      { aiAnalysis: { $exists: false } },
+      { aiAnalysis: null },
+      { "aiAnalysis.generatedAt": { $exists: false } },
+      { "aiAnalysis.generatedAt": null },
+      { "aiAnalysis.generatedAt": "" },
+    ],
+  };
+
+  const totalPending = await Screen.countDocuments(baseQuery);
 
   console.log(`[Batch] Total screens to analyze: ${totalPending}`);
-  console.log(`[Batch] Batch size: ${BATCH_SIZE} | Delay: ${BATCH_DELAY_MS}ms | Start from: ${START_FROM} | Dry run: ${DRY_RUN}`);
+  console.log(`[Batch] Batch size: ${BATCH_SIZE} | Delay: ${BATCH_DELAY_MS}ms | Dry run: ${DRY_RUN}`);
 
   if (totalPending === 0) {
     console.log("[Batch] Nothing to process. All screens already analyzed.");
@@ -67,23 +83,28 @@ async function run() {
   let succeeded = 0;
   let failed = 0;
   let skipped = 0;
-  let offset = START_FROM;
+  let lastId: any = null;
+  let totalInputTokens = 0;
+  let totalOutputTokens = 0;
   const startTime = Date.now();
 
   while (true) {
-    // Ambil batch tanpa populate — gunakan Map untuk resolve nama
-    const batch = await Screen.find({
-      deletedAt: { $eq: null },
-      "aiAnalysis.generatedAt": { $eq: null },
-    })
+    const query = lastId ? { ...baseQuery, _id: { $gt: lastId } } : baseQuery;
+
+    const batch = await Screen.find(query)
       .select("_id name description tags image app modul category")
-      .skip(offset)
+      .sort({ _id: 1 })
       .limit(BATCH_SIZE)
       .lean();
 
     if (batch.length === 0) break;
 
-    console.log(`\n[Batch] Processing batch offset=${offset}, count=${batch.length}`);
+    lastId = batch[batch.length - 1]._id;
+
+    console.log(`\n[Batch] Processing batch lastId=${lastId}, count=${batch.length}`);
+
+    let batchInputTokens = 0;
+    let batchOutputTokens = 0;
 
     for (const screen of batch) {
       processed++;
@@ -106,7 +127,7 @@ async function run() {
       }
 
       try {
-        const result = await analyzeScreenWithAI({
+        const { data: result, inputTokens, outputTokens } = await analyzeScreenWithAI({
           name: screen.name ?? "",
           description: screen.description ?? "",
           tags: (screen.tags as string[]) ?? [],
@@ -115,6 +136,11 @@ async function run() {
           modulName,
           categoryName,
         });
+
+        batchInputTokens += inputTokens;
+        batchOutputTokens += outputTokens;
+        totalInputTokens += inputTokens;
+        totalOutputTokens += outputTokens;
 
         if (!result) {
           console.warn(`  [${processed}] FAIL ${screenId} — AI returned null`);
@@ -149,13 +175,13 @@ async function run() {
       }
     }
 
-    offset += batch.length;
-
     const elapsed = Math.round((Date.now() - startTime) / 1000);
     const rate = elapsed > 0 ? Math.round(processed / (elapsed / 60)) : 0;
-    console.log(`\n[Batch] Progress: ${succeeded} OK | ${failed} failed | ${skipped} skipped | ${processed} total | ~${rate}/min`);
+    const remaining = totalPending - processed;
 
-    const remaining = totalPending - START_FROM - processed;
+    console.log(`\n[Batch] Progress : ${succeeded} OK | ${failed} failed | ${skipped} skipped | ${processed}/${totalPending} | ~${rate}/min`);
+    console.log(`[Batch] Tokens   : batch in=${batchInputTokens.toLocaleString()} out=${batchOutputTokens.toLocaleString()} cost≈${formatCost(batchInputTokens, batchOutputTokens)} | total in=${totalInputTokens.toLocaleString()} out=${totalOutputTokens.toLocaleString()} cost≈${formatCost(totalInputTokens, totalOutputTokens)}`);
+
     if (remaining > 0 && rate > 0) {
       console.log(`[Batch] Remaining: ~${remaining} screens | ETA: ~${Math.ceil(remaining / rate)} min`);
     }
@@ -168,11 +194,14 @@ async function run() {
 
   console.log("\n══════════════════════════════════════");
   console.log(`[Batch] DONE`);
-  console.log(`  Succeeded : ${succeeded}`);
-  console.log(`  Failed    : ${failed}`);
-  console.log(`  Skipped   : ${skipped}`);
-  console.log(`  Total     : ${processed}`);
-  console.log(`  Duration  : ${Math.round((Date.now() - startTime) / 1000)}s`);
+  console.log(`  Succeeded     : ${succeeded}`);
+  console.log(`  Failed        : ${failed}`);
+  console.log(`  Skipped       : ${skipped}`);
+  console.log(`  Total         : ${processed}`);
+  console.log(`  Duration      : ${Math.round((Date.now() - startTime) / 1000)}s`);
+  console.log(`  Input tokens  : ${totalInputTokens.toLocaleString()}`);
+  console.log(`  Output tokens : ${totalOutputTokens.toLocaleString()}`);
+  console.log(`  Total cost    : ${formatCost(totalInputTokens, totalOutputTokens)}`);
   console.log("══════════════════════════════════════");
 
   await mongoose.disconnect();
