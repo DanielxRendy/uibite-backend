@@ -51,8 +51,7 @@ const RESPONSE_SCHEMA = {
   },
 } as const;
 
-// Spec: AI_CLASSIFIER_TIMEOUT_MS = 3000
-const TIMEOUT_MS = 3000;
+const TIMEOUT_MS = 10000;
 
 function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
   return new Promise((resolve, reject) => {
@@ -211,6 +210,18 @@ Output: {"categoryNames":["fitness"],"keywords":["fitness"]}
 Input (apps): "meilleures applications de livraison de nourriture"
 Output: {"categoryNames":["food"],"rankBy":"best","keywords":["food","delivery"]}
 
+Input (apps): "carikan 3 apps ecommerce terbaik dari indonesia"
+Output: {"categoryNames":["ecommerce"],"countries":["Indonesia"],"rankBy":"best","resultLimit":3,"keywords":["ecommerce","indonesia"]}
+
+Input (apps): "top 5 fintech apps"
+Output: {"categoryNames":["fintech"],"rankBy":"best","resultLimit":5,"keywords":["fintech"]}
+
+Input (apps): "worst food delivery apps"
+Output: {"categoryNames":["food"],"rankBy":"worst","keywords":["food","delivery"]}
+
+Input (apps): "app ecommerce paling bagus"
+Output: {"categoryNames":["ecommerce"],"rankBy":"best","keywords":["ecommerce"]}
+
 ### MODULES MODE
 Input (modules): "checkout flow ecommerce"
 Output: {"flowType":"checkout","keywords":["checkout","ecommerce"]}
@@ -250,14 +261,21 @@ ${query}
 - "dominantColors": English color names for app branding/style. Valid: red, orange, yellow, green, teal, blue, indigo, purple, pink, white, black, gray, dark_gray, brown.
 - "hasScreenTypes": for apps mode — screen types the app MUST CONTAIN (e.g. "app dengan fitur cart" → ["checkout"]).
 - "visualStyle": dominant visual design style. For apps mode: the style of the app's screens. For screens mode: filter screens by style.
-- "rankBy": ranking intent from any language — "terbaik/best/최고" → "best", "tercepat/fastest/最速" → "fastest", "paling mudah/easiest" → "easiest", "terjelek/worst/最悪" → "worst". For screens mode only "best", "easiest", "worst" are valid.`;
+- "rankBy": ranking intent from any language — "terbaik/best/최고" → "best", "tercepat/fastest/最速" → "fastest", "paling mudah/easiest" → "easiest", "terjelek/worst/最悪" → "worst". For screens mode only "best", "easiest", "worst" are valid.
+- "visualStyle": ONLY set when the user EXPLICITLY mentions a visual/design style keyword (e.g. "dark mode", "minimal", "glassmorphism", "gradient"). NEVER infer it from category names, ranking words ("best", "terbaik", "professional", "top"), or general context. If the user says "best apps" without mentioning style, omit visualStyle entirely.`;
 }
 
-async function callGemini(prompt: string): Promise<SearchClassification | null> {
+export interface ClassifyResult {
+  classification: SearchClassification | null;
+  inputTokens: number;
+  outputTokens: number;
+}
+
+async function callGemini(prompt: string): Promise<ClassifyResult> {
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) {
     console.warn("[GeminiSearch] GEMINI_API_KEY not set, skipping");
-    return null;
+    return { classification: null, inputTokens: 0, outputTokens: 0 };
   }
 
   const genAI = new GoogleGenerativeAI(apiKey);
@@ -271,21 +289,29 @@ async function callGemini(prompt: string): Promise<SearchClassification | null> 
 
   const result = await withTimeout(model.generateContent(prompt), TIMEOUT_MS);
   const text = result.response.text();
-  if (!text) return null;
+  const usage = result.response.usageMetadata;
+  const inputTokens = usage?.promptTokenCount ?? 0;
+  const outputTokens = usage?.candidatesTokenCount ?? 0;
 
-  return JSON.parse(text) as SearchClassification;
+  if (!text) return { classification: null, inputTokens, outputTokens };
+
+  return {
+    classification: JSON.parse(text) as SearchClassification,
+    inputTokens,
+    outputTokens,
+  };
 }
 
 /**
  * Classify a free-text search query into structured candidate fields.
- * Returns null on any failure — callers must fall back to keyword search.
+ * Returns classification + token counts. classification is null on failure.
  * Caller is responsible for validating returned fields against real DB vocabulary.
  */
 export async function classifySearchQuery(
   mode: SearchMode,
   query: string,
   vocabularyLines: string[]
-): Promise<SearchClassification | null> {
+): Promise<ClassifyResult> {
   const prompt = buildPrompt(mode, query, vocabularyLines);
 
   try {
@@ -298,6 +324,6 @@ export async function classifySearchQuery(
     return await callGemini(prompt);
   } catch (err: any) {
     console.error("[GeminiSearch] classifySearchQuery failed after retry:", err?.message ?? err);
-    return null;
+    return { classification: null, inputTokens: 0, outputTokens: 0 };
   }
 }

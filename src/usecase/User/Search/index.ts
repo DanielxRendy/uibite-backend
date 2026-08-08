@@ -8,6 +8,7 @@ import { sendResponse } from "../../../utils/express";
 import { MODULE_NAME } from "../../../constant/app";
 import { SUCCESS_GET_LIST } from "../../../constant/message";
 import { classifySearchQuery, SearchMode } from "../../../lib/geminiSearch";
+import AiSearchLog from "../../../models/aiSearchLog";
 import {
   getSearchVocabulary,
   vocabularyToPromptLines,
@@ -24,6 +25,33 @@ const VALID_MODES: SearchMode[] = ["apps", "screens", "modules"];
 const MAX_QUERY_LENGTH = 200;
 const RESULT_LIMIT = 30;
 const PROGRESSIVE_RELAX_THRESHOLD = 5;
+
+const GEMINI_PRICE_INPUT_PER_M = parseFloat(process.env.GEMINI_PRICE_INPUT ?? "0.075");
+const GEMINI_PRICE_OUTPUT_PER_M = parseFloat(process.env.GEMINI_PRICE_OUTPUT ?? "0.30");
+
+function calcCostUsd(inputTokens: number, outputTokens: number): number {
+  return (inputTokens / 1_000_000) * GEMINI_PRICE_INPUT_PER_M +
+         (outputTokens / 1_000_000) * GEMINI_PRICE_OUTPUT_PER_M;
+}
+
+function saveSearchLog(
+  mode: string,
+  query: string,
+  inputTokens: number,
+  outputTokens: number,
+  durationMs: number,
+  aiUsed: boolean
+): void {
+  AiSearchLog.create({
+    mode,
+    query,
+    inputTokens,
+    outputTokens,
+    costUsd: calcCostUsd(inputTokens, outputTokens),
+    durationMs,
+    aiUsed,
+  }).catch((err) => console.error("[AiSearchLog] failed to save:", err?.message));
+}
 
 const RESULT_CACHE_TTL_MS = 10 * 60 * 1000;
 const resultCache = new Map<string, { expiresAt: number; payload: any }>();
@@ -52,7 +80,9 @@ function buildAppLevelFilter(
       filter.category = { $in: f.categoryIds.map((id) => new Types.ObjectId(id)) };
     } catch { /* ignore */ }
   }
-  if (f.tags.length) filter.tags = { $in: f.tags };
+  // Skip tags when category is already constraining — AI often duplicates
+  // category keywords as tags, creating an overly strict AND filter
+  if (f.tags.length && f.categoryIds.length === 0) filter.tags = { $in: f.tags };
   if (f.platform) filter.platform = f.platform;
   if (f.countries.length) filter.countries = { $in: f.countries };
   if (f.launchYear) filter.launchYear = f.launchYear;
@@ -381,8 +411,18 @@ const SmartSearch = async (req: Request, res: Response, next: NextFunction) => {
 
     // ── AI Classification (always run for all queries) ─────────────────────────
     const vocabulary = await getSearchVocabulary(searchMode);
-    const raw = await classifySearchQuery(searchMode, rawQuery, vocabularyToPromptLines(vocabulary));
+    const aiStart = Date.now();
+    const { classification: raw, inputTokens, outputTokens } = await classifySearchQuery(
+      searchMode,
+      rawQuery,
+      vocabularyToPromptLines(vocabulary)
+    );
+    const aiDurationMs = Date.now() - aiStart;
     const classifierUsed = raw !== null ? "ai" : "none";
+    console.log('raw, inputTokens, outputTokens ',raw, inputTokens, outputTokens)
+
+    // Fire-and-forget — do not await, never block the search response
+    saveSearchLog(searchMode, rawQuery, inputTokens, outputTokens, aiDurationMs, raw !== null);
 
     const validated = validateClassification(vocabulary, raw);
 
@@ -416,7 +456,10 @@ const SmartSearch = async (req: Request, res: Response, next: NextFunction) => {
       }
 
       // Step 3: Visual style filter → narrow eligibleAppIds (via screen aiAnalysis)
-      if (!shortCircuit && validated.visualStyle) {
+      // Skip when rankBy is set — ranking already picks the best, adding a style
+      // filter on top would over-constrain and the AI often hallucinates style for
+      // ranking queries ("best apps" → visualStyle:"corporate")
+      if (!shortCircuit && validated.visualStyle && !validated.rankBy) {
         eligibleAppIds = await narrowByVisualStyle(validated.visualStyle, eligibleAppIds);
         if (eligibleAppIds.length === 0) shortCircuit = true;
       }
@@ -530,6 +573,7 @@ const SmartSearch = async (req: Request, res: Response, next: NextFunction) => {
         classifierUsed,
         aiRaw: raw,
         validatedFilter: validated,
+        tokenUsage: { inputTokens, outputTokens, costUsd: calcCostUsd(inputTokens, outputTokens) },
         processingTimeMs: Date.now() - startTime,
       };
     }
