@@ -19,6 +19,54 @@ import { ObjectId } from "../../../utils/mongoose";
 import { analyzeScreenWithAI } from "../../../lib/geminiScreen";
 import { extractOcrText } from "../../../lib/ocrScreen";
 
+const SCREEN_ANALYZE_DELAY_MS = 500;
+
+async function autoAnalyzeScreen(screenId: string): Promise<void> {
+  try {
+    const screen = await Screen.findById(screenId)
+      .populate("modul", "name")
+      .populate("category", "name")
+      .populate("app", "name");
+
+    if (!screen || !screen.image) return;
+
+    const result = await analyzeScreenWithAI({
+      name: screen.name,
+      description: screen.description,
+      tags: screen.tags,
+      imagePath: screen.image,
+      appName: (screen.app as any)?.name ?? "",
+      modulName: (screen.modul as any)?.name ?? "",
+      categoryName: (screen.category as any)?.name ?? "",
+    });
+
+    if (!result.data) return;
+
+    const d = result.data;
+    await Screen.findByIdAndUpdate(screenId, {
+      $set: {
+        aiAnalysis: {
+          uxGoal: d.ux_goal,
+          funnelStage: d.funnel_stage,
+          designPatterns: d.design_patterns,
+          weaknesses: d.weaknesses,
+          psychologyPrinciples: d.psychology_principles,
+          conversionRisk: d.conversion_risk,
+          accessibilityIssues: d.accessibility_issues,
+          screenType: d.screen_type ?? null,
+          uiElements: d.ui_elements ?? [],
+          visualStyle: d.visual_style ?? null,
+          generatedAt: new Date(),
+        },
+      },
+    });
+
+    console.log(`[ScreenEnrich] AI analysis done: ${screenId} (${screen.name})`);
+  } catch (err: any) {
+    console.error(`[ScreenEnrich] autoAnalyzeScreen failed ${screenId}:`, err?.message);
+  }
+}
+
 export const Create = async (
   data: {
     app: string;
@@ -57,13 +105,17 @@ export const Create = async (
       createdBy: userId,
     });
 
-    // Run OCR async — tidak block response ke user
+    // OCR + AI analysis — fire-and-forget, tidak block response
     if (imagePath) {
+      const screenId = existingData._id.toString();
+
       extractOcrText(imagePath).then((ocrText) => {
         if (ocrText) {
-          Screen.updateOne({ _id: existingData._id }, { $set: { ocrText } }).catch(() => {});
+          Screen.updateOne({ _id: screenId }, { $set: { ocrText } }).catch(() => {});
         }
       }).catch(() => {});
+
+      setImmediate(() => autoAnalyzeScreen(screenId));
     }
 
     return sendResponse(
@@ -281,13 +333,12 @@ export const BulkUpload = async (
     //   deletedAt: { $eq: null },
     // });
 
+    const createdScreenIds: string[] = [];
     let i = 0;
+
     for (const image of screens) {
       if (image) {
         let filename = "";
-        //  `Modul ${existingModul.name} - category ${
-        //   categoryData?.name ?? "-"
-        // } - ${i + 1}`;
         if (filesName[i]) {
           filename = filesName[i];
         }
@@ -318,8 +369,22 @@ export const BulkUpload = async (
             }
           }).catch(() => {});
         }
+
+        createdScreenIds.push(created._id.toString());
         i++;
       }
+    }
+
+    // AI analysis — sequential dengan delay agar tidak kena rate limit Gemini
+    if (createdScreenIds.length > 0) {
+      setImmediate(async () => {
+        for (let idx = 0; idx < createdScreenIds.length; idx++) {
+          await autoAnalyzeScreen(createdScreenIds[idx]);
+          if (idx < createdScreenIds.length - 1) {
+            await new Promise((r) => setTimeout(r, SCREEN_ANALYZE_DELAY_MS));
+          }
+        }
+      });
     }
 
     return sendResponse(res, 200, true, null, SUCCESS_CREATE(MODULE_NAME.APP));

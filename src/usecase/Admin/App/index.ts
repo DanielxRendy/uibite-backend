@@ -16,6 +16,7 @@ import { convertToWebp } from "../../../utils/imageConverter";
 import path from "path";
 import { generateAppInsights } from "../../../lib/gemini";
 import { generateAppComparison } from "../../../lib/geminiAppComparison";
+import { autoEnrichNewApp } from "../../../lib/appEnrich";
 
 export const Create = async (
   data: {
@@ -173,6 +174,24 @@ export const Create = async (
         console.log(`[AI] Insights generated for app: ${name} (${competitorIds.length} competitor(s) synced)`);
       } catch (err) {
         console.error(`[AI] Failed to generate insights for app: ${name}`, err);
+      }
+
+      // Auto-enrich: dominantColors + launchYear + tags
+      try {
+        const appDoc = await App.findById(appId).populate("category", "name").lean();
+        const catName = (appDoc as any)?.category?.name ?? "";
+        await autoEnrichNewApp(appId, {
+          name,
+          description,
+          company,
+          platform,
+          categoryName: catName,
+          tags,
+          iconPath: icons[0] ?? "",
+          launchYear: undefined,
+        });
+      } catch (err: any) {
+        console.error(`[AppEnrich] Failed for app: ${name}`, err?.message);
       }
     });
 
