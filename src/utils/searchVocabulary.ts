@@ -154,6 +154,7 @@ export function vocabularyToPromptLines(vocab: SearchVocabulary): string[] {
       `Valid dominantColor values: ${vocab.dominantColors.join(", ")}`,
       `Valid rankBy values: ${RANK_BY_CANONICAL.join(", ")}`,
       `Valid hasScreenTypes values (same as screenType): ${SCREEN_TYPE_CANONICAL.join(", ")}`,
+      `Valid visualStyle values (dominant design style of the app screens): ${VISUAL_STYLE_CANONICAL.join(", ")}`,
     ];
   }
   if (vocab.mode === "screens") {
@@ -183,6 +184,7 @@ export interface ValidatedAppsFilter {
   dominantColors: string[];
   hasScreenTypes: string[];
   rankBy?: "best" | "fastest" | "easiest" | "worst";
+  visualStyle?: string;
 }
 
 export interface ValidatedScreensFilter {
@@ -198,6 +200,7 @@ export interface ValidatedScreensFilter {
   keywords: string[];
   limit?: number;
   ocrQuery?: string;
+  rankBy?: "best" | "easiest" | "worst";
 }
 
 export interface ValidatedModulesFilter {
@@ -285,6 +288,7 @@ export function validateClassification(
       dominantColors: pickValidMany(raw?.dominantColors, vocab.dominantColors),
       hasScreenTypes: pickValidMany(raw?.hasScreenTypes, SCREEN_TYPE_CANONICAL as string[]),
       rankBy,
+      visualStyle: pickValidOne(raw?.visualStyle, VISUAL_STYLE_CANONICAL as string[]),
     };
   }
 
@@ -293,6 +297,10 @@ export function validateClassification(
     const ocrQuery =
       typeof raw?.ocrQuery === "string" && raw.ocrQuery.trim().length > 0
         ? raw.ocrQuery.trim().slice(0, 100)
+        : undefined;
+    const screensRankBy =
+      raw?.rankBy && ["best", "easiest", "worst"].includes(raw.rankBy)
+        ? (raw.rankBy as "best" | "easiest" | "worst")
         : undefined;
     return {
       mode: "screens",
@@ -307,6 +315,7 @@ export function validateClassification(
       keywords,
       limit,
       ocrQuery,
+      rankBy: screensRankBy,
     };
   }
 

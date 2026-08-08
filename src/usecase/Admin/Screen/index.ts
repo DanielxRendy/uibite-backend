@@ -453,7 +453,7 @@ const AnalyzeScreen = async (
       categoryName,
     });
 
-    if (!result) {
+    if (!result.data) {
       return sendResponse(res, 500, false, null, "AI analysis failed. Please try again.");
     }
 
@@ -463,18 +463,19 @@ const AnalyzeScreen = async (
       extractOcrText(screen.image),
     ]);
 
+    const analysisData = result.data;
     screen.aiAnalysis = {
-      uxGoal: result.ux_goal,
-      funnelStage: result.funnel_stage,
-      designPatterns: result.design_patterns,
-      weaknesses: result.weaknesses,
-      psychologyPrinciples: result.psychology_principles,
-      conversionRisk: result.conversion_risk,
-      accessibilityIssues: result.accessibility_issues,
+      uxGoal: analysisData.ux_goal,
+      funnelStage: analysisData.funnel_stage,
+      designPatterns: analysisData.design_patterns,
+      weaknesses: analysisData.weaknesses,
+      psychologyPrinciples: analysisData.psychology_principles,
+      conversionRisk: analysisData.conversion_risk,
+      accessibilityIssues: analysisData.accessibility_issues,
       generatedAt: new Date(),
-      screenType: result.screen_type ?? null,
-      uiElements: result.ui_elements ?? [],
-      visualStyle: result.visual_style ?? null,
+      screenType: analysisData.screen_type ?? null,
+      uiElements: analysisData.ui_elements ?? [],
+      visualStyle: analysisData.visual_style ?? null,
     } as any;
 
     if (ocrText) (screen as any).ocrText = ocrText;
