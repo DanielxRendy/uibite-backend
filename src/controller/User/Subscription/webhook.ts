@@ -3,9 +3,11 @@ import stripe from '../../../config/stripe';
 import Subscription from '../../../models/subscription';
 import PaymentHistory from '../../../models/paymentHistory';
 import User from '../../../models/user';
+import SubscriptionPlan from '../../../models/subscriptionPlan';
 import { Types } from 'mongoose';
 import { generateSerialKey } from '../../../utils/string';
 import { createLifetimeSubscription } from '../../../utils/subscriptionHelper';
+import { sendSubscriptionConfirmationEmail } from '../../../services/email';
 
 /**
  * Stripe webhook handler
@@ -94,6 +96,9 @@ async function handleCheckoutSessionCompleted(session: any) {
       paymentIntentId: typeof session.payment_intent === 'string' ? session.payment_intent : null,
     });
     console.log('Lifetime subscription created for user:', metadata.userId);
+
+    // Send confirmation email fire-and-forget
+    sendLifetimeConfirmationEmail(metadata.userId, metadata.planId, session).catch(() => {});
     return;
   }
 
@@ -151,6 +156,50 @@ async function handleCheckoutSessionCompleted(session: any) {
     subscriptionId: newSubscription._id,
     stripeCustomerId: customer,
   });
+
+  // Send confirmation email fire-and-forget
+  sendRecurringConfirmationEmail(metadata.userId, metadata.planId, session, stripeSubscription).catch(() => {});
+}
+
+async function sendLifetimeConfirmationEmail(userId: string, planId: string, session: any) {
+  try {
+    const [user, plan] = await Promise.all([
+      User.findById(userId).select('username email').lean(),
+      SubscriptionPlan.findById(planId).select('name interval').lean(),
+    ]);
+    if (!user || !plan) return;
+    await sendSubscriptionConfirmationEmail({
+      username: (user as any).username,
+      email: (user as any).email,
+      planName: (plan as any).name,
+      planInterval: 'lifetime',
+      amount: (session.amount_total ?? 0) / 100,
+      currency: session.currency ?? 'usd',
+    });
+  } catch (err: any) {
+    console.error('[Email] Lifetime confirmation failed:', err?.message);
+  }
+}
+
+async function sendRecurringConfirmationEmail(userId: string, planId: string, session: any, stripeSubscription: any) {
+  try {
+    const [user, plan] = await Promise.all([
+      User.findById(userId).select('username email').lean(),
+      SubscriptionPlan.findById(planId).select('name interval').lean(),
+    ]);
+    if (!user || !plan) return;
+    const interval = (plan as any).interval === 'year' ? 'yearly' : 'monthly';
+    await sendSubscriptionConfirmationEmail({
+      username: (user as any).username,
+      email: (user as any).email,
+      planName: (plan as any).name,
+      planInterval: interval,
+      amount: (session.amount_total ?? stripeSubscription?.plan?.amount ?? 0) / 100,
+      currency: session.currency ?? 'usd',
+    });
+  } catch (err: any) {
+    console.error('[Email] Subscription confirmation failed:', err?.message);
+  }
 }
 
 /**

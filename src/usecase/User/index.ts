@@ -13,6 +13,7 @@ import Subscription from "../../models/subscription";
 import { sendResponse } from "../../utils/express";
 import { ObjectId } from "../../utils/mongoose";
 import { hashingPassword } from "../../utils/password";
+import { sendWelcomeEmail } from "../../services/email";
 
 const Add = async (
   data: {
@@ -44,6 +45,13 @@ const Add = async (
       userType,
       createdAt: new Date(),
     });
+
+    // Fire-and-forget welcome email — only for regular user self-registration
+    if (userType !== "administrator") {
+      sendWelcomeEmail({ username, email }).catch((err) =>
+        console.error("[Email] Failed to send welcome email:", err?.message)
+      );
+    }
 
     return sendResponse(res, 200, true, user, SUCCESS_CREATE("User"));
   } catch (e) {
