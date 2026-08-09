@@ -190,9 +190,18 @@ const GetList = async (
       }
     }
 
-    // Unauthenticated: return first 12 apps, no filters, no pagination
+    // Unauthenticated: return first 12 featured apps, apply q filter if provided
     if (!isUserAuthenticated) {
-      const listData: any[] = await App.find({ deletedAt: { $eq: null } })
+      const { q: unauthQ } = req.query as Record<string, string>;
+      const unauthFilter: Record<string, any> = { deletedAt: { $eq: null } };
+
+      if (unauthQ && unauthQ.trim()) {
+        const escaped = unauthQ.trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+        const regex = new RegExp(escaped, "i");
+        unauthFilter.$or = [{ name: regex }, { company: regex }, { tags: regex }];
+      }
+
+      const listData: any[] = await App.find(unauthFilter)
         .sort(SORT_MAP.featured)
         .limit(12)
         .select("_id name category subcategory platform iconFile iconUrl description downloads rating tags color company screenshots featured trending updatedAt createdAt countries linkPlayStore linkAppStore linkWebsite")
