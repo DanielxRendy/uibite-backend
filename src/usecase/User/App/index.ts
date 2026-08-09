@@ -34,7 +34,7 @@ const GetById = async (
   try {
     let userId: any = null;
     const token = req.headers["screenboard-token"] || req.headers.authorization;
-    const user = await User.findOne({ token: token });
+    const user = token ? await User.findOne({ token }) : null;
     if (user) {
       userId = user._id;
     }
@@ -46,6 +46,38 @@ const GetById = async (
     const isAdmin = user?.userType === "administrator";
 
     if (!isPluginRequest && !isAdmin) {
+      // Unauthenticated users can only access apps within the top 12 featured OR top 10 curated
+      if (!userId) {
+        const [top12, top10Config] = await Promise.all([
+          App.find({ deletedAt: { $eq: null } })
+            .sort({ order: 1, createdAt: -1 })
+            .limit(12)
+            .select("_id")
+            .lean(),
+          Top10Config.findOne({ key: TOP10_CONFIG_SINGLETON_KEY })
+            .select("mode manualApps")
+            .lean(),
+        ]);
+
+        const allowedIds = new Set(top12.map((a) => a._id.toString()));
+
+        if (top10Config) {
+          if (top10Config.mode === "manual" && top10Config.manualApps?.length) {
+            top10Config.manualApps.forEach((a: any) => {
+              if (a.app) allowedIds.add(a.app.toString());
+            });
+          } else {
+            const { startOfMonth, endOfMonth } = getCurrentMonthRange();
+            const { ids } = await getViewRankedAppIds(startOfMonth, endOfMonth, 10);
+            ids.forEach((appId) => allowedIds.add(appId.toString()));
+          }
+        }
+
+        if (!allowedIds.has(id)) {
+          return sendResponse(res, 403, false, null, "NOT_IN_PREVIEW");
+        }
+      }
+
       const isPro = await isUserPro(userId);
 
       if (!isPro) {
@@ -190,24 +222,44 @@ const GetList = async (
       }
     }
 
-    // Unauthenticated: return first 12 featured apps, apply q filter if provided
+    // Unauthenticated: return top 12 featured apps only; search is constrained within those 12
     if (!isUserAuthenticated) {
       const { q: unauthQ } = req.query as Record<string, string>;
-      const unauthFilter: Record<string, any> = { deletedAt: { $eq: null } };
+      const APP_SELECT = "_id name category subcategory platform iconFile iconUrl description downloads rating tags color company screenshots featured trending updatedAt createdAt countries linkPlayStore linkAppStore linkWebsite order";
+
+      let listData: any[];
 
       if (unauthQ && unauthQ.trim()) {
+        // Two-step: get top 12 IDs first, then search within them
+        const top12 = await App.find({ deletedAt: { $eq: null } })
+          .sort({ order: 1, createdAt: -1 })
+          .limit(12)
+          .select("_id")
+          .lean();
+
+        const top12Ids = top12.map((a) => a._id);
         const escaped = unauthQ.trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
         const regex = new RegExp(escaped, "i");
-        unauthFilter.$or = [{ name: regex }, { company: regex }, { tags: regex }];
-      }
 
-      const listData: any[] = await App.find(unauthFilter)
-        .sort(SORT_MAP.featured)
-        .limit(12)
-        .select("_id name category subcategory platform iconFile iconUrl description downloads rating tags color company screenshots featured trending updatedAt createdAt countries linkPlayStore linkAppStore linkWebsite")
-        .populate("category", "_id name")
-        .populate("subcategory", "_id name")
-        .lean();
+        listData = await App.find({
+          deletedAt: { $eq: null },
+          _id: { $in: top12Ids },
+          $or: [{ name: regex }, { company: regex }, { tags: regex }],
+        })
+          .sort({ order: 1, createdAt: -1 })
+          .select(APP_SELECT)
+          .populate("category", "_id name")
+          .populate("subcategory", "_id name")
+          .lean();
+      } else {
+        listData = await App.find({ deletedAt: { $eq: null } })
+          .sort({ order: 1, createdAt: -1 })
+          .limit(12)
+          .select(APP_SELECT)
+          .populate("category", "_id name")
+          .populate("subcategory", "_id name")
+          .lean();
+      }
 
       const appIds = listData.map((d) => d._id);
       const allScreens = await Screen.aggregate(buildScreensAggregation(appIds));
@@ -287,7 +339,7 @@ const GetList = async (
         .sort(sortQuery)
         .skip(skip)
         .limit(limitNum)
-        .select("_id name category subcategory platform iconFile iconUrl description downloads rating tags color company screenshots featured trending updatedAt createdAt countries linkPlayStore linkAppStore linkWebsite")
+        .select("_id name category subcategory platform iconFile iconUrl description downloads rating tags color company screenshots featured trending updatedAt createdAt countries linkPlayStore linkAppStore linkWebsite order")
         .populate("category", "_id name")
         .populate("subcategory", "_id name")
         .lean(),
