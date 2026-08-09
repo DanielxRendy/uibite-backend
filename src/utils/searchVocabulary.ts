@@ -214,6 +214,33 @@ export type ValidatedFilter = ValidatedAppsFilter | ValidatedScreensFilter | Val
 
 const norm = (s: string) => s.trim().toLowerCase();
 
+// Common country name aliases → canonical English name stored in DB.
+// This catches abbreviations and ambiguous short forms that Gemini might emit
+// even after the few-shot examples instruct it to use full names.
+const COUNTRY_ALIASES: Record<string, string> = {
+  "korea": "South Korea",
+  "south korea": "South Korea",
+  "north korea": "North Korea",
+  "uk": "United Kingdom",
+  "england": "United Kingdom",
+  "britain": "United Kingdom",
+  "great britain": "United Kingdom",
+  "usa": "United States",
+  "us": "United States",
+  "america": "United States",
+  "united states of america": "United States",
+  "uae": "United Arab Emirates",
+  "emirates": "United Arab Emirates",
+  "russia": "Russia",
+  "czech republic": "Czechia",
+  "taiwan": "Taiwan",
+};
+
+function normalizeCountryCandidate(raw: string): string {
+  const alias = COUNTRY_ALIASES[norm(raw)];
+  return alias ?? raw;
+}
+
 /** Returns only the candidates that case-insensitively match a real allowed value. Anything else is silently dropped. */
 function pickValidMany(candidates: string[] | undefined, allowed: string[]): string[] {
   if (!Array.isArray(candidates) || candidates.length === 0) return [];
@@ -283,7 +310,10 @@ export function validateClassification(
       platform: pickValidOne(raw?.platform, vocab.platforms),
       keywords,
       limit,
-      countries: pickValidMany(raw?.countries, vocab.countries),
+      countries: pickValidMany(
+        (raw?.countries ?? []).map(normalizeCountryCandidate),
+        vocab.countries,
+      ),
       launchYear,
       dominantColors: pickValidMany(raw?.dominantColors, vocab.dominantColors),
       hasScreenTypes: pickValidMany(raw?.hasScreenTypes, SCREEN_TYPE_CANONICAL as string[]),

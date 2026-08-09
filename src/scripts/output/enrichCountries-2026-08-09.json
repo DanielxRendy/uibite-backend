@@ -1,0 +1,3375 @@
+[
+  {
+    "_id": "6a15bfa57de63af1569fbb1e",
+    "app_name": "Picky - Beauty Community",
+    "countries": [
+      "Multi Country"
+    ]
+  },
+  {
+    "_id": "6a355fdb77c14d06fb0c6aaf",
+    "app_name": "voilà.id",
+    "countries": [
+      "Indonesia"
+    ]
+  },
+  {
+    "_id": "6a23b36711dd2755e660df87",
+    "app_name": "Ably-에이블리 ",
+    "countries": [
+      "Korea, Republic of South Korea"
+    ]
+  },
+  {
+    "_id": "6a7351203ed4db3cca75f962",
+    "app_name": "Flutterwave",
+    "countries": [
+      "Multi Country"
+    ]
+  },
+  {
+    "_id": "6a1d6f7f6cbaa1eb4f06cf56",
+    "app_name": "PrimeVideo",
+    "countries": [
+      "Multi Country"
+    ]
+  },
+  {
+    "_id": "6a354c2e77c14d06fb0c5fbe",
+    "app_name": "Preloved",
+    "countries": [
+      "Indonesia"
+    ]
+  },
+  {
+    "_id": "6a1d4c226cbaa1eb4f06a32d",
+    "app_name": "Adidas",
+    "countries": [
+      "Multi Country"
+    ]
+  },
+  {
+    "_id": "6a1475e67de63af1569f7f04",
+    "app_name": "The Body Shop Indonesia",
+    "countries": [
+      "Indonesia"
+    ]
+  },
+  {
+    "_id": "6a269618d7a92f4f994732fb",
+    "app_name": "Matahari",
+    "countries": [
+      "Indonesia"
+    ]
+  },
+  {
+    "_id": "6a142ca67de63af1569f1710",
+    "app_name": "Kick Avenue",
+    "countries": [
+      "Indonesia"
+    ]
+  },
+  {
+    "_id": "69ec609723f2771128a6daeb",
+    "app_name": "Tantan",
+    "countries": [
+      "China"
+    ]
+  },
+  {
+    "_id": "6a0476310b1d87fdc49ef6f3",
+    "app_name": "Pomelo",
+    "countries": [
+      "Thailand"
+    ]
+  },
+  {
+    "_id": "6a071a9a0b1d87fdc49f16b7",
+    "app_name": "Sephora",
+    "countries": [
+      "Singapore"
+    ]
+  },
+  {
+    "_id": "69ec98a623f2771128a6e0df",
+    "app_name": "UNNI",
+    "countries": [
+      "Korea, Republic of South Korea"
+    ]
+  },
+  {
+    "_id": "6a13f97b7de63af1569ed24e",
+    "app_name": "Zara",
+    "countries": [
+      "Spain"
+    ]
+  },
+  {
+    "_id": "6a12fa9b7de63af1569e86e3",
+    "app_name": "Nike",
+    "countries": [
+      "Multi Country"
+    ]
+  },
+  {
+    "_id": "69ec21cc23f2771128a6d456",
+    "app_name": "Tencent Video",
+    "countries": [
+      "China"
+    ]
+  },
+  {
+    "_id": "69eba135b4c6eb09f5facf64",
+    "app_name": "Demae-can",
+    "countries": [
+      "Japan"
+    ]
+  },
+  {
+    "_id": "69ec209e23f2771128a6d420",
+    "app_name": "iQIYI",
+    "countries": [
+      "China"
+    ]
+  },
+  {
+    "_id": "69ec935c23f2771128a6e082",
+    "app_name": "vFlat Scan",
+    "countries": []
+  },
+  {
+    "_id": "69e93d19b4c6eb09f5faaca6",
+    "app_name": "Ele.me(淘宝闪购)",
+    "countries": [
+      "China"
+    ]
+  },
+  {
+    "_id": "69ea33b2b4c6eb09f5fac2ae",
+    "app_name": "Mercariメルカリ",
+    "countries": [
+      "Japan",
+      "United States"
+    ]
+  },
+  {
+    "_id": "69e7f509fa59136d5161ef63",
+    "app_name": "Alipay",
+    "countries": [
+      "China"
+    ]
+  },
+  {
+    "_id": "69e96d2ab4c6eb09f5faaf3d",
+    "app_name": "Tmall (天猫)",
+    "countries": [
+      "China"
+    ]
+  },
+  {
+    "_id": "69e9979fb4c6eb09f5faafce",
+    "app_name": "JD.Com",
+    "countries": [
+      "China"
+    ]
+  },
+  {
+    "_id": "69ea1f14b4c6eb09f5fabf96",
+    "app_name": "AliExpress",
+    "countries": [
+      "Multi Country"
+    ]
+  },
+  {
+    "_id": "69e738e2c50a85e0e849a997",
+    "app_name": "Meituan (美团-美好生活小帮手)",
+    "countries": [
+      "China"
+    ]
+  },
+  {
+    "_id": "69e9ece8b4c6eb09f5fabc52",
+    "app_name": "Pinduoduo",
+    "countries": [
+      "China"
+    ]
+  },
+  {
+    "_id": "69ea3164b4c6eb09f5fac280",
+    "app_name": "Rakuten 樂天市場購物網",
+    "countries": [
+      "Japan"
+    ]
+  },
+  {
+    "_id": "69ea2f99b4c6eb09f5fac264",
+    "app_name": "Temu",
+    "countries": [
+      "Multi Country"
+    ]
+  },
+  {
+    "_id": "69e48ad6c50a85e0e84996ac",
+    "app_name": "Xiaohongshu",
+    "countries": [
+      "China"
+    ]
+  },
+  {
+    "_id": "69e5ab9bc50a85e0e8499dca",
+    "app_name": "Zozotown",
+    "countries": [
+      "Japan"
+    ]
+  },
+  {
+    "_id": "69d666dd46e8afe5eefd0ebe",
+    "app_name": "WETV",
+    "countries": [
+      "China",
+      "Thailand",
+      "Korea, Republic of South Korea",
+      "Indonesia"
+    ]
+  },
+  {
+    "_id": "69e6b7e5c50a85e0e849a57d",
+    "app_name": "WeChat",
+    "countries": [
+      "China"
+    ]
+  },
+  {
+    "_id": "69d669e446e8afe5eefd0edf",
+    "app_name": "Weverse Shop",
+    "countries": [
+      "Korea, Republic of South Korea"
+    ]
+  },
+  {
+    "_id": "69d663d546e8afe5eefd0e9d",
+    "app_name": "VLIVE",
+    "countries": [
+      "Korea, Republic of South Korea"
+    ]
+  },
+  {
+    "_id": "69d6683246e8afe5eefd0ed5",
+    "app_name": "Weverse",
+    "countries": [
+      "Multi Country"
+    ]
+  },
+  {
+    "_id": "69d66b5746e8afe5eefd0ee9",
+    "app_name": "YesStyle",
+    "countries": [
+      "Multi Country"
+    ]
+  },
+  {
+    "_id": "69d66bf446e8afe5eefd0ef3",
+    "app_name": "Youtube Music",
+    "countries": [
+      "Multi Country"
+    ]
+  },
+  {
+    "_id": "69e6e551c50a85e0e849a642",
+    "app_name": "KakaoTalk",
+    "countries": [
+      "Korea, Republic of South Korea"
+    ]
+  },
+  {
+    "_id": "69d65e0146e8afe5eefd0e55",
+    "app_name": "Transjakarta",
+    "countries": [
+      "Indonesia"
+    ]
+  },
+  {
+    "_id": "69d661da46e8afe5eefd0e89",
+    "app_name": "Vidio",
+    "countries": [
+      "Indonesia"
+    ]
+  },
+  {
+    "_id": "69d6613546e8afe5eefd0e7f",
+    "app_name": "Xe Money Transfer & Converter",
+    "countries": [
+      "Multi Country"
+    ]
+  },
+  {
+    "_id": "69d65b8b46e8afe5eefd0e2a",
+    "app_name": "PackPoint",
+    "countries": [
+      "Multi Country"
+    ]
+  },
+  {
+    "_id": "69d65cd946e8afe5eefd0e3e",
+    "app_name": "Singapore MRT and LRT Offline",
+    "countries": [
+      "Singapore"
+    ]
+  },
+  {
+    "_id": "69d662d446e8afe5eefd0e93",
+    "app_name": "Viki",
+    "countries": [
+      "Multi Country"
+    ]
+  },
+  {
+    "_id": "69d65c2e46e8afe5eefd0e34",
+    "app_name": "Rome2rio",
+    "countries": [
+      "Australia",
+      "Germany"
+    ]
+  },
+  {
+    "_id": "69d65ea646e8afe5eefd0e5f",
+    "app_name": "Trans Semarang",
+    "countries": [
+      "Indonesia"
+    ]
+  },
+  {
+    "_id": "69d6609946e8afe5eefd0e75",
+    "app_name": "TripIt",
+    "countries": [
+      "Multi Country"
+    ]
+  },
+  {
+    "_id": "69d65a7b46e8afe5eefd0e13",
+    "app_name": "Opal Travel",
+    "countries": [
+      "Australia"
+    ]
+  },
+  {
+    "_id": "69c9d3bd1d785db8c4293b67",
+    "app_name": "San Diego Zoo",
+    "countries": [
+      "United States"
+    ]
+  },
+  {
+    "_id": "69d659d146e8afe5eefd0e09",
+    "app_name": "Eurail",
+    "countries": [
+      "Multi Country"
+    ]
+  },
+  {
+    "_id": "69c9d77c1d785db8c4293bdd",
+    "app_name": "Zoo Finder",
+    "countries": [
+      "Multi Country"
+    ]
+  },
+  {
+    "_id": "69c9d6441d785db8c4293bc0",
+    "app_name": "Withlocals",
+    "countries": [
+      "Multi Country"
+    ]
+  },
+  {
+    "_id": "69c9d5111d785db8c4293b97",
+    "app_name": "TripAdvisor",
+    "countries": [
+      "Multi Country"
+    ]
+  },
+  {
+    "_id": "69cd1e5a412a94973ef0f832",
+    "app_name": "Beyond LIVE",
+    "countries": [
+      "Multi Country"
+    ]
+  },
+  {
+    "_id": "69d658bb46e8afe5eefd0df2",
+    "app_name": "BVG",
+    "countries": [
+      "Germany"
+    ]
+  },
+  {
+    "_id": "69cd2d27412a94973ef0fa34",
+    "app_name": "m.tix - XXI",
+    "countries": [
+      "Indonesia"
+    ]
+  },
+  {
+    "_id": "69d656bb46e8afe5eefd0d47",
+    "app_name": "TikTok",
+    "countries": [
+      "Multi Country"
+    ]
+  },
+  {
+    "_id": "69c9d4721d785db8c4293b8d",
+    "app_name": "TheFork",
+    "countries": [
+      "France",
+      "Spain",
+      "Italy",
+      "Portugal",
+      "Belgium",
+      "Switzerland",
+      "Netherlands",
+      "United Kingdom",
+      "Brazil",
+      "Argentina",
+      "Mexico",
+      "Colombia",
+      "Chile",
+      "Peru",
+      "Uruguay",
+      "Australia"
+    ]
+  },
+  {
+    "_id": "69c906aa1d785db8c4292ef3",
+    "app_name": "IBID",
+    "countries": [
+      "Indonesia"
+    ]
+  },
+  {
+    "_id": "69c9050b1d785db8c4292e6a",
+    "app_name": "DirectBids",
+    "countries": [
+      "United States"
+    ]
+  },
+  {
+    "_id": "69c9294f1d785db8c4293786",
+    "app_name": "Japan Travel",
+    "countries": [
+      "Japan"
+    ]
+  },
+  {
+    "_id": "69c9d30c1d785db8c4293b5d",
+    "app_name": "KKday",
+    "countries": [
+      "Taiwan"
+    ]
+  },
+  {
+    "_id": "69c907cb1d785db8c4292f1f",
+    "app_name": "Klik Lelang Indonesia",
+    "countries": [
+      "Indonesia"
+    ]
+  },
+  {
+    "_id": "69c926a61d785db8c4293665",
+    "app_name": "HappyCow",
+    "countries": [
+      "Multi Country"
+    ]
+  },
+  {
+    "_id": "69c908851d785db8c4292f52",
+    "app_name": "LiveAuctioneers",
+    "countries": [
+      "Multi Country"
+    ]
+  },
+  {
+    "_id": "69c925a41d785db8c429365b",
+    "app_name": "Cincinnati Zoo",
+    "countries": [
+      "United States"
+    ]
+  },
+  {
+    "_id": "69c907411d785db8c4292f15",
+    "app_name": "Invaluable Auctions",
+    "countries": [
+      "Multi Country"
+    ]
+  },
+  {
+    "_id": "69c909541d785db8c4292f5c",
+    "app_name": "Ritchie Bros",
+    "countries": [
+      "United States",
+      "Canada"
+    ]
+  },
+  {
+    "_id": "69c89dc91d785db8c4292314",
+    "app_name": "Naver Papago",
+    "countries": [
+      "Korea, Republic of South Korea"
+    ]
+  },
+  {
+    "_id": "69c903541d785db8c4292e0c",
+    "app_name": "Bidsee",
+    "countries": [
+      "Turkey"
+    ]
+  },
+  {
+    "_id": "69c89fa21d785db8c4292344",
+    "app_name": "Tabelog",
+    "countries": [
+      "Japan"
+    ]
+  },
+  {
+    "_id": "69c8a25f1d785db8c429239f",
+    "app_name": "Bid Venues Auctions",
+    "countries": [
+      "United States"
+    ]
+  },
+  {
+    "_id": "69c89ec51d785db8c429231e",
+    "app_name": "Polarsteps",
+    "countries": [
+      "Multi Country"
+    ]
+  },
+  {
+    "_id": "69c8a1b91d785db8c4292395",
+    "app_name": "Bid Buy",
+    "countries": [
+      "Australia"
+    ]
+  },
+  {
+    "_id": "69c896951d785db8c42922e4",
+    "app_name": "Ecbo cloak",
+    "countries": [
+      "Japan"
+    ]
+  },
+  {
+    "_id": "69bb04c5ea7b90f3fad51cdd",
+    "app_name": "Video Lite",
+    "countries": [
+      "Multi Country"
+    ]
+  },
+  {
+    "_id": "69c8a0341d785db8c429234e",
+    "app_name": "Tiqets",
+    "countries": [
+      "Multi Country"
+    ]
+  },
+  {
+    "_id": "69c89cda1d785db8c42922ee",
+    "app_name": "Lambus",
+    "countries": [
+      "Germany"
+    ]
+  },
+  {
+    "_id": "697673538b7a435c3d2171a1",
+    "app_name": "Smartsheet",
+    "countries": [
+      "Multi Country"
+    ]
+  },
+  {
+    "_id": "6976f5178b7a435c3d217207",
+    "app_name": "Todoist",
+    "countries": [
+      "Multi Country"
+    ]
+  },
+  {
+    "_id": "6976f9e4a09b7cf1d357fb25",
+    "app_name": "Zoho Projects",
+    "countries": [
+      "Multi Country"
+    ]
+  },
+  {
+    "_id": "6976f738a09b7cf1d357fabc",
+    "app_name": "Trello",
+    "countries": [
+      "Multi Country"
+    ]
+  },
+  {
+    "_id": "69bac96eea7b90f3fad51406",
+    "app_name": "Invoice Maker & Estimate App",
+    "countries": [
+      "Australia"
+    ]
+  },
+  {
+    "_id": "69ad208ff5c1676286574cb1",
+    "app_name": "Allo Fresh",
+    "countries": [
+      "Indonesia"
+    ]
+  },
+  {
+    "_id": "69baff02ea7b90f3fad51c69",
+    "app_name": "Taobao",
+    "countries": [
+      "China"
+    ]
+  },
+  {
+    "_id": "6976fc9c8b7a435c3d2173e7",
+    "app_name": "Avocation",
+    "countries": [
+      "Multi Country"
+    ]
+  },
+  {
+    "_id": "6976fed08b7a435c3d217430",
+    "app_name": "Blacknote",
+    "countries": [
+      "Multi Country"
+    ]
+  },
+  {
+    "_id": "69bae005ea7b90f3fad51717",
+    "app_name": "Invoice Simple - Receipt Maker",
+    "countries": [
+      "Multi Country"
+    ]
+  },
+  {
+    "_id": "6976527e8b7a435c3d217063",
+    "app_name": "Microsoft To Do",
+    "countries": [
+      "Multi Country"
+    ]
+  },
+  {
+    "_id": "697658b9a09b7cf1d357f97e",
+    "app_name": "Monday.com",
+    "countries": [
+      "Multi Country"
+    ]
+  },
+  {
+    "_id": "6975d12aa09b7cf1d357f46f",
+    "app_name": "Moodpress",
+    "countries": [
+      "China"
+    ]
+  },
+  {
+    "_id": "6975f5baa09b7cf1d357f5b9",
+    "app_name": "Any.do",
+    "countries": [
+      "Multi Country"
+    ]
+  },
+  {
+    "_id": "69764a8a8b7a435c3d216f8b",
+    "app_name": "Jira",
+    "countries": [
+      "Multi Country"
+    ]
+  },
+  {
+    "_id": "6975cdde8b7a435c3d2169bf",
+    "app_name": "Lifesum: AI Calorie Counter",
+    "countries": [
+      "Multi Country"
+    ]
+  },
+  {
+    "_id": "6975f9a98b7a435c3d216d84",
+    "app_name": "ClickUp",
+    "countries": [
+      "Multi Country"
+    ]
+  },
+  {
+    "_id": "6975d38ea09b7cf1d357f48c",
+    "app_name": "PDF Scanner",
+    "countries": [
+      "Multi Country"
+    ]
+  },
+  {
+    "_id": "6975d80f8b7a435c3d216abc",
+    "app_name": "U by Prodia: Health Test",
+    "countries": [
+      "Indonesia"
+    ]
+  },
+  {
+    "_id": "69763b88a09b7cf1d357f84b",
+    "app_name": "Google Tasks",
+    "countries": [
+      "Multi Country"
+    ]
+  },
+  {
+    "_id": "697513c58b7a435c3d2164b5",
+    "app_name": "Flo Period & Ovulation Tracker",
+    "countries": [
+      "Multi Country"
+    ]
+  },
+  {
+    "_id": "6974ea91a09b7cf1d357ed7e",
+    "app_name": "Eolas Medical",
+    "countries": [
+      "United Kingdom"
+    ]
+  },
+  {
+    "_id": "6975cc478b7a435c3d21699e",
+    "app_name": "Hearty App: Everyday Bonding",
+    "countries": [
+      "Multi Country"
+    ]
+  },
+  {
+    "_id": "697521a9a09b7cf1d357f269",
+    "app_name": "Dr. Blood Pressure: Diabetes",
+    "countries": [
+      "Vietnam"
+    ]
+  },
+  {
+    "_id": "6975ca648b7a435c3d21697c",
+    "app_name": "Gratitude Self-care Journal",
+    "countries": [
+      "India"
+    ]
+  },
+  {
+    "_id": "69751b3e8b7a435c3d21679a",
+    "app_name": "YourParkingSpace",
+    "countries": [
+      "United Kingdom"
+    ]
+  },
+  {
+    "_id": "697522dc8b7a435c3d21694a",
+    "app_name": "Genius Scan",
+    "countries": [
+      "Multi Country"
+    ]
+  },
+  {
+    "_id": "6975170da09b7cf1d357ef50",
+    "app_name": "Medisearch",
+    "countries": [
+      "Multi Country"
+    ]
+  },
+  {
+    "_id": "69751938a09b7cf1d357ef99",
+    "app_name": "Runna",
+    "countries": [
+      "Multi Country"
+    ]
+  },
+  {
+    "_id": "6975204ea09b7cf1d357f236",
+    "app_name": "CamScanner",
+    "countries": [
+      "Multi Country"
+    ]
+  },
+  {
+    "_id": "6974b0938b7a435c3d216192",
+    "app_name": "Nansen AI",
+    "countries": [
+      "Multi Country"
+    ]
+  },
+  {
+    "_id": "697472978b7a435c3d2160de",
+    "app_name": "Lingokids",
+    "countries": [
+      "Multi Country"
+    ]
+  },
+  {
+    "_id": "697464f5a09b7cf1d357e976",
+    "app_name": "Get Your Guide",
+    "countries": [
+      "Multi Country"
+    ]
+  },
+  {
+    "_id": "69738a0e8b7a435c3d215eae",
+    "app_name": "Dott",
+    "countries": [
+      "Netherlands"
+    ]
+  },
+  {
+    "_id": "69746e258b7a435c3d21603e",
+    "app_name": "Joinup",
+    "countries": [
+      "Spain"
+    ]
+  },
+  {
+    "_id": "697467c9a09b7cf1d357e99e",
+    "app_name": "Pitch",
+    "countries": [
+      "Germany"
+    ]
+  },
+  {
+    "_id": "6974e860a09b7cf1d357ed4c",
+    "app_name": "Voicemod",
+    "countries": [
+      "Spain"
+    ]
+  },
+  {
+    "_id": "6974ba898b7a435c3d216244",
+    "app_name": "Playtomic",
+    "countries": [
+      "Spain"
+    ]
+  },
+  {
+    "_id": "69746adba09b7cf1d357ea2b",
+    "app_name": "Fever",
+    "countries": [
+      "Spain",
+      "United States",
+      "United Kingdom"
+    ]
+  },
+  {
+    "_id": "6973abb78b7a435c3d215ed9",
+    "app_name": "Flink",
+    "countries": [
+      "Germany",
+      "Netherlands",
+      "France"
+    ]
+  },
+  {
+    "_id": "697231638b7a435c3d215922",
+    "app_name": "Routinery",
+    "countries": [
+      "Multi Country"
+    ]
+  },
+  {
+    "_id": "69723b31a09b7cf1d357e16d",
+    "app_name": "Soundcloud",
+    "countries": [
+      "Multi Country"
+    ]
+  },
+  {
+    "_id": "69723c238b7a435c3d21595e",
+    "app_name": "Steller",
+    "countries": [
+      "Multi Country"
+    ]
+  },
+  {
+    "_id": "697239db8b7a435c3d215944",
+    "app_name": "Snack Video",
+    "countries": [
+      "Indonesia",
+      "Pakistan"
+    ]
+  },
+  {
+    "_id": "69723d5aa09b7cf1d357e183",
+    "app_name": "Tiimo",
+    "countries": [
+      "Denmark"
+    ]
+  },
+  {
+    "_id": "69722fd78b7a435c3d215912",
+    "app_name": "RCTI+",
+    "countries": [
+      "Indonesia"
+    ]
+  },
+  {
+    "_id": "69723420a09b7cf1d357e163",
+    "app_name": "Skyscanner",
+    "countries": [
+      "Multi Country"
+    ]
+  },
+  {
+    "_id": "697374be8b7a435c3d215e23",
+    "app_name": "My Diary Notebook",
+    "countries": [
+      "Multi Country"
+    ]
+  },
+  {
+    "_id": "6972324ca09b7cf1d357e152",
+    "app_name": "Seemile",
+    "countries": [
+      "Korea, Republic of South Korea"
+    ]
+  },
+  {
+    "_id": "69722f05a09b7cf1d357e132",
+    "app_name": "Phoning",
+    "countries": [
+      "Korea, Republic of South Korea"
+    ]
+  },
+  {
+    "_id": "6971b54da09b7cf1d357d6d9",
+    "app_name": "Kompas.com",
+    "countries": [
+      "Indonesia"
+    ]
+  },
+  {
+    "_id": "6971b952a09b7cf1d357d6e3",
+    "app_name": "MaxNote",
+    "countries": [
+      "Multi Country"
+    ]
+  },
+  {
+    "_id": "697204d08b7a435c3d21561b",
+    "app_name": "Mondly",
+    "countries": [
+      "Multi Country"
+    ]
+  },
+  {
+    "_id": "69722dc0a09b7cf1d357e112",
+    "app_name": "PergiKuliner",
+    "countries": [
+      "Indonesia"
+    ]
+  },
+  {
+    "_id": "697208cea09b7cf1d357dd2f",
+    "app_name": "Nocnoc",
+    "countries": [
+      "Thailand"
+    ]
+  },
+  {
+    "_id": "697207818b7a435c3d215635",
+    "app_name": "Netflix",
+    "countries": [
+      "Multi Country"
+    ]
+  },
+  {
+    "_id": "69720600a09b7cf1d357dd25",
+    "app_name": "Money Lover",
+    "countries": [
+      "Multi Country"
+    ]
+  },
+  {
+    "_id": "697206d28b7a435c3d21562b",
+    "app_name": "Mubeat",
+    "countries": [
+      "Korea, Republic of South Korea"
+    ]
+  },
+  {
+    "_id": "6971b8498b7a435c3d214e81",
+    "app_name": "Magroove - Music Discovery",
+    "countries": [
+      "Brazil"
+    ]
+  },
+  {
+    "_id": "697203e6a09b7cf1d357dcfa",
+    "app_name": "MOLA",
+    "countries": [
+      "Indonesia"
+    ]
+  },
+  {
+    "_id": "6971b2cfa09b7cf1d357d6be",
+    "app_name": "K24klik",
+    "countries": [
+      "Indonesia"
+    ]
+  },
+  {
+    "_id": "6971ae8ba09b7cf1d357d68c",
+    "app_name": "Ground News",
+    "countries": [
+      "Canada"
+    ]
+  },
+  {
+    "_id": "6971adde8b7a435c3d214e4f",
+    "app_name": "Grid Diary",
+    "countries": [
+      "Multi Country"
+    ]
+  },
+  {
+    "_id": "6971b216a09b7cf1d357d6b4",
+    "app_name": "Jual Lelang Fauna",
+    "countries": [
+      "Indonesia"
+    ]
+  },
+  {
+    "_id": "6971b452a09b7cf1d357d6cf",
+    "app_name": "Klook",
+    "countries": [
+      "Multi Country"
+    ]
+  },
+  {
+    "_id": "6970f960a09b7cf1d357d52d",
+    "app_name": "Forest : Focus for Productivity",
+    "countries": [
+      "Multi Country"
+    ]
+  },
+  {
+    "_id": "6971b1128b7a435c3d214e62",
+    "app_name": "Joox",
+    "countries": [
+      "Hong Kong",
+      "Malaysia",
+      "Indonesia",
+      "Myanmar",
+      "Thailand"
+    ]
+  },
+  {
+    "_id": "6971afeca09b7cf1d357d6aa",
+    "app_name": "Halo Hermina",
+    "countries": [
+      "Indonesia"
+    ]
+  },
+  {
+    "_id": "697107baa09b7cf1d357d59e",
+    "app_name": "Ada",
+    "countries": [
+      "Multi Country"
+    ]
+  },
+  {
+    "_id": "6970fab4a09b7cf1d357d56d",
+    "app_name": "Gotube",
+    "countries": [
+      "Multi Country"
+    ]
+  },
+  {
+    "_id": "6970f08f8b7a435c3d214cbb",
+    "app_name": "Detik",
+    "countries": [
+      "Indonesia"
+    ]
+  },
+  {
+    "_id": "6970f368a09b7cf1d357d4ec",
+    "app_name": "Eggbun",
+    "countries": [
+      "Multi Country"
+    ]
+  },
+  {
+    "_id": "6970ee93a09b7cf1d357d4be",
+    "app_name": "Daily Yoga",
+    "countries": [
+      "Multi Country"
+    ]
+  },
+  {
+    "_id": "6970f55e8b7a435c3d214ced",
+    "app_name": "Evernote",
+    "countries": [
+      "Multi Country"
+    ]
+  },
+  {
+    "_id": "69639d9440a4baa7849bf96c",
+    "app_name": "Wysa Mental Wellbeing AI",
+    "countries": [
+      "Multi Country"
+    ]
+  },
+  {
+    "_id": "6970ef90a09b7cf1d357d4ce",
+    "app_name": "Daybook",
+    "countries": [
+      "Multi Country"
+    ]
+  },
+  {
+    "_id": "69639cb052890af228832966",
+    "app_name": "Toggl Track - Time Tracking",
+    "countries": [
+      "Multi Country"
+    ]
+  },
+  {
+    "_id": "6970e2d18b7a435c3d214c5b",
+    "app_name": "Choeaedol",
+    "countries": [
+      "Multi Country"
+    ]
+  },
+  {
+    "_id": "6970f188a09b7cf1d357d4d8",
+    "app_name": "Diarium",
+    "countries": [
+      "Multi Country"
+    ]
+  },
+  {
+    "_id": "6970e1bca09b7cf1d357d45e",
+    "app_name": "Borzo",
+    "countries": [
+      "India",
+      "Indonesia",
+      "Brazil",
+      "Mexico",
+      "Russia",
+      "Turkey",
+      "Vietnam"
+    ]
+  },
+  {
+    "_id": "69639af752890af228832946",
+    "app_name": "PlantNet Plant Identification",
+    "countries": [
+      "Multi Country"
+    ]
+  },
+  {
+    "_id": "696399e940a4baa7849bf931",
+    "app_name": "Daylio Buku Harian Mood",
+    "countries": [
+      "Multi Country"
+    ]
+  },
+  {
+    "_id": "69622aaa52890af228832900",
+    "app_name": "Pregnancy App & Baby Tracker",
+    "countries": [
+      "Multi Country"
+    ]
+  },
+  {
+    "_id": "69622b9540a4baa7849bf8e1",
+    "app_name": "Prenatal Yoga | Down Dog",
+    "countries": [
+      "Multi Country"
+    ]
+  },
+  {
+    "_id": "6962292d40a4baa7849bf8d7",
+    "app_name": "Pregnancy App",
+    "countries": [
+      "Multi Country"
+    ]
+  },
+  {
+    "_id": "69622d0252890af22883290a",
+    "app_name": "WomanLog Period Calendar",
+    "countries": [
+      "Multi Country"
+    ]
+  },
+  {
+    "_id": "6963992540a4baa7849bf91f",
+    "app_name": "Clue Kalender Menstruasi",
+    "countries": [
+      "Multi Country"
+    ]
+  },
+  {
+    "_id": "696397a940a4baa7849bf915",
+    "app_name": "Calendly",
+    "countries": [
+      "Multi Country"
+    ]
+  },
+  {
+    "_id": "6963985652890af22883291f",
+    "app_name": "Calm - Sleep, Meditate, Relax",
+    "countries": [
+      "Multi Country"
+    ]
+  },
+  {
+    "_id": "69639b9140a4baa7849bf959",
+    "app_name": "Speediance - Home Workout",
+    "countries": [
+      "Multi Country"
+    ]
+  },
+  {
+    "_id": "69620be040a4baa7849bf8b9",
+    "app_name": "DearYou - Women`s Health",
+    "countries": [
+      "Multi Country"
+    ]
+  },
+  {
+    "_id": "696227ad40a4baa7849bf8cd",
+    "app_name": "Period Tracker & Woman Diary",
+    "countries": [
+      "Multi Country"
+    ]
+  },
+  {
+    "_id": "6962261052890af2288328e2",
+    "app_name": "Nona Woman",
+    "countries": [
+      "Indonesia"
+    ]
+  },
+  {
+    "_id": "696222c552890af2288328d8",
+    "app_name": "Hourglass Figure - Curvy Body",
+    "countries": [
+      "Multi Country"
+    ]
+  },
+  {
+    "_id": "6962255b40a4baa7849bf8c3",
+    "app_name": "Momitalk Pregnancy Ultrasound",
+    "countries": [
+      "United States"
+    ]
+  },
+  {
+    "_id": "69591ad652890af228831278",
+    "app_name": "Photoroom",
+    "countries": [
+      "Multi Country"
+    ]
+  },
+  {
+    "_id": "69591bc640a4baa7849be48b",
+    "app_name": "Artitive",
+    "countries": [
+      "Austria"
+    ]
+  },
+  {
+    "_id": "6962284252890af2288328f6",
+    "app_name": "Period Tracker Period Calendar",
+    "countries": [
+      "Multi Country"
+    ]
+  },
+  {
+    "_id": "695913cf40a4baa7849be446",
+    "app_name": "Doctolib",
+    "countries": [
+      "France",
+      "Germany",
+      "Italy"
+    ]
+  },
+  {
+    "_id": "6959198740a4baa7849be456",
+    "app_name": "Le Chat by Mistral AI",
+    "countries": [
+      "France"
+    ]
+  },
+  {
+    "_id": "69590b0540a4baa7849be43c",
+    "app_name": "Deezer",
+    "countries": [
+      "France"
+    ]
+  },
+  {
+    "_id": "6958f06352890af228831243",
+    "app_name": "Vivino",
+    "countries": [
+      "Denmark"
+    ]
+  },
+  {
+    "_id": "6958efc752890af228831239",
+    "app_name": "Motatos",
+    "countries": [
+      "Sweden",
+      "Finland",
+      "Germany",
+      "Denmark",
+      "Austria",
+      "Switzerland"
+    ]
+  },
+  {
+    "_id": "6958dee552890af2288311a7",
+    "app_name": "Webtoon Indonesia",
+    "countries": [
+      "Indonesia"
+    ]
+  },
+  {
+    "_id": "69590a4352890af22883124d",
+    "app_name": "BlaBlaCar",
+    "countries": [
+      "France"
+    ]
+  },
+  {
+    "_id": "6958e07b40a4baa7849be3cd",
+    "app_name": "Yazio",
+    "countries": [
+      "Multi Country"
+    ]
+  },
+  {
+    "_id": "6958ebcf52890af22883122f",
+    "app_name": "GoMore",
+    "countries": [
+      "Denmark"
+    ]
+  },
+  {
+    "_id": "6958ec8a40a4baa7849be432",
+    "app_name": "Monta Charge",
+    "countries": [
+      "Denmark"
+    ]
+  },
+  {
+    "_id": "6958e42840a4baa7849be3ef",
+    "app_name": "Be My Eyes",
+    "countries": [
+      "Multi Country"
+    ]
+  },
+  {
+    "_id": "6958e64e52890af2288311fa",
+    "app_name": "Donkey Republic Bike share",
+    "countries": [
+      "Denmark",
+      "Germany",
+      "Netherlands",
+      "Belgium",
+      "France",
+      "Spain",
+      "United Kingdom",
+      "Sweden",
+      "Norway",
+      "Finland",
+      "Poland",
+      "Czech Republic",
+      "Hungary",
+      "Portugal",
+      "Italy",
+      "Austria",
+      "Switzerland",
+      "Ireland",
+      "Luxembourg",
+      "Croatia",
+      "Slovenia",
+      "Slovakia",
+      "Estonia",
+      "Latvia",
+      "Lithuania",
+      "Romania",
+      "Bulgaria",
+      "Greece",
+      "Cyprus",
+      "Malta",
+      "Iceland",
+      "Denmark"
+    ]
+  },
+  {
+    "_id": "6952054a280793f3421fcd44",
+    "app_name": "Shopee Thailand",
+    "countries": [
+      "Thailand"
+    ]
+  },
+  {
+    "_id": "6958d9c252890af228831161",
+    "app_name": "Reverb",
+    "countries": [
+      "Multi Country"
+    ]
+  },
+  {
+    "_id": "69520737280793f3421fcd4e",
+    "app_name": "Zalora",
+    "countries": [
+      "Singapore",
+      "Malaysia",
+      "Indonesia",
+      "Philippines",
+      "Thailand",
+      "Vietnam"
+    ]
+  },
+  {
+    "_id": "6958d84c52890af228831157",
+    "app_name": "Grainger",
+    "countries": [
+      "United States"
+    ]
+  },
+  {
+    "_id": "69520414280793f3421fcd05",
+    "app_name": "Shein",
+    "countries": [
+      "Multi Country"
+    ]
+  },
+  {
+    "_id": "6958da9552890af228831171",
+    "app_name": "StockX",
+    "countries": [
+      "United States"
+    ]
+  },
+  {
+    "_id": "6958db4e52890af22883117b",
+    "app_name": "Talbots",
+    "countries": [
+      "United States"
+    ]
+  },
+  {
+    "_id": "6958dcbe40a4baa7849be3a2",
+    "app_name": "MangaToon",
+    "countries": [
+      "Multi Country"
+    ]
+  },
+  {
+    "_id": "6958dbe740a4baa7849be391",
+    "app_name": "Urban Outfitters",
+    "countries": [
+      "United States"
+    ]
+  },
+  {
+    "_id": "6958ddfd52890af22883119d",
+    "app_name": "Manta",
+    "countries": [
+      "Korea, Republic of South Korea"
+    ]
+  },
+  {
+    "_id": "695201a2280793f3421fccc8",
+    "app_name": "Cho Tot",
+    "countries": [
+      "Vietnam"
+    ]
+  },
+  {
+    "_id": "6951fd7c280793f3421fcc8e",
+    "app_name": "Ruparupa",
+    "countries": [
+      "Indonesia"
+    ]
+  },
+  {
+    "_id": "6951fe83280793f3421fccb4",
+    "app_name": "Sayurbox",
+    "countries": [
+      "Indonesia"
+    ]
+  },
+  {
+    "_id": "6951fc69280793f3421fcc84",
+    "app_name": "MUBI",
+    "countries": [
+      "Multi Country"
+    ]
+  },
+  {
+    "_id": "694a4f53280793f3421fb938",
+    "app_name": "Nykaa Man - Men's Shopping App",
+    "countries": [
+      "India"
+    ]
+  },
+  {
+    "_id": "69520262280793f3421fcce8",
+    "app_name": "Power Buy",
+    "countries": [
+      "Thailand"
+    ]
+  },
+  {
+    "_id": "6952033d280793f3421fccfb",
+    "app_name": "Sendo Farm",
+    "countries": [
+      "Vietnam"
+    ]
+  },
+  {
+    "_id": "694a4de4280793f3421fb92e",
+    "app_name": "MR PORTER",
+    "countries": [
+      "United Kingdom"
+    ]
+  },
+  {
+    "_id": "6951ff24280793f3421fccbe",
+    "app_name": "Segari",
+    "countries": [
+      "Indonesia"
+    ]
+  },
+  {
+    "_id": "6951f9ab280793f3421fcc5b",
+    "app_name": "MAPCLUB",
+    "countries": [
+      "Indonesia"
+    ]
+  },
+  {
+    "_id": "694a42b6280793f3421fb86a",
+    "app_name": "My pet corner ",
+    "countries": [
+      "France"
+    ]
+  },
+  {
+    "_id": "694a45ce280793f3421fb8a4",
+    "app_name": "Wayfair",
+    "countries": [
+      "United States"
+    ]
+  },
+  {
+    "_id": "694a4159280793f3421fb860",
+    "app_name": "PetBazar",
+    "countries": [
+      "Multi Country"
+    ]
+  },
+  {
+    "_id": "694a47ed280793f3421fb8ce",
+    "app_name": "CarSwitch",
+    "countries": [
+      "United Arab Emirates",
+      "Saudi Arabia"
+    ]
+  },
+  {
+    "_id": "694a4cc5280793f3421fb924",
+    "app_name": "MonotaRO",
+    "countries": [
+      "Japan"
+    ]
+  },
+  {
+    "_id": "694a46b2280793f3421fb8ae",
+    "app_name": "Lowe’s",
+    "countries": [
+      "United States"
+    ]
+  },
+  {
+    "_id": "694a4478280793f3421fb87e",
+    "app_name": "Chewy",
+    "countries": [
+      "United States"
+    ]
+  },
+  {
+    "_id": "694a4aa9280793f3421fb8fe",
+    "app_name": "Escape Menswear",
+    "countries": [
+      "United Kingdom"
+    ]
+  },
+  {
+    "_id": "694a4976280793f3421fb8d8",
+    "app_name": "DubiCars",
+    "countries": [
+      "United Arab Emirates"
+    ]
+  },
+  {
+    "_id": "694a43a2280793f3421fb874",
+    "app_name": "Envios Pet",
+    "countries": [
+      "Bolivia, Plurinational State of bolivia",
+      "Paraguay"
+    ]
+  },
+  {
+    "_id": "6948ceb9643ebdfb063d1231",
+    "app_name": "Zapp",
+    "countries": [
+      "Finland"
+    ]
+  },
+  {
+    "_id": "694a3f55280793f3421fb84c",
+    "app_name": "Petz",
+    "countries": [
+      "Brazil"
+    ]
+  },
+  {
+    "_id": "694a4052280793f3421fb856",
+    "app_name": "Pets at Home",
+    "countries": [
+      "United Kingdom"
+    ]
+  },
+  {
+    "_id": "6948cb67643ebdfb063d1227",
+    "app_name": "Yogiyo",
+    "countries": [
+      "Korea, Republic of South Korea"
+    ]
+  },
+  {
+    "_id": "694a3c85280793f3421fb838",
+    "app_name": "Zooplus",
+    "countries": [
+      "Germany",
+      "United Kingdom",
+      "France",
+      "Italy",
+      "Spain",
+      "Poland",
+      "Netherlands",
+      "Austria",
+      "Switzerland"
+    ]
+  },
+  {
+    "_id": "6948cf79643ebdfb063d123b",
+    "app_name": "Zomato",
+    "countries": [
+      "India"
+    ]
+  },
+  {
+    "_id": "6948d1d0643ebdfb063d127d",
+    "app_name": "Ralali",
+    "countries": [
+      "Indonesia"
+    ]
+  },
+  {
+    "_id": "6948ca87643ebdfb063d121d",
+    "app_name": "Yelp",
+    "countries": [
+      "Multi Country"
+    ]
+  },
+  {
+    "_id": "6948d076643ebdfb063d1245",
+    "app_name": "Happy Fresh",
+    "countries": [
+      "Indonesia"
+    ]
+  },
+  {
+    "_id": "694a3e53280793f3421fb842",
+    "app_name": "Petzone",
+    "countries": [
+      "United Arab Emirates",
+      "Saudi Arabia",
+      "Kuwait",
+      "Qatar",
+      "Bahrain",
+      "Oman"
+    ]
+  },
+  {
+    "_id": "6948c723643ebdfb063d11ff",
+    "app_name": "Wolt",
+    "countries": [
+      "Finland"
+    ]
+  },
+  {
+    "_id": "6948c0d5643ebdfb063d11cd",
+    "app_name": "The Food Chain",
+    "countries": [
+      "Indonesia"
+    ]
+  },
+  {
+    "_id": "6948c90d643ebdfb063d1213",
+    "app_name": "Yango Deli",
+    "countries": [
+      "Russia"
+    ]
+  },
+  {
+    "_id": "6948c466643ebdfb063d11eb",
+    "app_name": "Uber Eats",
+    "countries": [
+      "Multi Country"
+    ]
+  },
+  {
+    "_id": "69479da7643ebdfb063d0794",
+    "app_name": "Talabat",
+    "countries": [
+      "Kuwait",
+      "United Arab Emirates"
+    ]
+  },
+  {
+    "_id": "6948c37a643ebdfb063d11e1",
+    "app_name": "Tomoro Coffee",
+    "countries": [
+      "Indonesia"
+    ]
+  },
+  {
+    "_id": "6948c81e643ebdfb063d1209",
+    "app_name": "Yandex Food",
+    "countries": [
+      "Russia"
+    ]
+  },
+  {
+    "_id": "6948c273643ebdfb063d11d7",
+    "app_name": "Thuisbezorgd",
+    "countries": [
+      "Netherlands"
+    ]
+  },
+  {
+    "_id": "69479e8a643ebdfb063d07c5",
+    "app_name": "The Chicken Lab",
+    "countries": [
+      "United States",
+      "Australia"
+    ]
+  },
+  {
+    "_id": "6948c636643ebdfb063d11f5",
+    "app_name": "Waitry",
+    "countries": [
+      "Multi Country"
+    ]
+  },
+  {
+    "_id": "694789c6643ebdfb063d0742",
+    "app_name": "Shopee Food",
+    "countries": [
+      "Indonesia"
+    ]
+  },
+  {
+    "_id": "69478829643ebdfb063d0738",
+    "app_name": "Shinjuku Halal Food",
+    "countries": [
+      "Japan"
+    ]
+  },
+  {
+    "_id": "69479c77643ebdfb063d078a",
+    "app_name": "Sutram Food",
+    "countries": [
+      "India"
+    ]
+  },
+  {
+    "_id": "69478b12643ebdfb063d0762",
+    "app_name": "Shuttle",
+    "countries": [
+      "Korea, Republic of South Korea"
+    ]
+  },
+  {
+    "_id": "69479a54643ebdfb063d0776",
+    "app_name": "SpeedFood Graz",
+    "countries": [
+      "Austria"
+    ]
+  },
+  {
+    "_id": "69478545643ebdfb063d0724",
+    "app_name": "Pyszne",
+    "countries": [
+      "Poland"
+    ]
+  },
+  {
+    "_id": "6947847b643ebdfb063d071a",
+    "app_name": "PickMe",
+    "countries": [
+      "Sri Lanka"
+    ]
+  },
+  {
+    "_id": "69479b52643ebdfb063d0780",
+    "app_name": "Surplus",
+    "countries": [
+      "Indonesia"
+    ]
+  },
+  {
+    "_id": "69478c66643ebdfb063d076c",
+    "app_name": "Smile Food",
+    "countries": [
+      "Bulgaria"
+    ]
+  },
+  {
+    "_id": "6947868b643ebdfb063d072e",
+    "app_name": "Rappi",
+    "countries": [
+      "Argentina",
+      "Bolivia, Plurinational State of bolivia",
+      "Brazil",
+      "Chile",
+      "Colombia",
+      "Costa Rica",
+      "Dominican Republic",
+      "Ecuador",
+      "El Salvador",
+      "Guatemala",
+      "Honduras",
+      "Mexico",
+      "Nicaragua",
+      "Panama",
+      "Paraguay",
+      "Peru",
+      "Uruguay"
+    ]
+  },
+  {
+    "_id": "6947821e643ebdfb063d0706",
+    "app_name": "Otlop",
+    "countries": [
+      "Multi Country"
+    ]
+  },
+  {
+    "_id": "6947839c643ebdfb063d0710",
+    "app_name": "PedidosYa",
+    "countries": [
+      "Uruguay"
+    ]
+  },
+  {
+    "_id": "6947801a643ebdfb063d06f2",
+    "app_name": "Mehfil",
+    "countries": [
+      "India"
+    ]
+  },
+  {
+    "_id": "69477b75643ebdfb063d06de",
+    "app_name": "Marugame Udon",
+    "countries": [
+      "Japan"
+    ]
+  },
+  {
+    "_id": "69477948643ebdfb063d06d4",
+    "app_name": "Market Delivery",
+    "countries": [
+      "Russia"
+    ]
+  },
+  {
+    "_id": "694780fa643ebdfb063d06fc",
+    "app_name": "OpenTable",
+    "countries": [
+      "Multi Country"
+    ]
+  },
+  {
+    "_id": "69477c57643ebdfb063d06e8",
+    "app_name": "McDelivery Phillipines",
+    "countries": [
+      "Philippines"
+    ]
+  },
+  {
+    "_id": "693f9c28643ebdfb063cf9d5",
+    "app_name": "KFC",
+    "countries": [
+      "Multi Country"
+    ]
+  },
+  {
+    "_id": "693f9d28643ebdfb063cf9df",
+    "app_name": "Košík.cz",
+    "countries": [
+      "Czech Republic"
+    ]
+  },
+  {
+    "_id": "694777ec643ebdfb063d06ca",
+    "app_name": "Line Man",
+    "countries": [
+      "Thailand"
+    ]
+  },
+  {
+    "_id": "693e66ae643ebdfb063cf594",
+    "app_name": "Gofood",
+    "countries": [
+      "Indonesia"
+    ]
+  },
+  {
+    "_id": "693f95e6643ebdfb063cf999",
+    "app_name": "Hungry Panda",
+    "countries": [
+      "United Kingdom",
+      "France",
+      "United States",
+      "Canada",
+      "Australia",
+      "Singapore"
+    ]
+  },
+  {
+    "_id": "693f96f5643ebdfb063cf9a3",
+    "app_name": "InstaShop",
+    "countries": [
+      "United Arab Emirates"
+    ]
+  },
+  {
+    "_id": "693f97fe643ebdfb063cf9ad",
+    "app_name": "Jahez",
+    "countries": [
+      "Saudi Arabia",
+      "Bahrain",
+      "Kuwait"
+    ]
+  },
+  {
+    "_id": "693f98ef643ebdfb063cf9b7",
+    "app_name": "Janji Jiwa",
+    "countries": [
+      "Indonesia"
+    ]
+  },
+  {
+    "_id": "693f9b5d643ebdfb063cf9cb",
+    "app_name": "Keeta",
+    "countries": [
+      "United Arab Emirates",
+      "Saudi Arabia",
+      "Brazil"
+    ]
+  },
+  {
+    "_id": "693e67a5643ebdfb063cf5bb",
+    "app_name": "Grab Food",
+    "countries": [
+      "Singapore"
+    ]
+  },
+  {
+    "_id": "693f9a29643ebdfb063cf9c1",
+    "app_name": "JustEat",
+    "countries": [
+      "Multi Country"
+    ]
+  },
+  {
+    "_id": "693f94ce643ebdfb063cf98f",
+    "app_name": "HungerStation",
+    "countries": [
+      "Saudi Arabia",
+      "Bahrain"
+    ]
+  },
+  {
+    "_id": "693f937b643ebdfb063cf985",
+    "app_name": "HelloFresh",
+    "countries": [
+      "Germany",
+      "United States",
+      "Australia",
+      "Canada",
+      "New Zealand",
+      "United Kingdom",
+      "France",
+      "Netherlands",
+      "Belgium",
+      "Luxembourg",
+      "Austria",
+      "Switzerland",
+      "Ireland",
+      "Sweden",
+      "Denmark",
+      "Norway",
+      "Finland"
+    ]
+  },
+  {
+    "_id": "693e62da643ebdfb063cf559",
+    "app_name": "Foody",
+    "countries": [
+      "Cyprus"
+    ]
+  },
+  {
+    "_id": "693e65c0643ebdfb063cf56d",
+    "app_name": "Glovo",
+    "countries": [
+      "Spain"
+    ]
+  },
+  {
+    "_id": "693e63a8643ebdfb063cf563",
+    "app_name": "Fore",
+    "countries": [
+      "Indonesia"
+    ]
+  },
+  {
+    "_id": "693d3555643ebdfb063cf0ea",
+    "app_name": "Farfor",
+    "countries": [
+      "Russia"
+    ]
+  },
+  {
+    "_id": "693e5a03643ebdfb063cf4f7",
+    "app_name": "FoodHub",
+    "countries": [
+      "United Kingdom",
+      "United States",
+      "Australia",
+      "New Zealand"
+    ]
+  },
+  {
+    "_id": "693e5937643ebdfb063cf4ed",
+    "app_name": "FiveWays Fish and Chips",
+    "countries": [
+      "United Kingdom"
+    ]
+  },
+  {
+    "_id": "693e5be5643ebdfb063cf528",
+    "app_name": "Foodora",
+    "countries": [
+      "Austria",
+      "Sweden",
+      "Norway",
+      "Finland",
+      "Hungary",
+      "Czech Republic"
+    ]
+  },
+  {
+    "_id": "693e5af6643ebdfb063cf501",
+    "app_name": "Foodi",
+    "countries": [
+      "Bangladesh"
+    ]
+  },
+  {
+    "_id": "693e5e0c643ebdfb063cf54f",
+    "app_name": "Foodpanda",
+    "countries": [
+      "Singapore"
+    ]
+  },
+  {
+    "_id": "693d33ec643ebdfb063cf0e0",
+    "app_name": "EatSure",
+    "countries": [
+      "India"
+    ]
+  },
+  {
+    "_id": "693d264f643ebdfb063cf077",
+    "app_name": "DoorDash",
+    "countries": [
+      "United States"
+    ]
+  },
+  {
+    "_id": "693d2eb2643ebdfb063cf0b2",
+    "app_name": "EatClub",
+    "countries": [
+      "India"
+    ]
+  },
+  {
+    "_id": "693d244c643ebdfb063cf059",
+    "app_name": "Deliveroo",
+    "countries": [
+      "United Kingdom"
+    ]
+  },
+  {
+    "_id": "693d2521643ebdfb063cf063",
+    "app_name": "Delivery KPG",
+    "countries": [
+      "Thailand"
+    ]
+  },
+  {
+    "_id": "693d2d61643ebdfb063cf0a8",
+    "app_name": "Eat Street",
+    "countries": [
+      "Russia"
+    ]
+  },
+  {
+    "_id": "693d2acd643ebdfb063cf09e",
+    "app_name": "Easi",
+    "countries": [
+      "Switzerland"
+    ]
+  },
+  {
+    "_id": "693c064c643ebdfb063ceb59",
+    "app_name": "Chowdeck",
+    "countries": [
+      "Nigeria"
+    ]
+  },
+  {
+    "_id": "693c074f643ebdfb063ceb63",
+    "app_name": "Coupang Eats",
+    "countries": [
+      "Korea, Republic of South Korea"
+    ]
+  },
+  {
+    "_id": "693c0584643ebdfb063ceb4f",
+    "app_name": "Chope",
+    "countries": [
+      "Singapore",
+      "Indonesia",
+      "Thailand",
+      "Hong Kong",
+      "Philippines",
+      "Malaysia",
+      "China",
+      "Vietnam",
+      "Cambodia",
+      "Myanmar",
+      "Laos",
+      "Brunei Darussalam"
+    ]
+  },
+  {
+    "_id": "693d311d643ebdfb063cf0d6",
+    "app_name": "Eatigo",
+    "countries": [
+      "Thailand",
+      "Singapore",
+      "Malaysia",
+      "Philippines",
+      "Indonesia",
+      "Hong Kong"
+    ]
+  },
+  {
+    "_id": "693bf682643ebdfb063ceaa8",
+    "app_name": "BigBasket",
+    "countries": [
+      "India"
+    ]
+  },
+  {
+    "_id": "693a876f643ebdfb063ce1f9",
+    "app_name": "Cosmart",
+    "countries": [
+      "Indonesia"
+    ]
+  },
+  {
+    "_id": "693a889e643ebdfb063ce203",
+    "app_name": "AfriDelivery",
+    "countries": [
+      "Zambia"
+    ]
+  },
+  {
+    "_id": "693c02ee643ebdfb063ceb3b",
+    "app_name": "Chatime Indonesia",
+    "countries": [
+      "Indonesia"
+    ]
+  },
+  {
+    "_id": "693a89b6643ebdfb063ce20d",
+    "app_name": "Baedal Minjok",
+    "countries": [
+      "Korea, Republic of South Korea"
+    ]
+  },
+  {
+    "_id": "693bfbca643ebdfb063ceac6",
+    "app_name": "Carriage",
+    "countries": [
+      "Kuwait",
+      "Saudi Arabia",
+      "United Arab Emirates",
+      "Qatar",
+      "Egypt",
+      "Bahrain"
+    ]
+  },
+  {
+    "_id": "693c018c643ebdfb063ceaed",
+    "app_name": "Caviar",
+    "countries": [
+      "United States"
+    ]
+  },
+  {
+    "_id": "693bf8a8643ebdfb063ceabc",
+    "app_name": "CapsaFood",
+    "countries": [
+      "Tunisia"
+    ]
+  },
+  {
+    "_id": "693c0450643ebdfb063ceb45",
+    "app_name": "Chew",
+    "countries": [
+      "United Kingdom"
+    ]
+  },
+  {
+    "_id": "693bf79b643ebdfb063ceab2",
+    "app_name": "Box8",
+    "countries": [
+      "India"
+    ]
+  },
+  {
+    "_id": "693a8456643ebdfb063ce1e5",
+    "app_name": "Carmudi",
+    "countries": [
+      "Indonesia"
+    ]
+  },
+  {
+    "_id": "693a8207643ebdfb063ce1d1",
+    "app_name": "Wildberries",
+    "countries": [
+      "Russia"
+    ]
+  },
+  {
+    "_id": "69327c4400b712b2774fdd81",
+    "app_name": "OLX",
+    "countries": [
+      "Netherlands"
+    ]
+  },
+  {
+    "_id": "693a71ba643ebdfb063ce188",
+    "app_name": "Magnit Market",
+    "countries": [
+      "Russia"
+    ]
+  },
+  {
+    "_id": "693a8337643ebdfb063ce1db",
+    "app_name": "Yandex Market",
+    "countries": [
+      "Russia"
+    ]
+  },
+  {
+    "_id": "693a73f8643ebdfb063ce19f",
+    "app_name": "Sima-Land",
+    "countries": [
+      "Russia"
+    ]
+  },
+  {
+    "_id": "693a8553643ebdfb063ce1ef",
+    "app_name": "Carsome",
+    "countries": [
+      "Malaysia",
+      "Indonesia",
+      "Thailand",
+      "Singapore"
+    ]
+  },
+  {
+    "_id": "693a6f3e643ebdfb063ce17e",
+    "app_name": "Lamoda",
+    "countries": [
+      "Russia"
+    ]
+  },
+  {
+    "_id": "6931595e56fcb51a7d1f9ec1",
+    "app_name": "Carousell",
+    "countries": [
+      "Singapore",
+      "Malaysia",
+      "Indonesia",
+      "Philippines",
+      "Taiwan",
+      "Hong Kong",
+      "Macao",
+      "Australia",
+      "New Zealand",
+      "Canada"
+    ]
+  },
+  {
+    "_id": "6932798800b712b2774fdd15",
+    "app_name": "DNS-Shop",
+    "countries": [
+      "Russia"
+    ]
+  },
+  {
+    "_id": "69314fc056fcb51a7d1f9b29",
+    "app_name": "Air Canada + Aeroplan",
+    "countries": [
+      "Canada"
+    ]
+  },
+  {
+    "_id": "693153aa56fcb51a7d1f9cc9",
+    "app_name": "Fly Delta",
+    "countries": [
+      "United States"
+    ]
+  },
+  {
+    "_id": "6931483d56fcb51a7d1f9911",
+    "app_name": "Ryanair",
+    "countries": [
+      "Ireland"
+    ]
+  },
+  {
+    "_id": "693149f156fcb51a7d1f9994",
+    "app_name": "Batik Air",
+    "countries": [
+      "Indonesia"
+    ]
+  },
+  {
+    "_id": "6931525056fcb51a7d1f9c66",
+    "app_name": "American Airlines",
+    "countries": [
+      "United States"
+    ]
+  },
+  {
+    "_id": "69314be656fcb51a7d1f9a06",
+    "app_name": "FlyGaruda ",
+    "countries": [
+      "Indonesia"
+    ]
+  },
+  {
+    "_id": "69314d3c56fcb51a7d1f9a84",
+    "app_name": "Lion Air",
+    "countries": [
+      "Indonesia"
+    ]
+  },
+  {
+    "_id": "6931512756fcb51a7d1f9bcb",
+    "app_name": "Alaska Airlines",
+    "countries": [
+      "United States"
+    ]
+  },
+  {
+    "_id": "69314e6f56fcb51a7d1f9acf",
+    "app_name": "Pelita Air",
+    "countries": [
+      "Indonesia"
+    ]
+  },
+  {
+    "_id": "693155a956fcb51a7d1f9d2d",
+    "app_name": "Uniqlo",
+    "countries": [
+      "Japan"
+    ]
+  },
+  {
+    "_id": "692ff11856fcb51a7d1f5947",
+    "app_name": "Korean Air My",
+    "countries": [
+      "Korea, Republic of South Korea"
+    ]
+  },
+  {
+    "_id": "692fd46356fcb51a7d1f5467",
+    "app_name": "Shopee",
+    "countries": [
+      "Singapore",
+      "Indonesia",
+      "Malaysia",
+      "Thailand",
+      "Vietnam",
+      "Philippines",
+      "Taiwan",
+      "Brazil"
+    ]
+  },
+  {
+    "_id": "693016bd56fcb51a7d1f5c8f",
+    "app_name": "Singapore Airlines",
+    "countries": [
+      "Singapore"
+    ]
+  },
+  {
+    "_id": "692fee4456fcb51a7d1f578f",
+    "app_name": "ANA",
+    "countries": [
+      "Japan"
+    ]
+  },
+  {
+    "_id": "693144a056fcb51a7d1f97ea",
+    "app_name": "Lufthansa",
+    "countries": [
+      "Germany"
+    ]
+  },
+  {
+    "_id": "692fd58c56fcb51a7d1f54c5",
+    "app_name": "Sociolla",
+    "countries": [
+      "Indonesia"
+    ]
+  },
+  {
+    "_id": "69313fb156fcb51a7d1f95d3",
+    "app_name": "Austrian Airlines",
+    "countries": [
+      "Austria"
+    ]
+  },
+  {
+    "_id": "692ff4d756fcb51a7d1f5ac8",
+    "app_name": "Malaysia Airlines",
+    "countries": [
+      "Malaysia"
+    ]
+  },
+  {
+    "_id": "69301bdd56fcb51a7d1f5deb",
+    "app_name": "Air France",
+    "countries": [
+      "France"
+    ]
+  },
+  {
+    "_id": "692fd27456fcb51a7d1f541f",
+    "app_name": "Lazada",
+    "countries": [
+      "Indonesia",
+      "Malaysia",
+      "Philippines",
+      "Singapore",
+      "Thailand",
+      "Vietnam"
+    ]
+  },
+  {
+    "_id": "692ef81f56fcb51a7d1f4edd",
+    "app_name": "Gronda",
+    "countries": [
+      "Multi Country"
+    ]
+  },
+  {
+    "_id": "692f030d56fcb51a7d1f502b",
+    "app_name": "Recipe Keeper",
+    "countries": [
+      "Multi Country"
+    ]
+  },
+  {
+    "_id": "692eff4156fcb51a7d1f4fa1",
+    "app_name": "My Recipe Box",
+    "countries": [
+      "Multi Country"
+    ]
+  },
+  {
+    "_id": "692ef60456fcb51a7d1f4e3a",
+    "app_name": "ekilu",
+    "countries": [
+      "Multi Country"
+    ]
+  },
+  {
+    "_id": "692f069656fcb51a7d1f50a8",
+    "app_name": "SideChef",
+    "countries": [
+      "United States"
+    ]
+  },
+  {
+    "_id": "692f0d6c56fcb51a7d1f51b3",
+    "app_name": "Tasty",
+    "countries": [
+      "Multi Country"
+    ]
+  },
+  {
+    "_id": "692f0a7f56fcb51a7d1f513f",
+    "app_name": "SuperCook",
+    "countries": [
+      "Multi Country"
+    ]
+  },
+  {
+    "_id": "692fd0af56fcb51a7d1f53aa",
+    "app_name": "Blibli",
+    "countries": [
+      "Indonesia"
+    ]
+  },
+  {
+    "_id": "692efa5b56fcb51a7d1f4f36",
+    "app_name": "Keto Diet",
+    "countries": [
+      "Multi Country"
+    ]
+  },
+  {
+    "_id": "692f121d56fcb51a7d1f5249",
+    "app_name": "Yummly",
+    "countries": [
+      "United States"
+    ]
+  },
+  {
+    "_id": "692daf3656fcb51a7d1f4500",
+    "app_name": "Cocktailarium",
+    "countries": [
+      "Multi Country"
+    ]
+  },
+  {
+    "_id": "692c3e5b56fcb51a7d1f1ba6",
+    "app_name": "Fitness App: Gym Workout Plan",
+    "countries": [
+      "Multi Country"
+    ]
+  },
+  {
+    "_id": "692d97a256fcb51a7d1f345e",
+    "app_name": "Learn English Podcast",
+    "countries": [
+      "United Kingdom"
+    ]
+  },
+  {
+    "_id": "692dac7956fcb51a7d1f444c",
+    "app_name": "Spotify for Podcaster",
+    "countries": [
+      "Multi Country"
+    ]
+  },
+  {
+    "_id": "692c4e9256fcb51a7d1f1f2f",
+    "app_name": "Weight Loss for Women: Workout",
+    "countries": [
+      "Multi Country"
+    ]
+  },
+  {
+    "_id": "692c4a0656fcb51a7d1f1cee",
+    "app_name": "Home Workout - No Equipment",
+    "countries": [
+      "Multi Country"
+    ]
+  },
+  {
+    "_id": "692d999c56fcb51a7d1f34ce",
+    "app_name": "Noice",
+    "countries": [
+      "Indonesia"
+    ]
+  },
+  {
+    "_id": "692dbbb356fcb51a7d1f4a79",
+    "app_name": "Cookpad",
+    "countries": [
+      "Japan"
+    ]
+  },
+  {
+    "_id": "692d9e0d56fcb51a7d1f3883",
+    "app_name": "Podbean",
+    "countries": [
+      "Multi Country"
+    ]
+  },
+  {
+    "_id": "692c4bff56fcb51a7d1f1de2",
+    "app_name": "JustFit - Lazy Workout",
+    "countries": [
+      "Multi Country"
+    ]
+  },
+  {
+    "_id": "692c32d756fcb51a7d1f199d",
+    "app_name": "Denver Zoo",
+    "countries": [
+      "United States"
+    ]
+  },
+  {
+    "_id": "692695540573c742a61361ec",
+    "app_name": "The Guardian",
+    "countries": [
+      "United Kingdom"
+    ]
+  },
+  {
+    "_id": "692c2ad856fcb51a7d1f172f",
+    "app_name": "Toyota",
+    "countries": [
+      "Japan"
+    ]
+  },
+  {
+    "_id": "6926995b0573c742a6136343",
+    "app_name": "The Washington Post",
+    "countries": [
+      "United States"
+    ]
+  },
+  {
+    "_id": "692c38e456fcb51a7d1f1a6a",
+    "app_name": "Omaha Zoo",
+    "countries": [
+      "United States"
+    ]
+  },
+  {
+    "_id": "692697330573c742a6136268",
+    "app_name": "The NY Times",
+    "countries": [
+      "United States"
+    ]
+  },
+  {
+    "_id": "69269d1d0573c742a61363b6",
+    "app_name": "Reuters",
+    "countries": [
+      "Multi Country"
+    ]
+  },
+  {
+    "_id": "692c30fc56fcb51a7d1f190f",
+    "app_name": "Columbus Zoo",
+    "countries": [
+      "United States"
+    ]
+  },
+  {
+    "_id": "692c26d656fcb51a7d1f1643",
+    "app_name": "Wuling",
+    "countries": [
+      "China"
+    ]
+  },
+  {
+    "_id": "692c2e8156fcb51a7d1f188c",
+    "app_name": "Chester Zoo",
+    "countries": [
+      "United Kingdom"
+    ]
+  },
+  {
+    "_id": "6925c7e40573c742a61351d1",
+    "app_name": "Aljazeera",
+    "countries": [
+      "Qatar"
+    ]
+  },
+  {
+    "_id": "6925c93a0573c742a6135214",
+    "app_name": "AP News",
+    "countries": [
+      "United States"
+    ]
+  },
+  {
+    "_id": "69268bae0573c742a6135dcd",
+    "app_name": "The Economist",
+    "countries": [
+      "United Kingdom"
+    ]
+  },
+  {
+    "_id": "692688370573c742a6135cc6",
+    "app_name": "CNBC",
+    "countries": [
+      "United States"
+    ]
+  },
+  {
+    "_id": "69268dca0573c742a6135e2c",
+    "app_name": "Fox News",
+    "countries": [
+      "United States"
+    ]
+  },
+  {
+    "_id": "6926937c0573c742a6136161",
+    "app_name": "Sky News",
+    "countries": [
+      "United Kingdom"
+    ]
+  },
+  {
+    "_id": "692542a50573c742a6134e20",
+    "app_name": "Mitsubishi",
+    "countries": [
+      "Indonesia"
+    ]
+  },
+  {
+    "_id": "692692260573c742a61360f8",
+    "app_name": "NBC News",
+    "countries": [
+      "United States"
+    ]
+  },
+  {
+    "_id": "6925ca9b0573c742a613528a",
+    "app_name": "BBC News",
+    "countries": [
+      "United Kingdom"
+    ]
+  },
+  {
+    "_id": "692689f50573c742a6135d40",
+    "app_name": "CNN",
+    "countries": [
+      "United States"
+    ]
+  },
+  {
+    "_id": "6923f74f0573c742a613335a",
+    "app_name": "SuperBottoms",
+    "countries": [
+      "India"
+    ]
+  },
+  {
+    "_id": "69253c470573c742a6134b34",
+    "app_name": "MyBMW",
+    "countries": [
+      "Germany"
+    ]
+  },
+  {
+    "_id": "6923f2a70573c742a61331f5",
+    "app_name": "Mothercare",
+    "countries": [
+      "United Kingdom"
+    ]
+  },
+  {
+    "_id": "6923ef500573c742a61330f0",
+    "app_name": "Ebebek",
+    "countries": [
+      "Turkey"
+    ]
+  },
+  {
+    "_id": "6923f4990573c742a61332af",
+    "app_name": "PatPat",
+    "countries": [
+      "United States"
+    ]
+  },
+  {
+    "_id": "6923e9f70573c742a6132fb7",
+    "app_name": "Revolve",
+    "countries": [
+      "United States"
+    ]
+  },
+  {
+    "_id": "6923397f0573c742a6132f0a",
+    "app_name": "Cupshe",
+    "countries": [
+      "Multi Country"
+    ]
+  },
+  {
+    "_id": "6923eb4c0573c742a6133007",
+    "app_name": "Bidu",
+    "countries": [
+      "Vietnam"
+    ]
+  },
+  {
+    "_id": "6923e8bc0573c742a6132f67",
+    "app_name": "Fashion Nova",
+    "countries": [
+      "United States"
+    ]
+  },
+  {
+    "_id": "69253f6e0573c742a6134c50",
+    "app_name": "Hyundai",
+    "countries": [
+      "Korea, Republic of South Korea"
+    ]
+  },
+  {
+    "_id": "6922c11e0573c742a6132819",
+    "app_name": "Bershka",
+    "countries": [
+      "Spain"
+    ]
+  },
+  {
+    "_id": "6922c7250573c742a6132909",
+    "app_name": "DODuae",
+    "countries": [
+      "United Arab Emirates"
+    ]
+  },
+  {
+    "_id": "6923330f0573c742a6132e49",
+    "app_name": "Farfetch",
+    "countries": [
+      "Multi Country"
+    ]
+  },
+  {
+    "_id": "6922bd820573c742a613274b",
+    "app_name": "Queenit",
+    "countries": [
+      "Korea, Republic of South Korea"
+    ]
+  },
+  {
+    "_id": "692334e80573c742a6132eb8",
+    "app_name": "Cider",
+    "countries": [
+      "Multi Country"
+    ]
+  },
+  {
+    "_id": "6922bf0d0573c742a613279b",
+    "app_name": "Zigzag",
+    "countries": [
+      "Korea, Republic of South Korea"
+    ]
+  },
+  {
+    "_id": "6922c5370573c742a61328b9",
+    "app_name": "Boozt",
+    "countries": [
+      "Sweden",
+      "Denmark",
+      "Norway",
+      "Finland"
+    ]
+  },
+  {
+    "_id": "6922ca870573c742a6132959",
+    "app_name": "OUNASS",
+    "countries": [
+      "United Arab Emirates"
+    ]
+  },
+  {
+    "_id": "6922cc410573c742a61329a9",
+    "app_name": "SIVVI",
+    "countries": [
+      "United Arab Emirates",
+      "Saudi Arabia"
+    ]
+  },
+  {
+    "_id": "6922c2a00573c742a6132869",
+    "app_name": "Mango",
+    "countries": [
+      "Spain"
+    ]
+  },
+  {
+    "_id": "692273410573c742a6132439",
+    "app_name": "Mytheresa",
+    "countries": [
+      "Germany"
+    ]
+  },
+  {
+    "_id": "69229a0b0573c742a61326f9",
+    "app_name": "Posty",
+    "countries": [
+      "Korea, Republic of South Korea"
+    ]
+  },
+  {
+    "_id": "69226f230573c742a61323eb",
+    "app_name": "Veepee",
+    "countries": [
+      "France"
+    ]
+  },
+  {
+    "_id": "692275400573c742a613248b",
+    "app_name": "Nykaa Fashion",
+    "countries": [
+      "India"
+    ]
+  },
+  {
+    "_id": "692297e00573c742a613266f",
+    "app_name": "onthelook",
+    "countries": [
+      "Korea, Republic of South Korea"
+    ]
+  },
+  {
+    "_id": "69227c010573c742a613257d",
+    "app_name": "Superbalist ",
+    "countries": [
+      "South Africa"
+    ]
+  },
+  {
+    "_id": "69227a0e0573c742a613252d",
+    "app_name": "Konga",
+    "countries": [
+      "Nigeria"
+    ]
+  },
+  {
+    "_id": "692294440573c742a61325cf",
+    "app_name": "Codibook",
+    "countries": [
+      "Korea, Republic of South Korea"
+    ]
+  },
+  {
+    "_id": "692277c90573c742a61324dd",
+    "app_name": "Zattini",
+    "countries": [
+      "Brazil"
+    ]
+  },
+  {
+    "_id": "6922962c0573c742a613261f",
+    "app_name": "MUSINSA",
+    "countries": [
+      "Korea, Republic of South Korea"
+    ]
+  },
+  {
+    "_id": "6921b4a90573c742a61321d6",
+    "app_name": "Bloomberg",
+    "countries": [
+      "Multi Country"
+    ]
+  },
+  {
+    "_id": "690b1a1f1109c0dbacaaa625",
+    "app_name": "Qoo100 Singapore",
+    "countries": [
+      "Singapore",
+      "Indonesia",
+      "Malaysia",
+      "China",
+      "Hong Kong"
+    ]
+  },
+  {
+    "_id": "690b17b51109c0dbacaaa5d8",
+    "app_name": "Pickaboo",
+    "countries": [
+      "Bangladesh"
+    ]
+  },
+  {
+    "_id": "690b1b451109c0dbacaaa678",
+    "app_name": "Rozetka",
+    "countries": [
+      "Ukraine",
+      "Poland"
+    ]
+  },
+  {
+    "_id": "692068490573c742a6131a9e",
+    "app_name": "Atome",
+    "countries": [
+      "Singapore",
+      "Indonesia",
+      "Malaysia",
+      "Thailand",
+      "Philippines",
+      "Vietnam"
+    ]
+  },
+  {
+    "_id": "692265620573c742a613233b",
+    "app_name": "Galeries Lafayette",
+    "countries": [
+      "France"
+    ]
+  },
+  {
+    "_id": "690b1d851109c0dbacaaa6c5",
+    "app_name": "Tokopedia",
+    "countries": [
+      "Indonesia"
+    ]
+  },
+  {
+    "_id": "6921ba620573c742a6132293",
+    "app_name": "Showpo",
+    "countries": [
+      "Australia"
+    ]
+  },
+  {
+    "_id": "6922697c0573c742a613238f",
+    "app_name": "Sézane",
+    "countries": [
+      "France"
+    ]
+  },
+  {
+    "_id": "692260f50573c742a61322e5",
+    "app_name": "SSENSE",
+    "countries": [
+      "Canada"
+    ]
+  },
+  {
+    "_id": "690b10c91109c0dbacaaa457",
+    "app_name": "FINN.no",
+    "countries": [
+      "Norway"
+    ]
+  },
+  {
+    "_id": "690b158d1109c0dbacaaa589",
+    "app_name": "Ozon",
+    "countries": [
+      "Russia"
+    ]
+  },
+  {
+    "_id": "690b0c331109c0dbacaaa366",
+    "app_name": "Daraz",
+    "countries": [
+      "Pakistan"
+    ]
+  },
+  {
+    "_id": "690b121a1109c0dbacaaa4a0",
+    "app_name": "Flipkart Online Shopping App",
+    "countries": [
+      "India"
+    ]
+  },
+  {
+    "_id": "690b052e1109c0dbacaaa237",
+    "app_name": "SSG.COM",
+    "countries": [
+      "Korea, Republic of South Korea"
+    ]
+  },
+  {
+    "_id": "690b0d381109c0dbacaaa3b5",
+    "app_name": "dubizzle",
+    "countries": [
+      "United Arab Emirates"
+    ]
+  },
+  {
+    "_id": "690b0f001109c0dbacaaa406",
+    "app_name": "eBay",
+    "countries": [
+      "Multi Country"
+    ]
+  },
+  {
+    "_id": "690b131a1109c0dbacaaa4ef",
+    "app_name": "Hepsiburada: Online Shopping",
+    "countries": [
+      "Turkey"
+    ]
+  },
+  {
+    "_id": "690b079c1109c0dbacaaa2a9",
+    "app_name": "Amazon Shopping",
+    "countries": [
+      "Multi Country"
+    ]
+  },
+  {
+    "_id": "690b144d1109c0dbacaaa542",
+    "app_name": "Mall.cz",
+    "countries": [
+      "Czech Republic"
+    ]
+  },
+  {
+    "_id": "6905f4dd491aca23acd15590",
+    "app_name": "OZSALE",
+    "countries": [
+      "Australia",
+      "New Zealand"
+    ]
+  },
+  {
+    "_id": "6905f77c491aca23acd156a7",
+    "app_name": "Trade Me",
+    "countries": [
+      "New Zealand"
+    ]
+  },
+  {
+    "_id": "6905f599491aca23acd155e1",
+    "app_name": "THE ICONIC",
+    "countries": [
+      "Australia"
+    ]
+  },
+  {
+    "_id": "690aff221109c0dbacaaa0aa",
+    "app_name": "Home & Shopping",
+    "countries": [
+      "Korea, Republic of South Korea"
+    ]
+  },
+  {
+    "_id": "6905f68d491aca23acd1563c",
+    "app_name": "The Warehouse",
+    "countries": [
+      "New Zealand"
+    ]
+  },
+  {
+    "_id": "6905f3a1491aca23acd154b4",
+    "app_name": "MyDeal",
+    "countries": [
+      "Australia"
+    ]
+  },
+  {
+    "_id": "690afb641109c0dbacaa9fd5",
+    "app_name": "11ST Korea",
+    "countries": [
+      "Korea, Republic of South Korea",
+      "Malaysia",
+      "Thailand"
+    ]
+  },
+  {
+    "_id": "690b030f1109c0dbacaaa1b2",
+    "app_name": "Qoo10 Japan",
+    "countries": [
+      "Japan",
+      "Singapore",
+      "Malaysia",
+      "China",
+      "Hong Kong"
+    ]
+  },
+  {
+    "_id": "690afdac1109c0dbacaaa03c",
+    "app_name": "Coupang",
+    "countries": [
+      "Korea, Republic of South Korea",
+      "United States",
+      "Taiwan",
+      "India",
+      "Singapore"
+    ]
+  },
+  {
+    "_id": "690b016f1109c0dbacaaa132",
+    "app_name": "Naver Shopping",
+    "countries": [
+      "Korea, Republic of South Korea"
+    ]
+  },
+  {
+    "_id": "68f47891491aca23acd14734",
+    "app_name": "Bob Shop",
+    "countries": [
+      "South Africa"
+    ]
+  },
+  {
+    "_id": "6905e919491aca23acd1526f",
+    "app_name": "Takealot",
+    "countries": [
+      "South Africa"
+    ]
+  },
+  {
+    "_id": "6905eea1491aca23acd15337",
+    "app_name": "Bunnings",
+    "countries": [
+      "Australia",
+      "New Zealand"
+    ]
+  },
+  {
+    "_id": "6905f01b491aca23acd1538e",
+    "app_name": "Gumtree",
+    "countries": [
+      "Australia"
+    ]
+  },
+  {
+    "_id": "68f47ce9491aca23acd147ea",
+    "app_name": "JUMIA Online Shopping",
+    "countries": [
+      "Multi Country"
+    ]
+  },
+  {
+    "_id": "68f47ae1491aca23acd1478b",
+    "app_name": "Jiji Nigeria: Buy & Sell",
+    "countries": [
+      "Nigeria"
+    ]
+  },
+  {
+    "_id": "68f47efc491aca23acd14847",
+    "app_name": "Kilimall",
+    "countries": [
+      "Kenya"
+    ]
+  },
+  {
+    "_id": "6905e7cb491aca23acd151f5",
+    "app_name": "Naivas",
+    "countries": [
+      "Kenya"
+    ]
+  },
+  {
+    "_id": "6905f294491aca23acd15423",
+    "app_name": "Kogan.com Shopping",
+    "countries": [
+      "Australia"
+    ]
+  },
+  {
+    "_id": "68f476ce491aca23acd14696",
+    "app_name": "AfrikZone",
+    "countries": [
+      "Cote d'Ivoire",
+      "Benin"
+    ]
+  },
+  {
+    "_id": "6899e2a4d25a097bfc7e4588",
+    "app_name": "Etsy",
+    "countries": [
+      "Multi Country"
+    ]
+  },
+  {
+    "_id": "6899e42dd25a097bfc7e45e5",
+    "app_name": "Skroutz",
+    "countries": [
+      "Greece"
+    ]
+  },
+  {
+    "_id": "6899dd36d25a097bfc7e4421",
+    "app_name": "ASOS",
+    "countries": [
+      "United Kingdom"
+    ]
+  },
+  {
+    "_id": "68c2b9b3829ce1bbf1a70b37",
+    "app_name": "Gmarket",
+    "countries": [
+      "Korea, Republic of South Korea"
+    ]
+  },
+  {
+    "_id": "68c2b2f2829ce1bbf1a7095d",
+    "app_name": "Trendyol",
+    "countries": [
+      "Turkey"
+    ]
+  },
+  {
+    "_id": "68c2b474829ce1bbf1a709fc",
+    "app_name": "Tradera",
+    "countries": [
+      "Sweden"
+    ]
+  },
+  {
+    "_id": "6899df0dd25a097bfc7e44a4",
+    "app_name": "Bol",
+    "countries": [
+      "Netherlands"
+    ]
+  },
+  {
+    "_id": "68c2b6bb829ce1bbf1a70a5f",
+    "app_name": "TMON",
+    "countries": [
+      "Korea, Republic of South Korea"
+    ]
+  },
+  {
+    "_id": "6899e0e4d25a097bfc7e451f",
+    "app_name": "eMAG",
+    "countries": [
+      "Romania"
+    ]
+  },
+  {
+    "_id": "68940e10d25a097bfc7e41a6",
+    "app_name": "Allegro",
+    "countries": [
+      "Poland"
+    ]
+  },
+  {
+    "_id": "68938787d25a097bfc7e409a",
+    "app_name": "Spotify",
+    "countries": [
+      "Multi Country"
+    ]
+  }
+]

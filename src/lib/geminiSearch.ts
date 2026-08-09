@@ -144,6 +144,12 @@ Output: {"countries":["Japan"],"keywords":["japan"]}
 Input (apps): "fintech app dari South Korea"
 Output: {"categoryNames":["fintech"],"countries":["South Korea"],"keywords":["fintech","korea"]}
 
+Input (apps): "e-commerce apps from korea"
+Output: {"categoryNames":["E-Commerce"],"countries":["South Korea"],"keywords":["ecommerce","korea"]}
+
+Input (apps): "shopping app from korea"
+Output: {"categoryNames":["E-Commerce"],"countries":["South Korea"],"keywords":["shopping","korea"]}
+
 Input (apps): "app yang dibuild tahun 2016"
 Output: {"launchYear":2016,"keywords":["2016"]}
 
@@ -256,7 +262,7 @@ ${query}
 - "keywords": short English keywords describing the search intent (used as free-text fallback, any language input → English output).
 - "resultLimit": only if user explicitly requests a count (e.g. "give me 3", "top 5"). Omit otherwise.
 - "ocrQuery": only if the query mentions specific text that should appear INSIDE a screenshot (button labels, CTA text, error messages). Omit otherwise.
-- "countries": extract English country names from any language (e.g. "dari jepang" → "Japan", "한국" → "South Korea").
+- "countries": extract English country names from any language (e.g. "dari jepang" → "Japan", "한국" → "South Korea", "korea" → "South Korea", "uk" → "United Kingdom", "usa" → "United States"). ALWAYS use the full official country name, never abbreviations or partial names.
 - "launchYear": year the app was built or launched, as a number.
 - "dominantColors": English color names for app branding/style. Valid: red, orange, yellow, green, teal, blue, indigo, purple, pink, white, black, gray, dark_gray, brown.
 - "hasScreenTypes": for apps mode — screen types the app MUST CONTAIN (e.g. "app dengan fitur cart" → ["checkout"]).
