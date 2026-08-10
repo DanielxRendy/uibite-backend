@@ -95,12 +95,13 @@ function buildAppLevelFilter(
 function buildScreensFilter(
   f: Extract<ValidatedFilter, { mode: "screens" }>,
   rawQuery: string,
-  relaxed = false
+  relaxed = false,
+  relaxedPatterns = false
 ) {
   const filter: Record<string, any> = { deletedAt: { $eq: null } };
   const hasStructured =
     f.categoryIds.length > 0 ||
-    f.uiPatterns.length > 0 ||
+    (!relaxedPatterns && f.uiPatterns.length > 0) ||
     f.designPatterns.length > 0 ||
     !!f.funnelStage ||
     !!f.conversionRisk ||
@@ -113,7 +114,7 @@ function buildScreensFilter(
       filter.category = { $in: f.categoryIds.map((id) => new Types.ObjectId(id)) };
     } catch { /* ignore */ }
   }
-  if (f.uiPatterns.length) filter.uiPatterns = { $in: f.uiPatterns };
+  if (!relaxedPatterns && f.uiPatterns.length) filter.uiPatterns = { $in: f.uiPatterns };
   if (f.designPatterns.length) filter["aiAnalysis.designPatterns"] = { $in: f.designPatterns };
   if (f.funnelStage) filter["aiAnalysis.funnelStage"] = f.funnelStage;
   if (f.conversionRisk) filter["aiAnalysis.conversionRisk"] = f.conversionRisk;
@@ -528,6 +529,11 @@ const SmartSearch = async (req: Request, res: Response, next: NextFunction) => {
           filter = buildScreensFilter(validated, rawQuery, true);
           results = await buildRankedScreens(filter, validated.rankBy, resultLimit);
         }
+
+        if (results.length < PROGRESSIVE_RELAX_THRESHOLD && validated.uiPatterns.length > 0) {
+          filter = buildScreensFilter(validated, rawQuery, true, true);
+          results = await buildRankedScreens(filter, validated.rankBy, resultLimit);
+        }
       } else {
         let filter = buildScreensFilter(validated, rawQuery);
         results = await Screen.find(filter)
@@ -540,6 +546,17 @@ const SmartSearch = async (req: Request, res: Response, next: NextFunction) => {
 
         if (results.length < PROGRESSIVE_RELAX_THRESHOLD && validated.visualStyle) {
           filter = buildScreensFilter(validated, rawQuery, true);
+          results = await Screen.find(filter)
+            .populate("modul", "_id name")
+            .populate("app", "_id name iconUrl")
+            .populate("category", "_id name")
+            .sort({ createdAt: -1 })
+            .limit(resultLimit)
+            .lean();
+        }
+
+        if (results.length < PROGRESSIVE_RELAX_THRESHOLD && validated.uiPatterns.length > 0) {
+          filter = buildScreensFilter(validated, rawQuery, true, true);
           results = await Screen.find(filter)
             .populate("modul", "_id name")
             .populate("app", "_id name iconUrl")
