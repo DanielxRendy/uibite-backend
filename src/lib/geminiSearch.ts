@@ -138,6 +138,18 @@ Input (screens): "écran d'accueil avec barre de navigation"
 Output: {"screenType":"home","uiElements":["bottom_nav"],"keywords":["home","navigation"]}
 
 ### APPS MODE
+Input (apps): "e commerce from indonesia"
+Output: {"categoryNames":["E-Commerce","Marketplace"],"countries":["Indonesia"],"keywords":["ecommerce","indonesia"]}
+
+Input (apps): "ecommerce apps"
+Output: {"categoryNames":["E-Commerce","Marketplace"],"keywords":["ecommerce"]}
+
+Input (apps): "belanja online dari indonesia"
+Output: {"categoryNames":["E-Commerce","Marketplace"],"countries":["Indonesia"],"keywords":["shopping","ecommerce","indonesia"]}
+
+Input (apps): "shopping apps"
+Output: {"categoryNames":["E-Commerce","Marketplace"],"keywords":["shopping","ecommerce"]}
+
 Input (apps): "top fintech apps ios"
 Output: {"categoryNames":["fintech"],"platform":"iOS","keywords":["fintech","ios"]}
 
@@ -265,6 +277,7 @@ ${query}
 </user_query>
 
 ## EXTRACTION RULES
+- "categoryNames": include ALL category names from the ALLOWED VALUES list that match the user's intent. For broad intents, include semantically related categories too — e.g. "ecommerce/belanja online" → ["E-Commerce","Marketplace"]; "social media" → ["Social","Social Media","Social Network"]; "food" → ["Food & Drink","Food Delivery"]. Always scan the full allowed list for related entries.
 - "keywords": short English keywords describing the search intent (used as free-text fallback, any language input → English output).
 - "resultLimit": only if user explicitly requests a count (e.g. "give me 3", "top 5"). Omit otherwise.
 - "ocrQuery": only if the query mentions specific text that should appear INSIDE a screenshot (button labels, CTA text, error messages). Omit otherwise.
