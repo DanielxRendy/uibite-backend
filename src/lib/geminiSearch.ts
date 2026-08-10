@@ -67,6 +67,12 @@ const FEW_SHOT_EXAMPLES = `
 ## EXAMPLES
 
 ### SCREENS MODE
+Input (screens): "checkout screen for e commerce app"
+Output: {"screenType":"checkout","keywords":["checkout","ecommerce"]}
+
+Input (screens): "login screens"
+Output: {"screenType":"login","keywords":["login"]}
+
 Input (screens): "dark mode fintech onboarding with bottom nav"
 Output: {"screenType":"onboarding","visualStyle":"dark_mode","uiElements":["bottom_nav"],"keywords":["dark","fintech","onboarding"]}
 
@@ -132,6 +138,18 @@ Input (screens): "écran d'accueil avec barre de navigation"
 Output: {"screenType":"home","uiElements":["bottom_nav"],"keywords":["home","navigation"]}
 
 ### APPS MODE
+Input (apps): "e commerce from indonesia"
+Output: {"categoryNames":["E-Commerce","Marketplace"],"countries":["Indonesia"],"keywords":["ecommerce","indonesia"]}
+
+Input (apps): "ecommerce apps"
+Output: {"categoryNames":["E-Commerce","Marketplace"],"keywords":["ecommerce"]}
+
+Input (apps): "belanja online dari indonesia"
+Output: {"categoryNames":["E-Commerce","Marketplace"],"countries":["Indonesia"],"keywords":["shopping","ecommerce","indonesia"]}
+
+Input (apps): "shopping apps"
+Output: {"categoryNames":["E-Commerce","Marketplace"],"keywords":["shopping","ecommerce"]}
+
 Input (apps): "top fintech apps ios"
 Output: {"categoryNames":["fintech"],"platform":"iOS","keywords":["fintech","ios"]}
 
@@ -259,6 +277,7 @@ ${query}
 </user_query>
 
 ## EXTRACTION RULES
+- "categoryNames": include ALL category names from the ALLOWED VALUES list that match the user's intent. For broad intents, include semantically related categories too — e.g. "ecommerce/belanja online" → ["E-Commerce","Marketplace"]; "social media" → ["Social","Social Media","Social Network"]; "food" → ["Food & Drink","Food Delivery"]. Always scan the full allowed list for related entries.
 - "keywords": short English keywords describing the search intent (used as free-text fallback, any language input → English output).
 - "resultLimit": only if user explicitly requests a count (e.g. "give me 3", "top 5"). Omit otherwise.
 - "ocrQuery": only if the query mentions specific text that should appear INSIDE a screenshot (button labels, CTA text, error messages). Omit otherwise.
@@ -268,6 +287,7 @@ ${query}
 - "hasScreenTypes": for apps mode — screen types the app MUST CONTAIN (e.g. "app dengan fitur cart" → ["checkout"]).
 - "visualStyle": dominant visual design style. For apps mode: the style of the app's screens. For screens mode: filter screens by style.
 - "rankBy": ranking intent from any language — "terbaik/best/최고" → "best", "tercepat/fastest/最速" → "fastest", "paling mudah/easiest" → "easiest", "terjelek/worst/最悪" → "worst". For screens mode only "best", "easiest", "worst" are valid.
+- "uiPatterns": ONLY set when the user explicitly names a UI pattern (e.g. "carousel", "grid", "bottom sheet", "form", "modal"). NEVER infer patterns from screen type, category, or general context. If the user says "checkout screen" without mentioning a pattern, omit uiPatterns entirely.
 - "visualStyle": ONLY set when the user EXPLICITLY mentions a visual/design style keyword (e.g. "dark mode", "minimal", "glassmorphism", "gradient"). NEVER infer it from category names, ranking words ("best", "terbaik", "professional", "top"), or general context. If the user says "best apps" without mentioning style, omit visualStyle entirely.`;
 }
 

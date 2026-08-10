@@ -26,6 +26,37 @@ const MAX_QUERY_LENGTH = 200;
 const RESULT_LIMIT = 30;
 const PROGRESSIVE_RELAX_THRESHOLD = 5;
 
+// Semantically related screenTypes — when user searches one, also include siblings.
+// Covers cases where apps store the same concept under different type names.
+const SCREEN_TYPE_SIBLINGS: Record<string, string[]> = {
+  checkout:     ["checkout", "payment", "confirmation", "receipt"],
+  payment:      ["payment", "checkout", "confirmation", "receipt"],
+  confirmation: ["confirmation", "receipt", "checkout", "payment"],
+  receipt:      ["receipt", "confirmation", "payment", "checkout"],
+  login:        ["login", "signup"],
+  signup:       ["signup", "login"],
+  onboarding:   ["onboarding", "splash", "permission"],
+  splash:       ["splash", "onboarding"],
+  home:         ["home", "feed", "dashboard"],
+  feed:         ["feed", "home"],
+  dashboard:    ["dashboard", "home", "chart"],
+  notification: ["notification", "inbox"],
+  inbox:        ["inbox", "notification"],
+  filter:       ["filter", "search"],
+  search:       ["search", "filter"],
+  form:         ["form", "modal"],
+};
+
+// Semantically related flowTypes for modules mode.
+const FLOW_TYPE_SIBLINGS: Record<string, string[]> = {
+  checkout:  ["checkout", "payment"],
+  payment:   ["payment", "checkout"],
+  auth:      ["auth", "onboarding"],
+  onboarding:["onboarding", "auth"],
+  search:    ["search", "discovery"],
+  discovery: ["discovery", "search"],
+};
+
 const GEMINI_PRICE_INPUT_PER_M = parseFloat(process.env.GEMINI_PRICE_INPUT ?? "0.075");
 const GEMINI_PRICE_OUTPUT_PER_M = parseFloat(process.env.GEMINI_PRICE_OUTPUT ?? "0.30");
 
@@ -95,12 +126,13 @@ function buildAppLevelFilter(
 function buildScreensFilter(
   f: Extract<ValidatedFilter, { mode: "screens" }>,
   rawQuery: string,
-  relaxed = false
+  relaxed = false,
+  relaxedPatterns = false
 ) {
   const filter: Record<string, any> = { deletedAt: { $eq: null } };
   const hasStructured =
     f.categoryIds.length > 0 ||
-    f.uiPatterns.length > 0 ||
+    (!relaxedPatterns && f.uiPatterns.length > 0) ||
     f.designPatterns.length > 0 ||
     !!f.funnelStage ||
     !!f.conversionRisk ||
@@ -113,11 +145,14 @@ function buildScreensFilter(
       filter.category = { $in: f.categoryIds.map((id) => new Types.ObjectId(id)) };
     } catch { /* ignore */ }
   }
-  if (f.uiPatterns.length) filter.uiPatterns = { $in: f.uiPatterns };
+  if (!relaxedPatterns && f.uiPatterns.length) filter.uiPatterns = { $in: f.uiPatterns };
   if (f.designPatterns.length) filter["aiAnalysis.designPatterns"] = { $in: f.designPatterns };
   if (f.funnelStage) filter["aiAnalysis.funnelStage"] = f.funnelStage;
   if (f.conversionRisk) filter["aiAnalysis.conversionRisk"] = f.conversionRisk;
-  if (f.screenType) filter["aiAnalysis.screenType"] = f.screenType;
+  if (f.screenType) {
+    const relatedTypes = SCREEN_TYPE_SIBLINGS[f.screenType] ?? [f.screenType];
+    filter["aiAnalysis.screenType"] = relatedTypes.length > 1 ? { $in: relatedTypes } : f.screenType;
+  }
   if (f.uiElements.length) filter["aiAnalysis.uiElements"] = { $in: f.uiElements };
   if (!relaxed && f.visualStyle) filter["aiAnalysis.visualStyle"] = f.visualStyle;
 
@@ -137,7 +172,8 @@ function buildModulesFilter(f: Extract<ValidatedFilter, { mode: "modules" }>, ra
   const filter: Record<string, any> = { deletedAt: { $eq: null } };
 
   if (f.flowType) {
-    filter.flowType = f.flowType;
+    const relatedFlows = FLOW_TYPE_SIBLINGS[f.flowType] ?? [f.flowType];
+    filter.flowType = relatedFlows.length > 1 ? { $in: relatedFlows } : f.flowType;
     return filter;
   }
 
@@ -507,6 +543,52 @@ const SmartSearch = async (req: Request, res: Response, next: NextFunction) => {
         }
       }
 
+      // ── Text search supplement ────────────────────────────────────────────────
+      // When structured filter (category/country/etc.) returned fewer than a full
+      // page, augment with text search on AI-extracted English keywords — keeping
+      // non-category constraints (country, platform, etc.) so they still apply.
+      // Skipped for ranked queries (ranking order would be lost by mixing in text results).
+      if (!validated.rankBy && hasStructured && apps.length < resultLimit && validated.keywords.length > 0) {
+        // Strip keywords already covered by structural filters (country, platform) so
+        // MongoDB $text (which uses OR) doesn't pull in off-topic apps that merely
+        // mention e.g. "china" or "android" in their description.
+        const structuralWords = new Set([
+          ...validated.countries.map((c) => c.toLowerCase()),
+          ...(validated.platform ? [validated.platform.toLowerCase()] : []),
+          "android", "ios", "iphone", "ipad", "web", "mobile",
+        ]);
+        const intentKeywords = validated.keywords.filter(
+          (k) => !structuralWords.has(k.toLowerCase())
+        );
+        if (intentKeywords.length === 0) {
+          // All keywords were structural — text search would return noise, skip it
+        } else {
+        const terms = intentKeywords.join(" ").trim();
+        const textFilter: Record<string, any> = {
+          deletedAt: { $eq: null },
+          $text: { $search: terms },
+        };
+
+        if (validated.platform) textFilter.platform = validated.platform;
+        if (validated.countries.length) textFilter.countries = { $in: validated.countries };
+        if (validated.launchYear) textFilter.launchYear = validated.launchYear;
+        if (validated.dominantColors.length) textFilter.dominantColors = { $in: validated.dominantColors };
+
+        const existingIds = apps.map((a) => new Types.ObjectId(a._id.toString()));
+        if (existingIds.length > 0) textFilter._id = { $nin: existingIds };
+
+        const textApps: any[] = await App.find(textFilter)
+          .select(APP_SELECT)
+          .populate("category", "_id name")
+          .populate("subcategory", "_id name")
+          .sort({ score: { $meta: "textScore" } })
+          .limit(resultLimit - apps.length)
+          .lean();
+
+        apps = [...apps, ...textApps];
+        } // end intentKeywords check
+      }
+
       const appIds = apps.map((a) => a._id);
       const allScreens = appIds.length > 0 ? await Screen.aggregate(buildScreensAggregation(appIds)) : [];
       const screensByAppId = allScreens.reduce((acc: any, screen: any) => {
@@ -528,6 +610,11 @@ const SmartSearch = async (req: Request, res: Response, next: NextFunction) => {
           filter = buildScreensFilter(validated, rawQuery, true);
           results = await buildRankedScreens(filter, validated.rankBy, resultLimit);
         }
+
+        if (results.length < PROGRESSIVE_RELAX_THRESHOLD && validated.uiPatterns.length > 0) {
+          filter = buildScreensFilter(validated, rawQuery, true, true);
+          results = await buildRankedScreens(filter, validated.rankBy, resultLimit);
+        }
       } else {
         let filter = buildScreensFilter(validated, rawQuery);
         results = await Screen.find(filter)
@@ -540,6 +627,17 @@ const SmartSearch = async (req: Request, res: Response, next: NextFunction) => {
 
         if (results.length < PROGRESSIVE_RELAX_THRESHOLD && validated.visualStyle) {
           filter = buildScreensFilter(validated, rawQuery, true);
+          results = await Screen.find(filter)
+            .populate("modul", "_id name")
+            .populate("app", "_id name iconUrl")
+            .populate("category", "_id name")
+            .sort({ createdAt: -1 })
+            .limit(resultLimit)
+            .lean();
+        }
+
+        if (results.length < PROGRESSIVE_RELAX_THRESHOLD && validated.uiPatterns.length > 0) {
+          filter = buildScreensFilter(validated, rawQuery, true, true);
           results = await Screen.find(filter)
             .populate("modul", "_id name")
             .populate("app", "_id name iconUrl")
