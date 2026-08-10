@@ -549,7 +549,21 @@ const SmartSearch = async (req: Request, res: Response, next: NextFunction) => {
       // non-category constraints (country, platform, etc.) so they still apply.
       // Skipped for ranked queries (ranking order would be lost by mixing in text results).
       if (!validated.rankBy && hasStructured && apps.length < resultLimit && validated.keywords.length > 0) {
-        const terms = validated.keywords.join(" ").trim();
+        // Strip keywords already covered by structural filters (country, platform) so
+        // MongoDB $text (which uses OR) doesn't pull in off-topic apps that merely
+        // mention e.g. "china" or "android" in their description.
+        const structuralWords = new Set([
+          ...validated.countries.map((c) => c.toLowerCase()),
+          ...(validated.platform ? [validated.platform.toLowerCase()] : []),
+          "android", "ios", "iphone", "ipad", "web", "mobile",
+        ]);
+        const intentKeywords = validated.keywords.filter(
+          (k) => !structuralWords.has(k.toLowerCase())
+        );
+        if (intentKeywords.length === 0) {
+          // All keywords were structural — text search would return noise, skip it
+        } else {
+        const terms = intentKeywords.join(" ").trim();
         const textFilter: Record<string, any> = {
           deletedAt: { $eq: null },
           $text: { $search: terms },
@@ -572,6 +586,7 @@ const SmartSearch = async (req: Request, res: Response, next: NextFunction) => {
           .lean();
 
         apps = [...apps, ...textApps];
+        } // end intentKeywords check
       }
 
       const appIds = apps.map((a) => a._id);
