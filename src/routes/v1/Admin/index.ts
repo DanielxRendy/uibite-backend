@@ -12,6 +12,7 @@ import GlobalComponentRouter from "./globalComponent";
 import CategoryGlobalComponentRouter from "./categoryGlobalComponent";
 import Top10ConfigRouter from "./top10Config";
 import AiUsageRouter from "./aiUsage";
+import UsersRouter from "./users";
 
 const RouterV1Amin = express.Router();
 
@@ -28,5 +29,6 @@ RouterV1Amin.use("/global-component", GlobalComponentRouter);
 RouterV1Amin.use("/category-global-component", CategoryGlobalComponentRouter);
 RouterV1Amin.use("/top10-config", Top10ConfigRouter);
 RouterV1Amin.use("/ai-usage", AiUsageRouter);
+RouterV1Amin.use("/users", UsersRouter);
 
 export default RouterV1Amin;

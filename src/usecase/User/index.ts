@@ -168,10 +168,12 @@ const GetList = async (
     const page = pagination.page && pagination.page > 0 ? pagination.page : 1;
     const limit = pagination.limit && pagination.limit > 0 ? pagination.limit : 20;
 
-    // Build the search query
     const searchQuery = pagination.search
       ? {
-          username: { $regex: pagination.search, $options: "i" }, // Case-insensitive regex search
+          $or: [
+            { username: { $regex: pagination.search, $options: "i" } },
+            { email: { $regex: pagination.search, $options: "i" } },
+          ],
         }
       : {};
 
