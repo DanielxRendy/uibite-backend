@@ -208,6 +208,84 @@ export const sendSubscriptionConfirmationEmail = async (
   console.log(`[Email] Subscription confirmation sent to ${email} (${planName})`);
 };
 
+// ── Admin New User Notification Email ────────────────────────────────────────
+
+const ADMIN_NOTIFICATION_EMAIL = "roy.technubi@gmail.com";
+
+export type TSendNewUserAdminNotification = {
+  username: string;
+  email: string;
+  totalUsers: number;
+  registeredAt: Date;
+};
+
+export const sendNewUserAdminNotification = async (
+  data: TSendNewUserAdminNotification
+): Promise<void> => {
+  const { username, email, totalUsers, registeredAt } = data;
+
+  const formattedDate = new Intl.DateTimeFormat("id-ID", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+    timeZone: "Asia/Jakarta",
+    hour12: false,
+  }).format(registeredAt) + " WIB";
+
+  const header = `
+    <h1 style="margin:8px 0 0;color:#ffffff;font-size:24px;font-weight:700;">New User Registered</h1>
+    <p style="margin:10px 0 0;color:rgba(255,255,255,0.7);font-size:14px;">Someone just joined UIBite</p>`;
+
+  const body = `
+    <p style="margin:0 0 6px;color:#ffffff;font-size:16px;font-weight:600;">Hi Daniel Roy 👋</p>
+    <p style="margin:0 0 28px;color:rgba(255,255,255,0.6);font-size:14px;line-height:1.8;">
+      Seseorang baru saja mendaftar di UIBite. Berikut detailnya:
+    </p>
+
+    <div style="background:rgba(124,58,237,0.1);border:1px solid rgba(124,58,237,0.25);border-radius:12px;padding:24px;margin-bottom:24px;">
+      <p style="margin:0 0 16px;color:#a78bfa;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:1px;">Info Registrasi</p>
+      <table cellpadding="0" cellspacing="0" width="100%">
+        <tr>
+          <td style="padding:9px 0;border-bottom:1px solid rgba(255,255,255,0.06);color:rgba(255,255,255,0.45);font-size:13px;width:40%;">Username</td>
+          <td style="padding:9px 0;border-bottom:1px solid rgba(255,255,255,0.06);color:#ffffff;font-size:13px;font-weight:600;">${username}</td>
+        </tr>
+        <tr>
+          <td style="padding:9px 0;border-bottom:1px solid rgba(255,255,255,0.06);color:rgba(255,255,255,0.45);font-size:13px;">Email</td>
+          <td style="padding:9px 0;border-bottom:1px solid rgba(255,255,255,0.06);color:#ffffff;font-size:13px;">${email}</td>
+        </tr>
+        <tr>
+          <td style="padding:9px 0 0;color:rgba(255,255,255,0.45);font-size:13px;">Waktu Daftar</td>
+          <td style="padding:9px 0 0;color:#ffffff;font-size:13px;">${formattedDate}</td>
+        </tr>
+      </table>
+    </div>
+
+    <div style="background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.08);border-radius:12px;padding:24px;margin-bottom:28px;text-align:center;">
+      <p style="margin:0 0 8px;color:rgba(255,255,255,0.4);font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:1px;">Total User Terdaftar</p>
+      <p style="margin:0;color:#a78bfa;font-size:40px;font-weight:800;letter-spacing:-1px;">${totalUsers.toLocaleString("id-ID")}</p>
+      <p style="margin:6px 0 0;color:rgba(255,255,255,0.3);font-size:12px;">users</p>
+    </div>
+
+    ${divider}
+
+    <p style="margin:0;color:rgba(255,255,255,0.3);font-size:12px;text-align:center;line-height:1.7;">
+      Notifikasi ini dikirim otomatis setiap kali ada user baru yang mendaftar.
+    </p>`;
+
+  const html = getEmailTemplate({ header, body });
+  const transporter = await getEmailTransporter();
+  await transporter.sendMail({
+    from: `"UIBite" <${sanitizedConfig.EMAIL_USER}>`,
+    to: ADMIN_NOTIFICATION_EMAIL,
+    subject: `🔔 New User Registered — @${username}`,
+    html,
+  });
+
+  console.log(`[Email] Admin notification sent for new user: ${email}`);
+};
+
 // ── OTP Reset Password Email ──────────────────────────────────────────────────
 
 export type TSendOtpResetPassword = {

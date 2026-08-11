@@ -13,7 +13,7 @@ import Subscription from "../../models/subscription";
 import { sendResponse } from "../../utils/express";
 import { ObjectId } from "../../utils/mongoose";
 import { hashingPassword } from "../../utils/password";
-import { sendWelcomeEmail } from "../../services/email";
+import { sendWelcomeEmail, sendNewUserAdminNotification } from "../../services/email";
 
 const Add = async (
   data: {
@@ -52,6 +52,20 @@ const Add = async (
         console.error("[Email] Failed to send welcome email:", err?.message)
       );
     }
+
+    // Fire-and-forget admin notification on every new registration
+    User.countDocuments({ deletedAt: { $eq: null } }).then((totalUsers) => {
+      sendNewUserAdminNotification({
+        username,
+        email,
+        totalUsers,
+        registeredAt: user.createdAt,
+      }).catch((err) =>
+        console.error("[Email] Failed to send admin notification:", err?.message)
+      );
+    }).catch((err) =>
+      console.error("[Email] Failed to count users for admin notification:", err?.message)
+    );
 
     return sendResponse(res, 200, true, user, SUCCESS_CREATE("User"));
   } catch (e) {
