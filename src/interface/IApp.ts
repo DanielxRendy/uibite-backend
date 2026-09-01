@@ -30,6 +30,7 @@ export interface IApp {
   linkPlayStore?: string;
   linkAppStore?: string;
   linkWebsite?: string;
+  packageName?: string | null;
   competitors: Types.ObjectId[];
   aiInsights: {
     coreStrength: string | null;

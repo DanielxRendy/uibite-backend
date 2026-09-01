@@ -61,9 +61,23 @@ const uplodScreen = createUpload("screen");
 const uploadComponent = createUpload("component");
 const uploadGlobalComponent = createUpload("global-component");
 
+// Dedicated multer for Appium import: PNG-only, no total content-length cap
+// (import batches can contain hundreds of screens)
+const uploadAppiumImport = multer({
+  storage: createStorage("screen"),
+  limits: { fieldSize: MAX_FIELD_UPLOAD },
+  fileFilter: (req: any, file, cb) => {
+    if (file.mimetype === "image/png") {
+      return cb(null, true);
+    }
+    return cb(new Error("File harus berformat .png"));
+  },
+});
+
 export {
   uploadScreenshot,
   uplodScreen,
   uploadComponent,
   uploadGlobalComponent,
+  uploadAppiumImport,
 };

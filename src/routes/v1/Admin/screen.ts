@@ -1,5 +1,5 @@
 import express from "express";
-import { uploadScreenshot } from "../../../config/multer";
+import { uploadAppiumImport, uploadScreenshot } from "../../../config/multer";
 import ScreenController from "../../../controller/Admin/Screen";
 import { asyncErrorHandler } from "../../../middleware";
 import { isAuth } from "../../../middleware/userAuth";
@@ -56,6 +56,13 @@ ScreenRouter.post(
   "/analyze/:screenId",
   asyncErrorHandler(isAuth()),
   asyncErrorHandler(ScreenController.AnalyzeScreen)
+);
+
+ScreenRouter.post(
+  "/import-appium",
+  asyncErrorHandler(isAuth("administrator")),
+  uploadAppiumImport.fields([{ name: "images" }]),
+  asyncErrorHandler(ScreenController.ImportAppium)
 );
 
 export default ScreenRouter;

@@ -101,6 +101,10 @@ const AppSchema: Schema<AppDocument> = new Schema({
     required: false,
     default: null,
   },
+  packageName: {
+    type: String,
+    default: null,
+  },
   countries: [
     {
       type: String,
@@ -201,6 +205,7 @@ AppSchema.index(
   { name: "text", company: "text", description: "text", tags: "text" },
   { weights: { name: 10, company: 5, tags: 3, description: 2 }, name: "app_text_search" }
 );
+AppSchema.index({ packageName: 1 }, { unique: true, sparse: true });
 
 const App = model<AppDocument, IAppModel>("App", AppSchema);
 export default App;

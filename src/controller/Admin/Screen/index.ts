@@ -168,6 +168,22 @@ const AnalyzeScreen = async (req: Request, res: Response, next: NextFunction) =>
   }
 };
 
+const ImportAppium = async (req: any, res: Response, next: NextFunction) => {
+  try {
+    const { manifest } = req.body;
+    const userId = req.user.userId;
+    const imageFiles: Express.Multer.File[] = req?.files?.images ?? [];
+
+    if (!manifest) {
+      return sendResponse(res, 400, false, null, "Field manifest wajib diisi");
+    }
+
+    await ScreenUsecase.ImportAppium(manifest, imageFiles, userId, res, next);
+  } catch (e) {
+    next(e);
+  }
+};
+
 const ScreenController = {
   Create,
   Update,
@@ -177,6 +193,7 @@ const ScreenController = {
   BulkUpload,
   UpdateOrder,
   AnalyzeScreen,
+  ImportAppium,
 };
 
 export default ScreenController;

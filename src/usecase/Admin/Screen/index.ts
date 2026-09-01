@@ -18,6 +18,7 @@ import { convertToWebp } from "../../../utils/imageConverter";
 import { ObjectId } from "../../../utils/mongoose";
 import { analyzeScreenWithAI } from "../../../lib/geminiScreen";
 import { extractOcrText } from "../../../lib/ocrScreen";
+import { ImportAppium } from "./importAppium";
 
 const SCREEN_ANALYZE_DELAY_MS = 500;
 
@@ -562,5 +563,6 @@ const ScreenUsecase = {
   BulkUpload,
   UpdateOrder,
   AnalyzeScreen,
+  ImportAppium,
 };
 export default ScreenUsecase;

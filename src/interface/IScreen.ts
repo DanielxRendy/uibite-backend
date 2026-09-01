@@ -30,6 +30,18 @@ export interface IScreenAiAnalysis {
   visualStyle: VisualStyle | null;
 }
 
+export interface IScreenProvenance {
+  packageName: string | null;
+  apkVersion: string | null;
+  sourceRun: string | null;
+  sourceRaw: string | null;
+  screenHash: string | null;
+  activity: string | null;
+  parentHint: string | null;
+  isOverlay: boolean;
+  crawledAt: Date | null;
+}
+
 export interface IScreen {
   _id: Types.ObjectId | Record<string, unknown>;
   app: Types.ObjectId | Record<string, unknown> | null;
@@ -50,4 +62,5 @@ export interface IScreen {
   uiPatterns: string[];
   aiAnalysis: IScreenAiAnalysis | null;
   ocrText: string | null;
+  provenance?: IScreenProvenance | null;
 }

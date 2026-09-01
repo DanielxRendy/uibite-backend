@@ -121,6 +121,17 @@ const ScreenSchema: Schema<ScreenDocument> = new Schema({
     type: String,
     default: null,
   },
+  provenance: {
+    packageName: { type: String, default: null },
+    apkVersion: { type: String, default: null },
+    sourceRun: { type: String, default: null },
+    sourceRaw: { type: String, default: null },
+    screenHash: { type: String, default: null },
+    activity: { type: String, default: null },
+    parentHint: { type: String, default: null },
+    isOverlay: { type: Boolean, default: false },
+    crawledAt: { type: Date, default: null },
+  },
 });
 
 ScreenSchema.index({ app: 1, deletedAt: 1, order: 1 });
@@ -134,6 +145,10 @@ ScreenSchema.index({ "aiAnalysis.visualStyle": 1, deletedAt: 1 });
 ScreenSchema.index(
   { name: "text", ocrText: "text", description: "text", tags: "text" },
   { weights: { name: 10, ocrText: 8, tags: 3, description: 2 }, name: "screen_text_search" }
+);
+ScreenSchema.index(
+  { "provenance.packageName": 1, "provenance.sourceRun": 1, "provenance.sourceRaw": 1 },
+  { unique: true, partialFilterExpression: { "provenance.sourceRaw": { $type: "string" } } }
 );
 
 const Screen = model<ScreenDocument, IUserModel>("Screen", ScreenSchema);
