@@ -1,6 +1,7 @@
 import { NextFunction, Response } from "express";
 import path from "path";
 import { SCREEN_TYPE_CANONICAL } from "../../../lib/geminiScreen";
+import { generateScreenMetadata } from "../../../lib/geminiMetadata";
 import { extractOcrText } from "../../../lib/ocrScreen";
 import App from "../../../models/app";
 import Modul from "../../../models/modul";
@@ -203,6 +204,21 @@ export const ImportAppium = async (
         extractOcrText(imagePath).then((ocrText) => {
           if (ocrText) {
             Screen.updateOne({ _id: screen._id }, { $set: { ocrText } }).catch(() => {});
+          }
+        }).catch(() => {});
+
+        // Tags + UI Patterns fire-and-forget
+        generateScreenMetadata({
+          description: screenData.description ?? "",
+          imagePath,
+          appName: app.name,
+          categoryName: screenData.category,
+        }).then(({ data }) => {
+          if (data && (data.tags.length > 0 || data.uiPatterns.length > 0)) {
+            Screen.updateOne(
+              { _id: screen._id },
+              { $set: { tags: data.tags, uiPatterns: data.uiPatterns } }
+            ).catch(() => {});
           }
         }).catch(() => {});
 
