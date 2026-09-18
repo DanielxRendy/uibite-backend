@@ -35,6 +35,7 @@ export const Create = async (
     linkPlayStore: string;
     linkAppStore: string;
     linkWebsite: string;
+    packageName?: string | null;
   },
   icon: any,
   screenshot: any,
@@ -59,6 +60,7 @@ export const Create = async (
       linkPlayStore,
       linkAppStore,
       linkWebsite,
+      packageName,
     } = data;
     const existingName = await App.findOne({
       name: name,
@@ -111,6 +113,7 @@ export const Create = async (
       linkPlayStore,
       linkAppStore,
       linkWebsite,
+      packageName,
       iconFile: icons[0],
       screenshots: imagesSlideUrl,
       order,
@@ -227,6 +230,7 @@ const Update = async (
     linkPlayStore: string;
     linkAppStore: string;
     linkWebsite: string;
+    packageName?: string | null;
   },
   icon: any,
   screenshot: any,
@@ -253,6 +257,7 @@ const Update = async (
       linkPlayStore,
       linkAppStore,
       linkWebsite,
+      packageName,
     } = data;
     const existingData = await App.findById(appId);
     if (!existingData) {
@@ -336,6 +341,9 @@ const Update = async (
     existingData.linkWebsite = linkWebsite;
     existingData.company = company;
     existingData.countries = countries;
+    if (packageName !== undefined) {
+      existingData.packageName = packageName;
+    }
     existingData.screenshots = fixScreenshot;
     existingData.iconFile = fixIcon[0];
     existingData.updatedAt = new Date();

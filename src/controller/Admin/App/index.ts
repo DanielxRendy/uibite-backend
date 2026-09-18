@@ -22,6 +22,7 @@ const Create = async (req: any, res: Response, next: NextFunction) => {
       linkPlayStore,
       linkAppStore,
       linkWebsite,
+      packageName,
     } = req.body;
     const reqAny: any = req;
     const userId = reqAny.user.userId;
@@ -43,6 +44,7 @@ const Create = async (req: any, res: Response, next: NextFunction) => {
         linkPlayStore,
         linkAppStore,
         linkWebsite,
+        packageName: packageName || null,
       },
       req?.files?.icon ?? [],
       req?.files?.screenshots ?? [],
@@ -76,6 +78,7 @@ const Update = async (req: any, res: Response, next: NextFunction) => {
       linkPlayStore,
       linkAppStore,
       linkWebsite,
+      packageName,
     } = req.body;
     const reqAny: any = req;
     const userId = reqAny.user.userId;
@@ -101,6 +104,7 @@ const Update = async (req: any, res: Response, next: NextFunction) => {
         linkPlayStore,
         linkAppStore,
         linkWebsite,
+        packageName: packageName || null,
       },
       req?.files?.icon ?? [],
       req?.files?.screenshots ?? [],
