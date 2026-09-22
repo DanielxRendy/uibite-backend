@@ -454,7 +454,7 @@ const GetListTable = async (res: Response, next: NextFunction) => {
       deletedAt: { $eq: null },
     })
       .select(
-        "name category subcategory platform iconUrl iconFile screenshots description downloads rating tags color company countries linkPlayStore linkAppStore linkWebsite updatedAt order"
+        "name category subcategory platform iconUrl iconFile screenshots description downloads rating tags color company countries linkPlayStore linkAppStore linkWebsite packageName updatedAt order"
       )
       .sort({ order: 1, createdAt: -1 })
       .populate("category", "_id name")
